@@ -93,3 +93,11 @@ test('tokens are random hex strings', () => {
     assert.match(a, /^[0-9a-f]{32}$/);
     assert.notEqual(a, newToken());
 });
+
+test('the bridge reports a page with too many elements', () => {
+    const source = bridgeSource('tok', 1000, 1234);
+    assert.ok(source.includes('count > 1234'));
+    assert.ok(source.includes("post('domlimit'"));
+    assert.ok(bridgeSource('tok', 1000).includes('count > 50000'));
+    parse(source);
+});

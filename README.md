@@ -1,10 +1,10 @@
 # WebLab filter for Moodle (filter_weblab)
 
-WebLab turns an embedded exercise into a live web programming sandbox: HTML, CSS and JavaScript files, a preview
-that updates on Run, a Desktop / Tablet / Mobile width switch and a console.
+WebLab turns an embedded exercise into a live web programming sandbox: HTML, CSS and JavaScript files in a CodeMirror
+editor with tabs, a preview that updates as you type (Auto-run) or on Run, a Desktop / Tablet / Mobile width switch, a
+console, offline jQuery and Bootstrap packs and 15 built-in exercises.
 
-**Status: 0.1.0 alpha (phase 0).** The preview sandbox and its security proof of concept are done; the CodeMirror
-editor, presets and library packs come in phase 1.
+**Status: 0.2.0 alpha (phase 1).** The TinyMCE dialog comes in phase 2, automatic checks in the question type in phase 3.
 
 ## Security of the preview
 
@@ -13,7 +13,9 @@ editor, presets and library packs come in phase 1.
 - A Content-Security-Policy meta element is the first element of the preview: no network requests at all
   (`default-src 'none'`, only inline code, `data:` and `blob:` images and fonts, `base-uri 'none'`, `form-action 'none'`).
 - Loops in student JavaScript are instrumented (Acorn) and stopped after one second; a watchdog reports a preview that
-  stops answering. A page that navigates away (location, meta refresh, a link) is detected and removed.
+  stops answering. A page that navigates away (location, meta refresh, a link) is detected and removed, and so is a
+  page with more than 50,000 elements.
+- Libraries never come from a CDN: the packs in `thirdparty/packs` are read by the Moodle page and put inline.
 
 ## Embedding
 
@@ -21,7 +23,19 @@ editor, presets and library packs come in phase 1.
 <div class="weblab-embed" data-weblab="1" data-config='{"schema":"weblab-v1","files":{"html":"<p>Hi</p>","css":"","js":""}}'></div>
 ```
 
-The TinyMCE plugin `tiny_weblab` inserts such blocks.
+The TinyMCE plugin `tiny_weblab` inserts such blocks. Other fields of the `weblab-v1` configuration:
+
+- `tabs`: `editable`, `readonly` or `hidden` per file (`html`, `css`, `js`).
+- `viewport`: `desktop`, `tablet` or `mobile`.
+- `libs`: library packs, `jquery` and `bootstrap`. The administrator chooses the allowed ones in the filter settings.
+- `preset`: start from a built-in exercise instead of giving `files`, for example `"preset": "css_grid_cards"`.
+- `autorun`: `false` turns Auto-run off at the start.
+
+## Built-in exercises
+
+HTML: semantic article, table with a header, sign-up form. CSS: box model, Flexbox navigation bar, CSS Grid cards,
+mobile-first media query, CSS variables and dark mode. JavaScript: click counter, price and VAT calculator, to-do list,
+live table filter, form validation with messages. Libraries: jQuery accordion, Bootstrap cards.
 
 ## Requirements
 
@@ -29,4 +43,6 @@ Moodle 4.5 to 5.3, PHP 8.2 or later.
 
 ## License
 
-GNU GPL v3 or later. Acorn (MIT) is bundled in `amd/src/acorn.js`, see `thirdpartylibs.xml`.
+GNU GPL v3 or later. Bundled MIT libraries, see `thirdpartylibs.xml`: Acorn (`thirdparty/acorn`), CodeMirror 6
+(`thirdparty/codemirror`, built by `devtools/weblab-codemirror/build.sh` of the development repository), jQuery and
+Bootstrap (`thirdparty/packs`).

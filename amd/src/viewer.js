@@ -14,9 +14,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * WebLab widget: file editors, a sandboxed live preview, a viewport switch and a console.
- *
- * Phase 0 uses plain textareas; the CodeMirror editor comes in phase 1.
+ * WebLab widget: tabbed CodeMirror editors, a sandboxed live preview, a viewport switch, library packs and a console.
  *
  * @module     filter_weblab/viewer
  * @copyright  2026 Boban Blagojević
@@ -28,11 +26,18 @@ import Notification from 'core/notification';
 import {getStrings} from 'core/str';
 import {Sandbox} from './engine/sandbox';
 import {FILES, FILE_NAMES, VIEWPORTS, normalise, parseConfig} from './config';
+import {createEditor} from './ui/editor';
+import {selectPacks, loadPacks, PACKS} from './packs';
 
 const COMPONENT = 'filter_weblab';
 const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'msg_error', 'msg_toolarge', 'previewtitle',
-    'invalidconfig', 'viewport_desktop', 'viewport_tablet', 'viewport_mobile'];
+    'invalidconfig', 'viewport_desktop', 'viewport_tablet', 'viewport_mobile', 'msg_domlimit', 'msg_libunknown',
+    'msg_libfailed'];
+/** Wait after the last edit before an automatic run. */
+const AUTORUN_MS = 800;
 let idCounter = 0;
+/** Pack ids the site allows (set by init() from the filter settings); null allows every pack. */
+let siteAllowedLibs = null;
 
 /**
  * Load the strings used by the widget at run time.
@@ -60,6 +65,36 @@ const fill = (text, a) => String(text)
     .replace(/\{\$a\}/g, () => String(a));
 
 /**
+ * Tab switching with the mouse and the arrow keys (WAI-ARIA tabs pattern).
+ *
+ * @param {HTMLElement} root
+ */
+const bindTabs = (root) => {
+    const tabs = [...root.querySelectorAll('[role="tab"][data-tab]')];
+    const select = (tab, focus) => {
+        tabs.forEach((t) => {
+            const on = t === tab;
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.tabIndex = on ? 0 : -1;
+            root.querySelector(`[data-panel="${t.dataset.tab}"]`).hidden = !on;
+        });
+        if (focus) {
+            tab.focus();
+        }
+    };
+    tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => select(tab, false));
+        tab.addEventListener('keydown', (e) => {
+            const moves = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1};
+            if (e.key in moves) {
+                e.preventDefault();
+                select(tabs[(moves[e.key] + tabs.length) % tabs.length], true);
+            }
+        });
+    });
+};
+
+/**
  * Mount a widget into an element.
  *
  * @param {HTMLElement} element the host element; its content is replaced
@@ -68,22 +103,27 @@ const fill = (text, a) => String(text)
  * @param {boolean} [options.readOnly=false] no editing (review of a quiz attempt)
  * @param {Function} [options.onChange] called with the files after every edit
  * @param {Object} [options.startFiles] files that Reset goes back to (default: the files of the configuration)
- * @returns {Promise<Object>} the widget: {getFiles(), run(), destroy()}
+ * @param {string[]|null} [options.allowedLibs] pack ids the site allows (default: the filter setting)
+ * @returns {Promise<Object>} the widget: {getFiles(), run(), destroy(), ready}
  */
 export const mount = async(element, config, options = {}) => {
     const cfg = normalise(config);
     const resetFiles = options.startFiles ? normalise({files: options.startFiles}).files : cfg.files;
     const strings = await loadStrings();
     const uid = `weblab-${++idCounter}`;
+    const visible = FILES.filter((name) => cfg.tabs[name] !== 'hidden');
     const context = {
         uid,
-        files: FILES.filter((name) => cfg.tabs[name] !== 'hidden').map((name) => ({
+        files: visible.map((name, i) => ({
             name,
             filename: FILE_NAMES[name],
             content: cfg.files[name],
             readonly: options.readOnly || cfg.tabs[name] === 'readonly',
+            active: i === 0,
         })),
         viewports: VIEWPORTS.map((name) => ({name, label: strings[`viewport_${name}`], selected: name === cfg.viewport})),
+        autorun: cfg.autorun,
+        showautorun: !options.readOnly,
     };
     const {html, js} = await Templates.renderForPromise('filter_weblab/viewer', context);
     Templates.replaceNodeContents(element, html, js);
@@ -91,12 +131,19 @@ export const mount = async(element, config, options = {}) => {
     const preview = root.querySelector('[data-region="preview"]');
     const output = root.querySelector('[data-region="console-lines"]');
     const viewport = root.querySelector('[data-action="viewport"]');
+    const notice = root.querySelector('[data-region="notice"]');
+    const autorun = root.querySelector('[data-action="autorun"]');
     preview.dataset.viewport = cfg.viewport;
 
+    const allowed = options.allowedLibs !== undefined ? options.allowedLibs : siteAllowedLibs;
+    const packs = selectPacks(cfg.libs, allowed);
+
+    let timer = null;
+    const editors = {};
     const getFiles = () => {
         const files = Object.assign({}, cfg.files);
-        root.querySelectorAll('textarea[data-file]').forEach((area) => {
-            files[area.dataset.file] = area.value;
+        Object.keys(editors).forEach((name) => {
+            files[name] = editors[name].getValue();
         });
         return files;
     };
@@ -107,6 +154,11 @@ export const mount = async(element, config, options = {}) => {
         item.textContent = text;
         output.appendChild(item);
         output.scrollTop = output.scrollHeight;
+    };
+
+    const showNotice = (text) => {
+        notice.querySelector('[data-region="notice-text"]').textContent = text;
+        notice.hidden = false;
     };
 
     const onEvent = (event) => {
@@ -124,7 +176,9 @@ export const mount = async(element, config, options = {}) => {
                 line('warn', fill(strings.msg_loop, event.line));
                 break;
             case 'hang':
+                // The next frame may reuse the hung renderer process: offer a reload of the whole page.
                 line('warn', strings.msg_hang);
+                showNotice(strings.msg_hang);
                 break;
             case 'navigation':
                 line('warn', strings.msg_navigation);
@@ -132,62 +186,102 @@ export const mount = async(element, config, options = {}) => {
             case 'toolarge':
                 line('error', fill(strings.msg_toolarge, FILE_NAMES[event.file]));
                 break;
+            case 'domlimit':
+                line('error', fill(strings.msg_domlimit, event.count));
+                break;
             default:
                 break;
         }
     };
 
     const sandbox = new Sandbox(preview, {onEvent, title: strings.previewtitle});
-    const run = () => {
+    const run = async() => {
+        clearTimeout(timer);
         output.textContent = '';
-        sandbox.run(getFiles()).catch(Notification.exception);
+        notice.hidden = true;
+        packs.refused.forEach((id) => line('warn', fill(strings.msg_libunknown, id)));
+        let libs = {};
+        try {
+            libs = await loadPacks(packs.allowed);
+        } catch (e) {
+            line('error', fill(strings.msg_libfailed, packs.allowed.map((id) => PACKS[id].name).join(', ')));
+        }
+        await sandbox.run(getFiles(), libs);
+    };
+    const runSafely = () => {
+        run().catch(Notification.exception);
     };
 
+    const changed = () => {
+        if (options.onChange) {
+            options.onChange(getFiles());
+        }
+        if (autorun && autorun.checked) {
+            clearTimeout(timer);
+            timer = setTimeout(runSafely, AUTORUN_MS);
+        }
+    };
+    root.querySelectorAll('textarea[data-file]').forEach((area) => {
+        editors[area.dataset.file] = createEditor(area, {language: area.dataset.file, label: area.getAttribute('aria-label'),
+            onChange: changed});
+    });
+    bindTabs(root);
+
     root.addEventListener('click', (e) => {
-        const button = e.target.closest('[data-action]');
+        const button = e.target.closest('button[data-action]');
         if (!button) {
             return;
         }
         if (button.dataset.action === 'run') {
-            run();
+            runSafely();
         } else if (button.dataset.action === 'reset') {
-            root.querySelectorAll('textarea[data-file]').forEach((area) => {
-                area.value = resetFiles[area.dataset.file];
-            });
+            Object.keys(editors).forEach((name) => editors[name].setValue(resetFiles[name]));
             if (options.onChange) {
                 options.onChange(getFiles());
             }
-            run();
+            runSafely();
         } else if (button.dataset.action === 'clear') {
             output.textContent = '';
+        } else if (button.dataset.action === 'reloadpage') {
+            window.location.reload();
         }
     });
     viewport.addEventListener('change', () => {
         preview.dataset.viewport = viewport.value;
     });
-    root.addEventListener('input', (e) => {
-        if (e.target.matches('textarea[data-file]') && options.onChange) {
-            options.onChange(getFiles());
-        }
-    });
-    run();
-    return {getFiles, run, destroy: () => sandbox.destroy()};
+    runSafely();
+    const ready = Promise.all(Object.values(editors).map((editor) => editor.ready));
+    return {
+        getFiles,
+        run: runSafely,
+        ready,
+        destroy: () => {
+            clearTimeout(timer);
+            sandbox.destroy();
+            Object.values(editors).forEach((editor) => editor.destroy());
+        },
+    };
 };
 
 /**
  * Mount every embedded exercise on the page (elements with data-weblab and the configuration in data-config).
+ *
+ * @param {string[]|null} [allowedLibs] pack ids allowed by the filter settings (null or missing: all)
  */
-export const init = () => {
+export const init = (allowedLibs = null) => {
+    if (Array.isArray(allowedLibs)) {
+        siteAllowedLibs = allowedLibs;
+    }
     document.querySelectorAll('[data-weblab]:not([data-weblab-ready])').forEach((element) => {
         element.dataset.weblabReady = '1';
         const config = parseConfig(element.getAttribute('data-config'));
         if (!config) {
             loadStrings().then((strings) => {
-                const notice = document.createElement('div');
-                notice.className = 'alert alert-warning';
-                notice.textContent = strings.invalidconfig;
-                element.replaceChildren(notice);
-                return notice;
+                const warning = document.createElement('div');
+                warning.className = 'alert alert-warning';
+                warning.textContent = strings.invalidconfig;
+                element.replaceChildren(warning);
+                return warning;
             }).catch(Notification.exception);
             return;
         }

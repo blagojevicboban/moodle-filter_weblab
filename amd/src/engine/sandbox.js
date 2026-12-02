@@ -40,7 +40,7 @@ export const SANDBOX_FLAGS = 'allow-scripts';
 export const MAX_FILE_BYTES = 256 * 1024;
 
 /** Default limits: a single loop may run this long, the page must answer a watchdog ping this fast. */
-export const DEFAULTS = {loopLimitMs: 1000, hangMs: 2000, pingMs: 400};
+export const DEFAULTS = {loopLimitMs: 1000, hangMs: 2000, pingMs: 400, maxNodes: 50000};
 
 /**
  * Make text safe inside an inline script element: it must not close the element or open an HTML comment.
@@ -89,9 +89,10 @@ export const newToken = () => {
  *
  * @param {string} token one-time token of this run
  * @param {number} loopLimitMs time a single loop may run
+ * @param {number} [maxNodes] largest number of elements the page may have
  * @returns {string} JavaScript source
  */
-export const bridgeSource = (token, loopLimitMs) => `(function() {
+export const bridgeSource = (token, loopLimitMs, maxNodes = DEFAULTS.maxNodes) => `(function() {
 'use strict';
 var token = ${JSON.stringify(token)};
 var target = window.parent;
@@ -135,9 +136,19 @@ window.addEventListener('error', function(e) {
 window.addEventListener('unhandledrejection', function(e) {
     post('error', {message: 'Uncaught (in promise) ' + describe(e.reason, 0), line: 0, column: 0});
 });
+var nodes = function() { return document.getElementsByTagName('*').length; };
+var tooBig = false;
+var checkNodes = function() {
+    var count = nodes();
+    if (!tooBig && count > ${Number(maxNodes)}) {
+        tooBig = true;
+        post('domlimit', {count: count});
+    }
+};
 window.addEventListener('message', function(e) {
     if (e.source === target && e.data && e.data.weblab === token && e.data.type === 'ping') {
         post('pong', {n: e.data.n});
+        checkNodes();
     }
 });
 var now = performance.now.bind(performance);
@@ -155,7 +166,7 @@ lock('__weblabLoop', function(start, line) {
     }
     return false;
 });
-document.addEventListener('DOMContentLoaded', function() { post('ready', {}); });
+document.addEventListener('DOMContentLoaded', function() { post('ready', {}); checkNodes(); });
 if (document.currentScript) { document.currentScript.remove(); }
 })();`;
 
@@ -166,6 +177,7 @@ if (document.currentScript) { document.currentScript.remove(); }
  * @param {Object} options
  * @param {string} options.token one-time token
  * @param {number} [options.loopLimitMs]
+ * @param {number} [options.maxNodes]
  * @param {string[]} [options.libScripts] library sources (inline JS) to load before the student JS
  * @param {string[]} [options.libStyles] library styles to load before the student CSS
  * @returns {string} the srcdoc value
@@ -180,7 +192,7 @@ export const buildSrcdoc = (files, options) => {
     return '<!DOCTYPE html><html><head>' +
         `<meta http-equiv="Content-Security-Policy" content="${CSP}">` +
         '<meta http-equiv="x-dns-prefetch-control" content="off">' +
-        `<script>${escapeScript(bridgeSource(options.token, loopLimitMs))}</script>` +
+        `<script>${escapeScript(bridgeSource(options.token, loopLimitMs, options.maxNodes ?? DEFAULTS.maxNodes))}</script>` +
         '<meta name="viewport" content="width=device-width, initial-scale=1">' +
         libStyles +
         `<style>${escapeStyle(files.css || '')}</style>` +
@@ -212,7 +224,7 @@ export const oversizedFile = (files, max = MAX_FILE_BYTES) => {
  *
  * Events passed to onEvent: {type: 'console', level, text}, {type: 'error', message, line, column},
  * {type: 'syntax', message, line, column}, {type: 'loop', line}, {type: 'hang'}, {type: 'navigation'},
- * {type: 'toolarge', file}, {type: 'ready'}.
+ * {type: 'toolarge', file}, {type: 'domlimit', count}, {type: 'ready'}.
  */
 export class Sandbox {
     /**
@@ -224,6 +236,7 @@ export class Sandbox {
      * @param {number} [options.loopLimitMs]
      * @param {number} [options.hangMs]
      * @param {number} [options.pingMs]
+     * @param {number} [options.maxNodes] the page is removed when it has more elements
      * @param {Function} [options.loadParser] returns a promise of the Acorn module (default: engine/parser)
      */
     constructor(container, options) {
@@ -302,6 +315,7 @@ export class Sandbox {
         iframe.srcdoc = buildSrcdoc({html: files.html || '', css: files.css || '', js}, {
             token: this.token,
             loopLimitMs: this.options.loopLimitMs,
+            maxNodes: this.options.maxNodes,
             libScripts: libs.scripts,
             libStyles: libs.styles,
         });
@@ -367,6 +381,11 @@ export class Sandbox {
                 break;
             case 'loop':
                 this.emit({type: 'loop', line: Number(payload.line) || 0});
+                break;
+            case 'domlimit':
+                // A DOM bomb slows every later run in the shared renderer process: remove the page.
+                this.stop();
+                this.emit({type: 'domlimit', count: Number(payload.count) || 0});
                 break;
             case 'ready':
                 this.ready = true;

@@ -12,4 +12,40 @@
       <copyright>2012-2022 by various contributors</copyright>
     </copyrights>
   </library>
+  <library>
+    <location>thirdparty/codemirror</location>
+    <name>CodeMirror</name>
+    <description>Code editor (CodeMirror 6 with Lezer and the HTML, CSS and JavaScript languages), bundled into one script.</description>
+    <version>6.44.2</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/codemirror/dev</repository>
+    <copyrights>
+      <copyright>2018-2021 by Marijn Haverbeke and others</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/packs/jquery</location>
+    <name>jQuery</name>
+    <description>Library pack that exercises can load into the preview.</description>
+    <version>3.8.0</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/jquery/jquery</repository>
+    <copyrights>
+      <copyright>OpenJS Foundation and other contributors</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/packs/bootstrap</location>
+    <name>Bootstrap</name>
+    <description>Library pack (CSS and the JavaScript bundle with Popper) that exercises can load into the preview.</description>
+    <version>5.3.9</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/twbs/bootstrap</repository>
+    <copyrights>
+      <copyright>2011-2026 The Bootstrap Authors</copyright>
+    </copyrights>
+  </library>
 </libraries>

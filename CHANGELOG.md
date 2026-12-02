@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (2026120301), 2026-12-03
+
+- Phase 1: CodeMirror 6 editor (own bundle in thirdparty/codemirror) with syntax colouring, autocompletion, bracket
+  matching and search, one tab per file (arrow keys switch tabs); the textarea stays as a fallback.
+- Live preview: Auto-run runs the page 0.8 s after the last edit (switch in the toolbar).
+- Library packs jQuery 3.8.0 and Bootstrap 5.3.9 (offline copies, put inline into the preview); "libs" in the
+  configuration, site whitelist in the filter settings (Allowed libraries).
+- 15 built-in exercises (presets) in four categories; "preset": "<id>" in the configuration starts from one.
+- A page with more than 50,000 elements is stopped; after a hung preview a Reload page button is shown.
+
 ## 0.1.0 (2026120300), 2026-12-03
 
 - Phase 0 scaffold of filter_weblab: version, language strings (en, sr_lt, sr_cr), privacy provider and CI.

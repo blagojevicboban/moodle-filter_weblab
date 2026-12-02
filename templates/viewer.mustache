@@ -24,27 +24,37 @@
 
     Context variables required for this template:
     * uid - unique id prefix of this widget
-    * files - visible files: name (html, css, js), filename, content, readonly
+    * files - visible files: name (html, css, js), filename, content, readonly, active (the first one)
     * viewports - name (desktop, tablet, mobile), label and selected
+    * autorun - auto-run is switched on
+    * showautorun - show the auto-run switch (not in a read-only review)
 
     Example context (json):
     {
         "uid": "weblab-1",
         "files": [
-            {"name": "html", "filename": "index.html", "content": "<p>Hello</p>", "readonly": true},
-            {"name": "css", "filename": "style.css", "content": "p { color: teal; }", "readonly": false}
+            {"name": "html", "filename": "index.html", "content": "<p>Hello</p>", "readonly": true, "active": true},
+            {"name": "css", "filename": "style.css", "content": "p { color: teal; }", "readonly": false, "active": false}
         ],
         "viewports": [
             {"name": "desktop", "label": "Desktop", "selected": true},
             {"name": "tablet", "label": "Tablet (768 px)", "selected": false},
             {"name": "mobile", "label": "Mobile (375 px)", "selected": false}
-        ]
+        ],
+        "autorun": true,
+        "showautorun": true
     }
 }}
 <div class="weblab" data-region="weblab">
     <div class="weblab-toolbar" role="toolbar" aria-label="{{#str}}toolbar, filter_weblab{{/str}}">
         <button type="button" class="btn btn-primary btn-sm" data-action="run">{{#str}}run, filter_weblab{{/str}}</button>
         <button type="button" class="btn btn-secondary btn-sm" data-action="reset">{{#str}}reset, filter_weblab{{/str}}</button>
+        {{#showautorun}}
+        <div class="form-check mb-0 weblab-autorun">
+            <input class="form-check-input" type="checkbox" id="{{uid}}-autorun" data-action="autorun" {{#autorun}}checked{{/autorun}}>
+            <label class="form-check-label" for="{{uid}}-autorun">{{#str}}autorun, filter_weblab{{/str}}</label>
+        </div>
+        {{/showautorun}}
         <label class="weblab-viewport-label mb-0" for="{{uid}}-viewport">{{#str}}viewport, filter_weblab{{/str}}</label>
         <select class="custom-select form-select form-select-sm weblab-viewport" id="{{uid}}-viewport" data-action="viewport">
             {{#viewports}}
@@ -54,15 +64,27 @@
     </div>
     <div class="weblab-body">
         <div class="weblab-editors">
+            <div class="weblab-tabs" role="tablist" aria-label="{{#str}}files, filter_weblab{{/str}}">
+                {{#files}}
+                <button type="button" class="weblab-tab" role="tab" id="{{uid}}-tab-{{name}}" data-tab="{{name}}"
+                    aria-controls="{{uid}}-panel-{{name}}" aria-selected="{{#active}}true{{/active}}{{^active}}false{{/active}}"
+                    {{^active}}tabindex="-1"{{/active}}>{{filename}}{{#readonly}} <span class="weblab-lock">({{#str}}readonly, filter_weblab{{/str}})</span>{{/readonly}}</button>
+                {{/files}}
+            </div>
             {{#files}}
-            <div class="weblab-file">
-                <label class="weblab-filename" for="{{uid}}-{{name}}">{{filename}}</label>
-                <textarea class="form-control weblab-code" id="{{uid}}-{{name}}" data-file="{{name}}" rows="10"
-                    spellcheck="false" autocapitalize="off" autocomplete="off" {{#readonly}}readonly{{/readonly}}>{{content}}</textarea>
+            <div class="weblab-file" role="tabpanel" id="{{uid}}-panel-{{name}}" aria-labelledby="{{uid}}-tab-{{name}}"
+                data-panel="{{name}}" {{^active}}hidden{{/active}}>
+                <textarea class="form-control weblab-code" id="{{uid}}-{{name}}" data-file="{{name}}" rows="14"
+                    aria-label="{{filename}}" spellcheck="false" autocapitalize="off" autocomplete="off"
+                    {{#readonly}}readonly{{/readonly}}>{{content}}</textarea>
             </div>
             {{/files}}
         </div>
         <div class="weblab-output">
+            <div class="alert alert-warning weblab-notice" data-region="notice" role="alert" hidden>
+                <span data-region="notice-text"></span>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="reloadpage">{{#str}}reloadpage, filter_weblab{{/str}}</button>
+            </div>
             <div class="weblab-preview" data-region="preview" data-viewport="desktop"></div>
             <div class="weblab-console">
                 <div class="weblab-console-head">

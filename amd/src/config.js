@@ -21,6 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {getPreset} from './presets';
+
 export const SCHEMA = 'weblab-v1';
 export const FILES = ['html', 'css', 'js'];
 export const FILE_NAMES = {html: 'index.html', css: 'style.css', js: 'script.js'};
@@ -30,11 +32,22 @@ export const VIEWPORTS = ['desktop', 'tablet', 'mobile'];
 /**
  * A complete configuration with every field present.
  *
+ * "preset": "<id>" without "files" starts from that built-in exercise (its files, tabs, libs and viewport);
+ * fields given next to it win.
+ *
  * @param {Object} [input] a partial or invalid configuration
- * @returns {{schema: string, files: Object, tabs: Object, viewport: string, libs: string[], assertions: Array}}
+ * @returns {{schema: string, files: Object, tabs: Object, viewport: string, libs: string[], assertions: Array,
+ *     autorun: boolean}}
  */
 export const normalise = (input) => {
-    const raw = input && typeof input === 'object' ? input : {};
+    let raw = input && typeof input === 'object' ? input : {};
+    const preset = typeof raw.preset === 'string' ? getPreset(raw.preset) : null;
+    if (preset && !(raw.files && typeof raw.files === 'object')) {
+        raw = Object.assign({}, preset, raw, {
+            files: preset.files,
+            tabs: Object.assign({}, preset.tabs, raw.tabs),
+        });
+    }
     const files = {};
     const tabs = {};
     for (const name of FILES) {
@@ -50,6 +63,7 @@ export const normalise = (input) => {
         viewport: VIEWPORTS.includes(raw.viewport) ? raw.viewport : 'desktop',
         libs: Array.isArray(raw.libs) ? raw.libs.filter((l) => typeof l === 'string') : [],
         assertions: Array.isArray(raw.assertions) ? raw.assertions : [],
+        autorun: raw.autorun !== false,
     };
 };
 

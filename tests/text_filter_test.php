@@ -60,4 +60,19 @@ final class text_filter_test extends \advanced_testcase {
         $this->assertSame($text, $filtered);
         $this->assertStringContainsString('filter_weblab/viewer', $js);
     }
+
+    /**
+     * The allowed library packs: all until the setting is saved, then the checked ones, and they reach the viewer.
+     */
+    public function test_allowed_libs(): void {
+        $this->resetAfterTest();
+        $this->assertSame(['jquery', 'bootstrap'], text_filter::allowed_libs());
+        set_config('allowedlibs', 'bootstrap,unknown', 'filter_weblab');
+        $this->assertSame(['bootstrap'], text_filter::allowed_libs());
+        set_config('allowedlibs', '', 'filter_weblab');
+        $this->assertSame([], text_filter::allowed_libs());
+        set_config('allowedlibs', 'jquery', 'filter_weblab');
+        [, $js] = $this->filter_text('<div data-weblab="1"></div>');
+        $this->assertStringContainsString('["jquery"]', $js);
+    }
 }

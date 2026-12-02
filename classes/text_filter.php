@@ -32,6 +32,22 @@ namespace filter_weblab;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class text_filter extends \core_filters\text_filter {
+    /** @var array Library packs in thirdparty/packs (id => name and version), the same as amd/src/packs.js. */
+    public const LIBS = ['jquery' => 'jQuery 3.8.0', 'bootstrap' => 'Bootstrap 5.3.9'];
+
+    /**
+     * Ids of the packs the site allows (all until the setting is saved).
+     *
+     * @return string[]
+     */
+    public static function allowed_libs(): array {
+        $value = get_config('filter_weblab', 'allowedlibs');
+        if ($value === false) {
+            return array_keys(self::LIBS);
+        }
+        return array_values(array_intersect(array_keys(self::LIBS), explode(',', (string) $value)));
+    }
+
     /**
      * Load the WebLab viewer AMD module when the text contains an embedded exercise.
      *
@@ -44,7 +60,7 @@ class text_filter extends \core_filters\text_filter {
         if (!is_string($text) || strpos($text, 'data-weblab') === false) {
             return $text;
         }
-        $PAGE->requires->js_call_amd('filter_weblab/viewer', 'init');
+        $PAGE->requires->js_call_amd('filter_weblab/viewer', 'init', [self::allowed_libs()]);
         return $text;
     }
 }
