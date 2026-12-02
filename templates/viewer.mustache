@@ -1,0 +1,77 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_weblab/viewer
+
+    The WebLab widget: file editors, toolbar, sandboxed preview and console.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * uid - unique id prefix of this widget
+    * files - visible files: name (html, css, js), filename, content, readonly
+    * viewports - name (desktop, tablet, mobile), label and selected
+
+    Example context (json):
+    {
+        "uid": "weblab-1",
+        "files": [
+            {"name": "html", "filename": "index.html", "content": "<p>Hello</p>", "readonly": true},
+            {"name": "css", "filename": "style.css", "content": "p { color: teal; }", "readonly": false}
+        ],
+        "viewports": [
+            {"name": "desktop", "label": "Desktop", "selected": true},
+            {"name": "tablet", "label": "Tablet (768 px)", "selected": false},
+            {"name": "mobile", "label": "Mobile (375 px)", "selected": false}
+        ]
+    }
+}}
+<div class="weblab" data-region="weblab">
+    <div class="weblab-toolbar" role="toolbar" aria-label="{{#str}}toolbar, filter_weblab{{/str}}">
+        <button type="button" class="btn btn-primary btn-sm" data-action="run">{{#str}}run, filter_weblab{{/str}}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="reset">{{#str}}reset, filter_weblab{{/str}}</button>
+        <label class="weblab-viewport-label mb-0" for="{{uid}}-viewport">{{#str}}viewport, filter_weblab{{/str}}</label>
+        <select class="custom-select form-select form-select-sm weblab-viewport" id="{{uid}}-viewport" data-action="viewport">
+            {{#viewports}}
+            <option value="{{name}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+            {{/viewports}}
+        </select>
+    </div>
+    <div class="weblab-body">
+        <div class="weblab-editors">
+            {{#files}}
+            <div class="weblab-file">
+                <label class="weblab-filename" for="{{uid}}-{{name}}">{{filename}}</label>
+                <textarea class="form-control weblab-code" id="{{uid}}-{{name}}" data-file="{{name}}" rows="10"
+                    spellcheck="false" autocapitalize="off" autocomplete="off" {{#readonly}}readonly{{/readonly}}>{{content}}</textarea>
+            </div>
+            {{/files}}
+        </div>
+        <div class="weblab-output">
+            <div class="weblab-preview" data-region="preview" data-viewport="desktop"></div>
+            <div class="weblab-console">
+                <div class="weblab-console-head">
+                    <span>{{#str}}console, filter_weblab{{/str}}</span>
+                    <button type="button" class="btn btn-link btn-sm" data-action="clear">{{#str}}clearconsole, filter_weblab{{/str}}</button>
+                </div>
+                <div class="weblab-console-lines" data-region="console-lines" role="log" aria-live="polite"
+                    aria-label="{{#str}}console, filter_weblab{{/str}}"></div>
+            </div>
+        </div>
+    </div>
+</div>
