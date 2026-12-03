@@ -7,6 +7,7 @@
 - Accessibility check ("Check accessibility" button) runs seven rules on the live preview — missing alt text, missing
   input labels, unnamed buttons, unnamed links, skipped heading levels, tables without headers and low text contrast
   (WCAG 2) — and lists each issue with its element path.
+- Expanded built-in exercises (presets) from 15 to 27 across HTML, CSS, JavaScript and Libraries.
 - Unit tests for the preview tools and contrast calculation (`tests/unit/tools.test.mjs`).
 
 ## 0.3.0 (2026120302), 2026-12-03

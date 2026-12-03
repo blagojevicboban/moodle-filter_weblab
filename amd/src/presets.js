@@ -27,6 +27,17 @@
 /** Preset categories in display order. */
 export const CATEGORIES = ['html', 'css', 'js', 'libs'];
 
+/**
+ * Offline inline SVG data URI (keeps presets under the line-length limit and CSP-safe).
+ *
+ * @param {string} viewBox
+ * @param {string} body
+ * @returns {string}
+ */
+const svgData = (viewBox, body) => 'data:image/svg+xml,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>`
+);
+
 /** The presets, in display order. */
 export const PRESETS = [
     {
@@ -158,6 +169,155 @@ input:invalid {
 });
 `,
         },
+    },
+    {
+        id: 'html_gallery',
+        category: 'html',
+        files: {
+            html: `<h1>Photo gallery</h1>
+<div class="gallery">
+    <figure>
+        <img src="${svgData('0 0 200 120',
+            '<rect width="200" height="120" fill="#bbdefb"/>' +
+            '<polygon points="20,110 85,35 150,110" fill="#1565c0"/>' +
+            '<circle cx="155" cy="35" r="16" fill="#fbc02d"/>')}" alt="Blue mountain under a yellow sun">
+        <figcaption>Morning in the mountains</figcaption>
+    </figure>
+    <figure>
+        <img src="${svgData('0 0 200 120',
+            '<rect width="200" height="120" fill="#c8e6c9"/>' +
+            '<rect x="90" y="65" width="20" height="45" fill="#6d4c41"/>' +
+            '<circle cx="100" cy="48" r="30" fill="#2e7d32"/>')}" alt="Green tree in a park">
+        <figcaption>Old oak in the park</figcaption>
+    </figure>
+    <!-- Task: add a third <figure> with an image, a clear alt attribute and a <figcaption>. -->
+</div>
+`,
+            css: `body {
+    font-family: system-ui, sans-serif;
+}
+
+.gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+figure {
+    margin: 0;
+    width: 200px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+img {
+    display: block;
+    width: 100%;
+}
+
+figcaption {
+    padding: 0.5rem;
+    font-size: 0.9rem;
+}
+`,
+            js: '',
+        },
+        tabs: {js: 'hidden'},
+    },
+    {
+        id: 'html_nav_lists',
+        category: 'html',
+        files: {
+            html: `<nav aria-label="Breadcrumb">
+    <ol class="crumbs">
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Courses</a></li>
+        <li aria-current="page">Web programming</li>
+    </ol>
+</nav>
+<nav aria-label="Curriculum">
+    <h2>Curriculum</h2>
+    <ul>
+        <li>Frontend
+            <ul>
+                <li>HTML5</li>
+                <li>CSS3</li>
+                <li>JavaScript</li>
+            </ul>
+        </li>
+        <li>Backend
+            <!-- Task: add a nested <ul> with two server-side topics. -->
+        </li>
+    </ul>
+</nav>
+`,
+            css: `body {
+    font-family: system-ui, sans-serif;
+}
+
+.crumbs {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+}
+
+.crumbs li + li::before {
+    content: "/";
+    margin-right: 0.5rem;
+    color: #888;
+}
+`,
+            js: '',
+        },
+        tabs: {js: 'hidden'},
+    },
+    {
+        id: 'html_details_faq',
+        category: 'html',
+        files: {
+            html: `<h1>Frequently asked questions</h1>
+<details open>
+    <summary>What is HTML?</summary>
+    <p>HTML describes the structure and meaning of a web page.</p>
+</details>
+<details>
+    <summary>Does &lt;details&gt; need JavaScript?</summary>
+    <p>No, the browser opens and closes it on its own.</p>
+</details>
+<!-- Task: add a third <details> question and one more term to the glossary below. -->
+<h2>Glossary</h2>
+<dl>
+    <dt>DOM</dt>
+    <dd>Document Object Model, the tree of elements in memory.</dd>
+</dl>
+`,
+            css: `body {
+    font-family: system-ui, sans-serif;
+    max-width: 36rem;
+}
+
+details {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+summary {
+    font-weight: bold;
+    cursor: pointer;
+}
+
+dt {
+    font-weight: bold;
+    margin-top: 0.5rem;
+}
+`,
+            js: '',
+        },
+        tabs: {js: 'hidden'},
     },
     {
         id: 'css_boxmodel',
@@ -318,6 +478,195 @@ button {
 });
 `,
         },
+    },
+    {
+        id: 'css_flex_cards',
+        category: 'css',
+        files: {
+            html: `<div class="cards">
+    <article class="card">
+        <h2>Starter</h2>
+        <p>Short description.</p>
+        <button>Choose</button>
+    </article>
+    <article class="card">
+        <h2>Standard</h2>
+        <p>A much longer description that takes two or three lines inside the card.</p>
+        <button>Choose</button>
+    </article>
+    <article class="card">
+        <h2>Pro</h2>
+        <p>Includes extra workshops and project reviews.</p>
+        <button>Choose</button>
+    </article>
+</div>
+`,
+            css: `.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-family: system-ui, sans-serif;
+}
+
+.card {
+    flex: 1 1 160px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+/* Task: align all buttons to the bottom edge of their card (margin-top: auto). */
+.card button {
+    padding: 0.5rem;
+    background: #1d4ed8;
+    color: #fff;
+    border: 0;
+    border-radius: 4px;
+}
+`,
+            js: '',
+        },
+        tabs: {html: 'readonly', js: 'hidden'},
+    },
+    {
+        id: 'css_grid_dashboard',
+        category: 'css',
+        files: {
+            html: `<div class="board">
+    <header>Header</header>
+    <aside>Sidebar</aside>
+    <main>Main content</main>
+    <footer>Footer</footer>
+</div>
+`,
+            css: `.board {
+    display: grid;
+    gap: 0.75rem;
+    min-height: 260px;
+    font-family: system-ui, sans-serif;
+    /* Task: define grid-template-columns (180px 1fr) and grid-template-areas
+       for header, sidebar + main, and footer. */
+}
+
+.board > * {
+    padding: 1rem;
+    border-radius: 6px;
+}
+
+header { background: #dbeafe; }
+aside  { background: #fef3c7; }
+main   { background: #dcfce7; }
+footer { background: #e2e8f0; }
+`,
+            js: '',
+        },
+        tabs: {html: 'readonly', js: 'hidden'},
+    },
+    {
+        id: 'css_position_badge',
+        category: 'css',
+        files: {
+            html: `<header class="bar">Sticky bar</header>
+<div class="card">
+    <span class="badge">New</span>
+    <h2>WebLab workshop</h2>
+    <p>Scroll down to test the sticky bar and check the corner badge.</p>
+</div>
+<p class="filler">Scroll area...</p>
+`,
+            css: `body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+}
+
+.bar {
+    padding: 0.75rem 1rem;
+    background: #1e293b;
+    color: #fff;
+    /* Task: keep this bar at the top when scrolling (position: sticky; top: 0). */
+}
+
+.card {
+    position: relative;
+    margin: 1.5rem 1rem;
+    padding: 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.badge {
+    background: #dc2626;
+    color: #fff;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    /* Task: place the badge in the top-right corner of .card with position: absolute. */
+}
+
+.filler {
+    height: 600px;
+    padding: 1rem;
+    color: #64748b;
+}
+`,
+            js: '',
+        },
+        tabs: {html: 'readonly', js: 'hidden'},
+    },
+    {
+        id: 'css_transitions',
+        category: 'css',
+        files: {
+            html: `<div class="row">
+    <button class="btn">Hover me</button>
+    <span class="status"><span class="dot"></span> Online</span>
+</div>
+`,
+            css: `body {
+    font-family: system-ui, sans-serif;
+    padding: 1.5rem;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.btn {
+    padding: 0.6rem 1.2rem;
+    background: #2563eb;
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    /* Task: smoothly transition transform and background over 0.25s. */
+}
+
+.btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-3px);
+}
+
+.dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #16a34a;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+`,
+            js: '',
+        },
+        tabs: {html: 'readonly', js: 'hidden'},
     },
     {
         id: 'js_counter',
@@ -485,6 +834,289 @@ label {
     // Task: check the password the same way.
     console.log(ok ? 'Valid' : 'Invalid');
 });
+`,
+        },
+    },
+    {
+        id: 'js_modal',
+        category: 'js',
+        files: {
+            html: `<button id="open">Open dialog</button>
+<div id="backdrop" class="backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="title">
+        <h2 id="title">Confirm action</h2>
+        <p>Do you want to save your changes?</p>
+        <button id="close">Close</button>
+    </div>
+</div>
+`,
+            css: `body {
+    font-family: system-ui, sans-serif;
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: grid;
+    place-items: center;
+}
+
+.backdrop[hidden] {
+    display: none;
+}
+
+.modal {
+    background: #fff;
+    padding: 1.25rem;
+    border-radius: 8px;
+    max-width: 20rem;
+}
+`,
+            js: `const backdrop = document.getElementById('backdrop');
+
+document.getElementById('open').addEventListener('click', function() {
+    backdrop.hidden = false;
+});
+
+document.getElementById('close').addEventListener('click', function() {
+    backdrop.hidden = true;
+});
+
+// Task: also close the dialog when the user clicks the backdrop or presses Escape.
+`,
+        },
+    },
+    {
+        id: 'js_tabs',
+        category: 'js',
+        files: {
+            html: `<div class="tablist" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="p1">HTML</button>
+    <button role="tab" aria-selected="false" data-panel="p2">CSS</button>
+    <button role="tab" aria-selected="false" data-panel="p3">JS</button>
+</div>
+<div id="p1" role="tabpanel">HTML defines the structure of the page.</div>
+<div id="p2" role="tabpanel" hidden>CSS controls layout, colours and typography.</div>
+<div id="p3" role="tabpanel" hidden>JavaScript adds behaviour and interactivity.</div>
+`,
+            css: `body {
+    font-family: system-ui, sans-serif;
+}
+
+.tablist {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+}
+
+[role="tab"] {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    cursor: pointer;
+}
+
+[role="tab"][aria-selected="true"] {
+    background: #1d4ed8;
+    color: #fff;
+    border-color: #1d4ed8;
+}
+`,
+            js: `const tabs = document.querySelectorAll('[role="tab"]');
+const panels = document.querySelectorAll('[role="tabpanel"]');
+
+tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+        tabs.forEach(function(t) { t.setAttribute('aria-selected', String(t === tab)); });
+        panels.forEach(function(p) { p.hidden = p.id !== tab.dataset.panel; });
+    });
+});
+
+// Task: let ArrowRight and ArrowLeft move between the tabs.
+`,
+        },
+    },
+    {
+        id: 'js_accordion',
+        category: 'js',
+        files: {
+            html: `<div class="acc">
+    <button aria-expanded="false">How does Flexbox work?</button>
+    <div class="panel" hidden>It lays items out along one main axis.</div>
+    <button aria-expanded="false">When should I use Grid?</button>
+    <div class="panel" hidden>When you need both rows and columns.</div>
+    <button aria-expanded="false">What is the DOM?</button>
+    <div class="panel" hidden>The live tree of nodes in the browser.</div>
+</div>
+`,
+            css: `.acc {
+    font-family: system-ui, sans-serif;
+    max-width: 24rem;
+}
+
+.acc button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.6rem;
+    margin-top: 0.25rem;
+    background: #e2e8f0;
+    border: 0;
+    cursor: pointer;
+}
+
+.panel {
+    padding: 0.6rem;
+    border: 1px solid #e2e8f0;
+}
+`,
+            js: `document.querySelectorAll('.acc button').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        const panel = btn.nextElementSibling;
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        panel.hidden = open;
+        // Task: close every other open panel when this one opens.
+    });
+});
+`,
+        },
+    },
+    {
+        id: 'js_lightbox',
+        category: 'js',
+        files: {
+            html: `<div class="thumbs">
+    <img src="${svgData('0 0 120 80',
+        '<rect width="120" height="80" fill="#93c5fd"/>' +
+        '<circle cx="60" cy="40" r="22" fill="#1d4ed8"/>')}" alt="Blue circle">
+    <img src="${svgData('0 0 120 80',
+        '<rect width="120" height="80" fill="#86efac"/>' +
+        '<rect x="35" y="18" width="50" height="44" fill="#15803d"/>')}" alt="Green square">
+    <img src="${svgData('0 0 120 80',
+        '<rect width="120" height="80" fill="#fde68a"/>' +
+        '<polygon points="60,12 96,68 24,68" fill="#b45309"/>')}" alt="Amber triangle">
+</div>
+<div id="box" class="lightbox" hidden>
+    <img id="full" alt="">
+    <p id="caption"></p>
+    <button id="close">Close</button>
+</div>
+`,
+            css: `body {
+    font-family: system-ui, sans-serif;
+}
+
+.thumbs {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.thumbs img {
+    width: 110px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.lightbox[hidden] {
+    display: none;
+}
+
+.lightbox img {
+    width: 260px;
+    border-radius: 8px;
+}
+`,
+            js: `const box = document.getElementById('box');
+const full = document.getElementById('full');
+const caption = document.getElementById('caption');
+
+document.querySelectorAll('.thumbs img').forEach(function(img) {
+    img.addEventListener('click', function() {
+        full.src = img.src;
+        full.alt = img.alt;
+        caption.textContent = img.alt;
+        box.hidden = false;
+    });
+});
+
+document.getElementById('close').addEventListener('click', function() {
+    box.hidden = true;
+});
+// Task: add Previous and Next buttons to step through the images.
+`,
+        },
+    },
+    {
+        id: 'js_mock_data',
+        category: 'js',
+        files: {
+            html: `<div class="filters">
+    <button data-cat="all">All</button>
+    <button data-cat="html">HTML</button>
+    <button data-cat="css">CSS</button>
+    <button data-cat="js">JS</button>
+</div>
+<ul id="courses"></ul>
+`,
+            css: `body {
+    font-family: system-ui, sans-serif;
+}
+
+.filters {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+#courses {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+#courses li {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+`,
+            js: `const COURSES = [
+    {title: 'Semantic HTML', cat: 'html', hours: 4},
+    {title: 'Flexbox and Grid', cat: 'css', hours: 6},
+    {title: 'DOM and Events', cat: 'js', hours: 8},
+    {title: 'Accessible Forms', cat: 'html', hours: 3},
+];
+const list = document.getElementById('courses');
+
+function render(cat) {
+    list.textContent = '';
+    COURSES.filter(function(c) { return cat === 'all' || c.cat === cat; }).forEach(function(c) {
+        const li = document.createElement('li');
+        li.textContent = c.title + ' (' + c.hours + ' h)';
+        list.appendChild(li);
+    });
+}
+
+document.querySelectorAll('.filters button').forEach(function(btn) {
+    btn.addEventListener('click', function() { render(btn.dataset.cat); });
+});
+render('all');
+// Task: add a button that sorts the shown courses by hours.
 `,
         },
     },

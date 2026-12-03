@@ -3,7 +3,7 @@
 WebLab turns an embedded exercise into a live web programming sandbox: HTML, CSS and JavaScript files in a CodeMirror
 editor with tabs, a preview that updates as you type (Auto-run) or on Run, a Desktop / Tablet / Mobile width switch, a
 Flexbox/Grid layout inspector, a live accessibility checker (seven rules including WCAG contrast), a console, offline
-jQuery and Bootstrap packs and 15 built-in exercises.
+jQuery and Bootstrap packs and 27 built-in exercises.
 
 **Status: 0.4.0 alpha (phase 4).** Includes the layout inspector and accessibility checker (`engine/tools.js`), and also
 measures the browser checks of `qtype_weblab` (`engine/probe.js`).
@@ -35,9 +35,12 @@ The TinyMCE plugin `tiny_weblab` inserts such blocks. Other fields of the `webla
 
 ## Built-in exercises
 
-HTML: semantic article, table with a header, sign-up form. CSS: box model, Flexbox navigation bar, CSS Grid cards,
-mobile-first media query, CSS variables and dark mode. JavaScript: click counter, price and VAT calculator, to-do list,
-live table filter, form validation with messages. Libraries: jQuery accordion, Bootstrap cards.
+HTML (6): semantic article, table with a header, sign-up form, accessible image gallery, nested lists and navigation,
+expandable FAQ and glossary. CSS (9): box model, Flexbox navigation bar, Flexbox cards, CSS Grid cards, Grid dashboard
+(`grid-template-areas`), mobile-first media query, CSS variables and dark mode, sticky header and badges, transitions
+and keyframes. JavaScript (10): click counter, price and VAT calculator, to-do list, live table filter, form validation
+with messages, modal dialog, accessible tabs, vanilla JS accordion, gallery with lightbox, mock JSON list and filter.
+Libraries (2): jQuery accordion, Bootstrap cards.
 
 ## Requirements
 
