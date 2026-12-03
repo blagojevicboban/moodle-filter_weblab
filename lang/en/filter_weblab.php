@@ -22,6 +22,16 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['a11y_button_name'] = 'Button without a name: {$a->element}';
+$string['a11y_contrast'] = 'Low text contrast {$a->ratio}:1, needs at least {$a->min}:1: {$a->element}';
+$string['a11y_count'] = 'Accessibility: problems found: {$a}.';
+$string['a11y_heading_order'] = 'Heading level skipped (h{$a->from} to h{$a->to}): {$a->element}';
+$string['a11y_img_alt'] = 'Image without alt text: {$a->element}';
+$string['a11y_input_label'] = 'Form field without a label: {$a->element}';
+$string['a11y_link_name'] = 'Link without text: {$a->element}';
+$string['a11y_none'] = 'Accessibility: no problems found.';
+$string['a11y_table_headers'] = 'Table without header cells (th): {$a->element}';
+$string['a11ycheck'] = 'Check accessibility';
 $string['allowedlibs'] = 'Allowed libraries';
 $string['allowedlibs_desc'] = 'Libraries that exercises may load into the preview. They are offline copies inside the plugin; no CDN is used.';
 $string['autorun'] = 'Auto-run';
@@ -29,6 +39,7 @@ $string['clearconsole'] = 'Clear';
 $string['console'] = 'Console';
 $string['files'] = 'Files';
 $string['filtername'] = 'WebLab';
+$string['inspect'] = 'Inspect layout';
 $string['invalidconfig'] = 'This WebLab exercise could not be read.';
 $string['msg_domlimit'] = 'The page created {$a} elements (the limit is 50,000), so the preview was stopped.';
 $string['msg_error'] = 'Error on line {$a->line}: {$a->message}';

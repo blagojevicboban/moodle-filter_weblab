@@ -32,7 +32,8 @@ import {selectPacks, loadPacks, PACKS} from './packs';
 const COMPONENT = 'filter_weblab';
 const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'msg_error', 'msg_toolarge', 'previewtitle',
     'invalidconfig', 'viewport_desktop', 'viewport_tablet', 'viewport_mobile', 'msg_domlimit', 'msg_libunknown',
-    'msg_libfailed'];
+    'msg_libfailed', 'a11y_none', 'a11y_count', 'a11y_img_alt', 'a11y_input_label', 'a11y_button_name', 'a11y_link_name',
+    'a11y_heading_order', 'a11y_table_headers', 'a11y_contrast'];
 /** Wait after the last edit before an automatic run. */
 const AUTORUN_MS = 800;
 let idCounter = 0;
@@ -139,6 +140,7 @@ export const mount = async(element, config, options = {}) => {
     const packs = selectPacks(cfg.libs, allowed);
 
     let timer = null;
+    let inspecting = false;
     const editors = {};
     const getFiles = () => {
         const files = Object.assign({}, cfg.files);
@@ -188,6 +190,19 @@ export const mount = async(element, config, options = {}) => {
                 break;
             case 'domlimit':
                 line('error', fill(strings.msg_domlimit, event.count));
+                break;
+            case 'ready':
+                if (inspecting) {
+                    sandbox.tool('inspect', {on: true});
+                }
+                break;
+            case 'a11y':
+                line(event.issues.length ? 'warn' : 'info', event.issues.length ? fill(strings.a11y_count, event.issues.length) :
+                    strings.a11y_none);
+                event.issues.forEach((issue) => {
+                    line('warn', fill(strings['a11y_' + issue.rule], Object.assign({}, issue.extra || {},
+                        {element: issue.element})));
+                });
                 break;
             default:
                 break;
@@ -240,6 +255,13 @@ export const mount = async(element, config, options = {}) => {
                 options.onChange(getFiles());
             }
             runSafely();
+        } else if (button.dataset.action === 'inspect') {
+            inspecting = !inspecting;
+            button.setAttribute('aria-pressed', inspecting ? 'true' : 'false');
+            button.classList.toggle('active', inspecting);
+            sandbox.tool('inspect', {on: inspecting});
+        } else if (button.dataset.action === 'a11y') {
+            sandbox.tool('a11y');
         } else if (button.dataset.action === 'clear') {
             output.textContent = '';
         } else if (button.dataset.action === 'reloadpage') {

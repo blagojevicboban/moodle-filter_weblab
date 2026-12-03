@@ -2,9 +2,11 @@
 
 WebLab turns an embedded exercise into a live web programming sandbox: HTML, CSS and JavaScript files in a CodeMirror
 editor with tabs, a preview that updates as you type (Auto-run) or on Run, a Desktop / Tablet / Mobile width switch, a
-console, offline jQuery and Bootstrap packs and 15 built-in exercises.
+Flexbox/Grid layout inspector, a live accessibility checker (seven rules including WCAG contrast), a console, offline
+jQuery and Bootstrap packs and 15 built-in exercises.
 
-**Status: 0.3.0 alpha (phase 3).** Also measures the browser checks of `qtype_weblab` (engine/probe.js).
+**Status: 0.4.0 alpha (phase 4).** Includes the layout inspector and accessibility checker (`engine/tools.js`), and also
+measures the browser checks of `qtype_weblab` (`engine/probe.js`).
 
 ## Security of the preview
 

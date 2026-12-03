@@ -22,6 +22,16 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['a11y_button_name'] = 'Dugme bez naziva: {$a->element}';
+$string['a11y_contrast'] = 'Slab kontrast teksta {$a->ratio}:1, potrebno je najmanje {$a->min}:1: {$a->element}';
+$string['a11y_count'] = 'Pristupačnost: pronađeno problema: {$a}.';
+$string['a11y_heading_order'] = 'Preskočen nivo naslova (h{$a->from} na h{$a->to}): {$a->element}';
+$string['a11y_img_alt'] = 'Slika bez alternativnog teksta: {$a->element}';
+$string['a11y_input_label'] = 'Polje forme bez labele: {$a->element}';
+$string['a11y_link_name'] = 'Link bez teksta: {$a->element}';
+$string['a11y_none'] = 'Pristupačnost: nisu pronađeni problemi.';
+$string['a11y_table_headers'] = 'Tabela bez ćelija zaglavlja (th): {$a->element}';
+$string['a11ycheck'] = 'Proveri pristupačnost';
 $string['allowedlibs'] = 'Dozvoljene biblioteke';
 $string['allowedlibs_desc'] = 'Biblioteke koje vežbe mogu da učitaju u pregled. To su lokalne kopije u samom dodatku; CDN se ne koristi.';
 $string['autorun'] = 'Automatski pokreni';
@@ -29,6 +39,7 @@ $string['clearconsole'] = 'Obriši';
 $string['console'] = 'Konzola';
 $string['files'] = 'Fajlovi';
 $string['filtername'] = 'WebLab';
+$string['inspect'] = 'Prikaži raspored';
 $string['invalidconfig'] = 'Ova WebLab vežba ne može da se pročita.';
 $string['msg_domlimit'] = 'Stranica je napravila {$a} elemenata (ograničenje je 50.000), pa je pregled zaustavljen.';
 $string['msg_error'] = 'Greška u liniji {$a->line}: {$a->message}';

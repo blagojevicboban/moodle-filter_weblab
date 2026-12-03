@@ -27,6 +27,7 @@
  */
 
 import {instrument} from './loopguard';
+import {toolsSource, A11Y_RULES, A11Y_MAX} from './tools';
 import {loadParser} from './parser';
 
 /** The policy of every preview page. default-src 'none' also covers connect-src, frame-src, worker-src and object-src. */
@@ -145,10 +146,14 @@ var checkNodes = function() {
         post('domlimit', {count: count});
     }
 };
+${toolsSource()}
 window.addEventListener('message', function(e) {
-    if (e.source === target && e.data && e.data.weblab === token && e.data.type === 'ping') {
+    if (e.source !== target || !e.data || e.data.weblab !== token) { return; }
+    if (e.data.type === 'ping') {
         post('pong', {n: e.data.n});
         checkNodes();
+    } else if (e.data.type === 'tool' && Object.prototype.hasOwnProperty.call(tools, e.data.name)) {
+        try { tools[e.data.name](e.data.args); } catch (err) { post('error', {message: String(err), line: 0, column: 0}); }
     }
 });
 var now = performance.now.bind(performance);
@@ -223,11 +228,30 @@ export const oversizedFile = (files, max = MAX_FILE_BYTES) => {
 };
 
 /**
+ * The accessibility problems a page reported, reduced to known rules and plain values (the page is not trusted).
+ *
+ * @param {*} issues
+ * @returns {Array<{rule: string, element: string, extra: Object|null}>}
+ */
+export const cleanIssues = (issues) => (Array.isArray(issues) ? issues : []).slice(0, A11Y_MAX)
+    .filter((i) => i && A11Y_RULES.includes(i.rule)).map((i) => ({
+        rule: i.rule,
+        element: String(i.element).slice(0, 300),
+        extra: i.extra && typeof i.extra === 'object' ? {
+            ratio: Number(i.extra.ratio) || 0,
+            min: Number(i.extra.min) || 0,
+            from: Number(i.extra.from) || 0,
+            to: Number(i.extra.to) || 0,
+        } : null,
+    }));
+
+/**
  * One preview frame inside a container. Every run replaces the iframe with a new one and a new token.
  *
  * Events passed to onEvent: {type: 'console', level, text}, {type: 'error', message, line, column},
  * {type: 'syntax', message, line, column}, {type: 'loop', line}, {type: 'hang'}, {type: 'navigation'},
- * {type: 'toolarge', file}, {type: 'domlimit', count}, {type: 'report', data}, {type: 'ready'}.
+ * {type: 'toolarge', file}, {type: 'domlimit', count}, {type: 'report', data}, {type: 'ready'},
+ * {type: 'a11y', issues: [{rule, element, extra}]}.
  */
 export class Sandbox {
     /**
@@ -357,19 +381,28 @@ export class Sandbox {
     }
 
     /**
+     * Whether a message comes from the current page: the origin of a sandboxed frame is "null", so check the sender
+     * window and the token instead.
+     *
+     * @param {MessageEvent} e
+     * @returns {boolean}
+     */
+    isOwn(e) {
+        const data = e.data;
+        return !!this.iframe && e.source === this.iframe.contentWindow && !!data && typeof data === 'object' &&
+            data.weblab === this.token && typeof data.type === 'string';
+    }
+
+    /**
      * Handle a message from the preview.
      *
      * @param {MessageEvent} e
      */
     receive(e) {
-        // The origin of a sandboxed frame is "null", so check the sender window and the token instead.
-        if (!this.iframe || e.source !== this.iframe.contentWindow) {
+        if (!this.isOwn(e)) {
             return;
         }
         const data = e.data;
-        if (!data || typeof data !== 'object' || data.weblab !== this.token || typeof data.type !== 'string') {
-            return;
-        }
         if (data.type === 'pong') {
             this.lastPong();
             return;
@@ -394,12 +427,34 @@ export class Sandbox {
                 this.stop();
                 this.emit({type: 'domlimit', count: Number(payload.count) || 0});
                 break;
+            case 'a11y':
+                this.emit({type: 'a11y', issues: cleanIssues(payload.issues)});
+                break;
             case 'ready':
                 this.ready = true;
                 this.emit({type: 'ready'});
                 break;
             default:
                 break;
+        }
+    }
+
+    /**
+     * Start a tool inside the current page (see engine/tools): 'inspect' with {on: boolean}, or 'a11y'.
+     *
+     * @param {string} name
+     * @param {Object} [args]
+     * @returns {boolean} false when there is no page
+     */
+    tool(name, args = {}) {
+        if (!this.iframe || !this.ready) {
+            return false;
+        }
+        try {
+            this.iframe.contentWindow.postMessage({weblab: this.token, type: 'tool', name, args}, '*');
+            return true;
+        } catch (e) {
+            return false;
         }
     }
 
