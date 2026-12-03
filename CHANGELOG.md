@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (2026120302), 2026-12-03
+
+- Phase 3: engine/probe.js measures the browser checks of qtype_weblab (computed styles, grid tracks, function
+  results, elements after clicks and input) in hidden sandboxes at the width of each check; the page gets only what to
+  measure, never the expected values.
+- The sandbox can run a script after the student code and pass its report back.
+
 ## 0.2.0 (2026120301), 2026-12-03
 
 - Phase 1: CodeMirror 6 editor (own bundle in thirdparty/codemirror) with syntax colouring, autocompletion, bracket

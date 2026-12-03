@@ -4,7 +4,7 @@ WebLab turns an embedded exercise into a live web programming sandbox: HTML, CSS
 editor with tabs, a preview that updates as you type (Auto-run) or on Run, a Desktop / Tablet / Mobile width switch, a
 console, offline jQuery and Bootstrap packs and 15 built-in exercises.
 
-**Status: 0.2.0 alpha (phase 1).** The TinyMCE dialog comes in phase 2, automatic checks in the question type in phase 3.
+**Status: 0.3.0 alpha (phase 3).** Also measures the browser checks of `qtype_weblab` (engine/probe.js).
 
 ## Security of the preview
 

@@ -166,6 +166,7 @@ lock('__weblabLoop', function(start, line) {
     }
     return false;
 });
+lock('__weblabReport', function(data) { post('report', data); });
 document.addEventListener('DOMContentLoaded', function() { post('ready', {}); checkNodes(); });
 if (document.currentScript) { document.currentScript.remove(); }
 })();`;
@@ -180,6 +181,7 @@ if (document.currentScript) { document.currentScript.remove(); }
  * @param {number} [options.maxNodes]
  * @param {string[]} [options.libScripts] library sources (inline JS) to load before the student JS
  * @param {string[]} [options.libStyles] library styles to load before the student CSS
+ * @param {string} [options.afterScript] script that runs after the student JS (measurements of the checks)
  * @returns {string} the srcdoc value
  */
 export const buildSrcdoc = (files, options) => {
@@ -200,6 +202,7 @@ export const buildSrcdoc = (files, options) => {
         (files.html || '') +
         libScripts +
         js +
+        (options.afterScript ? `<script>${escapeScript(options.afterScript)}</script>` : '') +
         '</body></html>';
 };
 
@@ -224,7 +227,7 @@ export const oversizedFile = (files, max = MAX_FILE_BYTES) => {
  *
  * Events passed to onEvent: {type: 'console', level, text}, {type: 'error', message, line, column},
  * {type: 'syntax', message, line, column}, {type: 'loop', line}, {type: 'hang'}, {type: 'navigation'},
- * {type: 'toolarge', file}, {type: 'domlimit', count}, {type: 'ready'}.
+ * {type: 'toolarge', file}, {type: 'domlimit', count}, {type: 'report', data}, {type: 'ready'}.
  */
 export class Sandbox {
     /**
@@ -254,7 +257,7 @@ export class Sandbox {
      * Run the files in a fresh iframe.
      *
      * @param {{html: string, css: string, js: string}} files
-     * @param {Object} [libs] {scripts: string[], styles: string[]}
+     * @param {Object} [libs] {scripts: string[], styles: string[], after: string (script after the student JS)}
      * @returns {Promise<boolean>} false when the files were not run (too large, or a newer run started meanwhile)
      */
     async run(files, libs = {}) {
@@ -318,6 +321,7 @@ export class Sandbox {
             maxNodes: this.options.maxNodes,
             libScripts: libs.scripts,
             libStyles: libs.styles,
+            afterScript: libs.after,
         });
         this.iframe = iframe;
         this.container.appendChild(iframe);
@@ -381,6 +385,9 @@ export class Sandbox {
                 break;
             case 'loop':
                 this.emit({type: 'loop', line: Number(payload.line) || 0});
+                break;
+            case 'report':
+                this.emit({type: 'report', data: payload});
                 break;
             case 'domlimit':
                 // A DOM bomb slows every later run in the shared renderer process: remove the page.
