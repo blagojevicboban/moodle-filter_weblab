@@ -194,3 +194,30 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Full screen of the workspace (filter_weblab/fullscreen), when the browser cannot do it itself. */
+html.weblab-noscroll,
+html.weblab-noscroll body {
+    overflow: hidden;
+}
+
+.weblab-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    margin: 0;
+    overflow: auto;
+    background-color: var(--bs-body-bg, #fff);
+}
+
+.weblab.weblab-fullscreen {
+    border-radius: 0;
+}
+
+.weblab.weblab-fullscreen .weblab-cm .cm-editor {
+    height: 70vh;
+}
+
+.weblab.weblab-fullscreen .weblab-frame {
+    height: 55vh;
+}
