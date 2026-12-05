@@ -25,6 +25,7 @@ import {createRequire} from 'node:module';
 import {PRESETS, CATEGORIES, getPreset} from '../../amd/src/presets.js';
 import {PACKS, PACK_IDS, selectPacks, loadPacks} from '../../amd/src/packs.js';
 import {normalise} from '../../amd/src/config.js';
+import {presetTasks, presetOnly, translateTasks} from '../../amd/src/presettasks.js';
 import {instrument} from '../../amd/src/engine/loopguard.js';
 
 const acorn = createRequire(import.meta.url)('../../thirdparty/acorn/acorn.js');
@@ -117,4 +118,37 @@ test('packs: sources are read once and in registry order', async() => {
     await loadPacks(['jquery'], fetchText);
     assert.equal(seen.length, 3);
     assert.ok(seen[0].startsWith('https://moodle.test/filter/weblab/thirdparty/packs/'));
+});
+
+const langStrings = (lang) => Object.fromEntries([...fs.readFileSync(new URL(`lang/${lang}/filter_weblab.php`, root), 'utf8')
+    .matchAll(/^\$string\['([^']+)'\] = '((?:[^'\\]|\\.)*)';$/gm)].map((m) => [m[1], m[2].replace(/\\(.)/g, '$1')]));
+
+test('every task comment has a string in every language, the English one equal to the comment', () => {
+    const [en, lt, cr] = ['en', 'sr_lt', 'sr_cr'].map(langStrings);
+    for (const p of PRESETS) {
+        const tasks = presetTasks(p.id);
+        assert.ok(tasks.length, p.id);
+        for (const {key, text} of tasks) {
+            assert.equal(en[key], text, key);
+            assert.match(lt[key], /^Zadatak: /, key);
+            assert.match(cr[key], /^Задатак: /, key);
+        }
+        // English changes nothing; a translation changes only the comments and keeps the code valid.
+        assert.deepEqual(translateTasks(p.files, tasks.map((t) => en[t.key])), p.files, p.id);
+        const files = translateTasks(p.files, tasks.map((t) => lt[t.key]));
+        assert.equal(Object.values(files).join('').split('Zadatak: ').length - 1, tasks.length, p.id);
+        assert.ok(!Object.values(files).join('').includes('Task:'), p.id);
+        if (files.js.trim()) {
+            assert.equal(instrument(files.js, acorn).ok, true, p.id);
+        }
+    }
+});
+
+test('only an embed without files of its own is translated, and a text cannot end a comment', () => {
+    assert.equal(presetOnly({preset: 'js_vat'}), 'js_vat');
+    assert.equal(presetOnly({preset: 'js_vat', files: {html: ''}}), null);
+    assert.equal(presetOnly({preset: 'nothing'}), null);
+    const files = getPreset('css_boxmodel').files;
+    assert.deepEqual(translateTasks(files, ['x */ body {}']), files);
+    assert.deepEqual(translateTasks(files, []), files);
 });

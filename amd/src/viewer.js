@@ -30,6 +30,7 @@ import {createEditor} from './ui/editor';
 import {elementPanel, elementContext} from './ui/element';
 import {checkHtml, problemRange, HTML_RULES} from './engine/htmlcheck';
 import {selectPacks, loadPacks, PACKS} from './packs';
+import {presetOnly, presetTasks, translateTasks} from './presettasks';
 import {fullscreenButton} from './fullscreen';
 
 const COMPONENT = 'filter_weblab';
@@ -366,6 +367,27 @@ export const mount = async(element, config, options = {}) => {
 };
 
 /**
+ * An embed that only names a preset gets the task comments of that preset in the language of the user.
+ *
+ * @param {string} json the data-config of the embed, already known to be valid
+ * @param {Object} config its normalised configuration
+ * @returns {Promise<Object>} the configuration to mount
+ */
+const localised = async(json, config) => {
+    const id = presetOnly(JSON.parse(json));
+    const tasks = id ? presetTasks(id) : [];
+    if (!tasks.length) {
+        return config;
+    }
+    try {
+        const texts = await getStrings(tasks.map(({key}) => ({key, component: COMPONENT})));
+        return Object.assign({}, config, {files: translateTasks(config.files, texts)});
+    } catch (e) {
+        return config;
+    }
+};
+
+/**
  * Mount every embedded exercise on the page (elements with data-weblab and the configuration in data-config).
  *
  * @param {string[]|null} [allowedLibs] pack ids allowed by the filter settings (null or missing: all)
@@ -387,6 +409,7 @@ export const init = (allowedLibs = null) => {
             }).catch(Notification.exception);
             return;
         }
-        mount(element, config).catch(Notification.exception);
+        localised(element.getAttribute('data-config'), config).then((ready) => mount(element, ready))
+            .catch(Notification.exception);
     });
 };
