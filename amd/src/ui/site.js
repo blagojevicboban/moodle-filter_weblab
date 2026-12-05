@@ -154,7 +154,8 @@ export const sitePane = async(host, options) => {
         disable('close', open.length < 2);
         if (modes && active) {
             modes.value = modeOf(active);
-            modes.disabled = active === HOME;
+            // Without its first page a site shows students nothing to start from.
+            modes.querySelector('option[value="hidden"]').disabled = active === HOME;
         }
     };
 
