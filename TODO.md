@@ -7,8 +7,8 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Veb dizajn, II razred** (70 časova vežbi + 30 časova nastave u bloku; str. 34–37) i **Veb programiranje, III razred**
 (klijentski deo; str. 2384+ u tekstu plana). Deo plana koji nije za WebLab vodi se u TODO drugih plugin-a (vidi §6).
 
-Stanje: `filter_weblab` 0.5.0, `tiny_weblab` 0.3.0, `qtype_weblab` 0.4.0. U 0.5.0 su ušli W5, W4 (podvlačenje grešaka
-u editoru dodato posle izdanja) i deo W6 koji ne zavisi od drugih faza.
+Stanje: `filter_weblab` 0.5.1, `tiny_weblab` 0.3.0, `qtype_weblab` 0.4.0. U 0.5.x su ušli W5, W4 (u 0.5.1 podvlačenje
+grešaka u editoru) i deo W6 koji ne zavisi od drugih faza.
 
 Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Svaka stavka koja dira sandbox ili CSP je
 **[dizajn]** i traži odobrenje maintainera pre koda. Kod, README i CHANGELOG na engleskom; novi stringovi idu u `en`,

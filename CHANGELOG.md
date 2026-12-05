@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 (2026120501), 2026-12-05
+
+- The problems found by "Check HTML" are underlined in the HTML editor and follow the edits until Clear or Reset.
+- A problem in the console takes the cursor to its place in index.html.
+
 ## 0.5.0 (2026120500), 2026-12-05
 
 - Element inspector ("Inspect element"): the box model of the picked element with its sizes, computed values and the

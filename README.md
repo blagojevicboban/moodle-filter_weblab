@@ -6,8 +6,12 @@ Flexbox/Grid layout inspector, a live accessibility checker (seven rules includi
 jQuery and Bootstrap packs and 56 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
 grid help to find out why a page looks the way it does.
 
-**Status: 0.5.0 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
+**Status: 0.5.1 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
 filter also measures the browser checks of `qtype_weblab` (`engine/probe.js`).
+
+## What's New in v0.5.1
+
+- **Check HTML** underlines the problems in the editor; a click on a problem goes to its place.
 
 ## What's New in v0.5.0
 
