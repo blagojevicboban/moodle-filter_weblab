@@ -27,6 +27,8 @@ import {getStrings} from 'core/str';
 import {Sandbox} from './engine/sandbox';
 import {FILES, FILE_NAMES, VIEWPORTS, normalise, parseConfig} from './config';
 import {createEditor} from './ui/editor';
+import {elementPanel, elementContext} from './ui/element';
+import {checkHtml, HTML_RULES} from './engine/htmlcheck';
 import {selectPacks, loadPacks, PACKS} from './packs';
 import {fullscreenButton} from './fullscreen';
 
@@ -34,7 +36,9 @@ const COMPONENT = 'filter_weblab';
 const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'msg_error', 'msg_toolarge', 'previewtitle',
     'invalidconfig', 'viewport_desktop', 'viewport_tablet', 'viewport_mobile', 'msg_domlimit', 'msg_libunknown',
     'msg_libfailed', 'a11y_none', 'a11y_count', 'a11y_img_alt', 'a11y_input_label', 'a11y_button_name', 'a11y_link_name',
-    'a11y_heading_order', 'a11y_table_headers', 'a11y_contrast', 'fullscreen', 'exitfullscreen', 'msg_nocanvas'];
+    'a11y_heading_order', 'a11y_table_headers', 'a11y_contrast', 'fullscreen', 'exitfullscreen', 'msg_nocanvas',
+    'el_attribute', 'el_page', 'el_library', 'el_line', 'htmlcheck_none', 'htmlcheck_count',
+    ...HTML_RULES.map((rule) => `html_${rule}`)];
 /** Wait after the last edit before an automatic run. */
 const AUTORUN_MS = 800;
 let idCounter = 0;
@@ -144,7 +148,8 @@ export const mount = async(element, config, options = {}) => {
 
     let timer = null;
     /** Tools that stay on over new runs of the page. */
-    const toggles = {inspect: false, grid: false};
+    const toggles = {inspect: false, grid: false, element: false};
+    const panel = elementPanel(root.querySelector('[data-region="element"]'));
     const editors = {};
     const getFiles = () => {
         const files = Object.assign({}, cfg.files);
@@ -165,6 +170,20 @@ export const mount = async(element, config, options = {}) => {
     const showNotice = (text) => {
         notice.querySelector('[data-region="notice-text"]').textContent = text;
         notice.hidden = false;
+    };
+
+    const ruleSource = (origin, lineNumber) => {
+        if (origin === 'style.css') {
+            return lineNumber ? fill(strings.el_line, {file: FILE_NAMES.css, line: lineNumber}) : FILE_NAMES.css;
+        }
+        return strings[`el_${origin}`];
+    };
+
+    const htmlCheck = () => {
+        const problems = checkHtml(getFiles().html);
+        line(problems.length ? 'warn' : 'info', problems.length ? fill(strings.htmlcheck_count, problems.length) :
+            strings.htmlcheck_none);
+        problems.forEach((problem) => line('warn', fill(strings[`html_${problem.rule}`], problem)));
     };
 
     const onEvent = (event) => {
@@ -197,6 +216,11 @@ export const mount = async(element, config, options = {}) => {
                 break;
             case 'ready':
                 Object.keys(toggles).filter((name) => toggles[name]).forEach((name) => sandbox.tool(name, {on: true}));
+                break;
+            case 'element':
+                if (toggles.element) {
+                    panel.show(elementContext(event.report, getFiles(), ruleSource));
+                }
                 break;
             case 'canvas':
                 if (!event.count) {
@@ -268,6 +292,13 @@ export const mount = async(element, config, options = {}) => {
             button.setAttribute('aria-pressed', toggles[name] ? 'true' : 'false');
             button.classList.toggle('active', toggles[name]);
             sandbox.tool(name, {on: toggles[name]});
+            if (!toggles.element) {
+                panel.hide();
+            }
+        } else if (button.dataset.action === 'move') {
+            sandbox.tool('element', {on: true, move: button.dataset.move});
+        } else if (button.dataset.action === 'htmlcheck') {
+            htmlCheck();
         } else if (button.dataset.action === 'a11y') {
             sandbox.tool('a11y');
         } else if (button.dataset.action === 'clear') {

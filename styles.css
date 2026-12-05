@@ -150,6 +150,134 @@
     width: 375px;
 }
 
+.weblab-element {
+    max-height: 22rem;
+    overflow: auto;
+    border: 1px solid #dee2e6;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.weblab-element[hidden] {
+    display: none;
+}
+
+.weblab-element-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.weblab-element-path {
+    word-break: break-all;
+}
+
+.weblab-element-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.weblab-element-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.weblab-element .weblab-element-title {
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.weblab-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    padding: 0 2rem;
+    border: 1px dashed #495057;
+    color: #212529;
+}
+
+.weblab-box-name {
+    position: absolute;
+    top: 0;
+    left: 0.25rem;
+    font-size: 0.7rem;
+}
+
+.weblab-box-left,
+.weblab-box-right {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.weblab-box-left {
+    left: 0.4rem;
+}
+
+.weblab-box-right {
+    right: 0.4rem;
+}
+
+.weblab-box-margin {
+    background: #fce5cd;
+}
+
+.weblab-box .weblab-box {
+    align-self: stretch;
+}
+
+.weblab-box-border {
+    background: #fff2cc;
+}
+
+.weblab-box-padding {
+    background: #d9ead3;
+}
+
+.weblab-box-content {
+    background: #cfe2f3;
+    padding: 0.4rem;
+    text-align: center;
+}
+
+.weblab-computed div {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.weblab-computed dt {
+    flex: 0 0 9rem;
+    font-weight: normal;
+    color: #6c757d;
+}
+
+.weblab-computed dd {
+    margin: 0;
+    word-break: break-word;
+}
+
+.weblab-rule {
+    border-top: 1px solid #dee2e6;
+    padding: 0.25rem 0;
+}
+
+.weblab-rule-source {
+    float: right;
+    color: #6c757d;
+}
+
+.weblab-rule ul {
+    list-style: none;
+    margin: 0;
+    padding-left: 1rem;
+}
+
 .weblab-console {
     border: 1px solid #dee2e6;
 }

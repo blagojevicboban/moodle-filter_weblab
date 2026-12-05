@@ -337,8 +337,11 @@ dt {
 .second {
 }
 `,
-            js: `document.querySelectorAll('.box').forEach(function(box) {
-    console.log(box.textContent + ': ' + box.offsetWidth + 'px wide');
+            js: `// Measure after the browser has laid the page out.
+requestAnimationFrame(function() {
+    document.querySelectorAll('.box').forEach(function(box) {
+        console.log(box.textContent + ': ' + box.offsetWidth + 'px wide');
+    });
 });
 `,
         },

@@ -29,6 +29,7 @@
 import {instrument} from './loopguard';
 import {toolsSource, A11Y_RULES, A11Y_MAX} from './tools';
 import {loadParser} from './parser';
+import {cleanElement} from './element';
 
 /** The policy of every preview page. default-src 'none' also covers connect-src, frame-src, worker-src and object-src. */
 export const CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; " +
@@ -192,7 +193,9 @@ if (document.currentScript) { document.currentScript.remove(); }
  */
 export const buildSrcdoc = (files, options) => {
     const loopLimitMs = options.loopLimitMs ?? DEFAULTS.loopLimitMs;
-    const libStyles = (options.libStyles || []).map((css) => `<style>${escapeStyle(css)}</style>`).join('');
+    // The inspector tells by this attribute where a rule comes from.
+    const style = (file, css) => `<style data-weblab-file="${file}">${escapeStyle(css)}</style>`;
+    const libStyles = (options.libStyles || []).map((css) => style('library', css)).join('');
     const libScripts = (options.libScripts || []).map((js) => `<script>${escapeScript(js)}</script>`).join('');
     const js = files.js ? `<script>${escapeScript(files.js)}</script>` : '';
     // The CSP meta element must be the first element: nothing the student writes can come before it. The bridge
@@ -204,7 +207,7 @@ export const buildSrcdoc = (files, options) => {
         (options.beforeScript ? `<script>${escapeScript(options.beforeScript)}</script>` : '') +
         '<meta name="viewport" content="width=device-width, initial-scale=1">' +
         libStyles +
-        `<style>${escapeStyle(files.css || '')}</style>` +
+        style('style.css', files.css || '') +
         '</head><body>' +
         (files.html || '') +
         libScripts +
@@ -253,7 +256,8 @@ export const cleanIssues = (issues) => (Array.isArray(issues) ? issues : []).sli
  * Events passed to onEvent: {type: 'console', level, text}, {type: 'error', message, line, column},
  * {type: 'syntax', message, line, column}, {type: 'loop', line}, {type: 'hang'}, {type: 'navigation'},
  * {type: 'toolarge', file}, {type: 'domlimit', count}, {type: 'report', data}, {type: 'ready'},
- * {type: 'a11y', issues: [{rule, element, extra}]}, {type: 'canvas', count} (canvases under the grid).
+ * {type: 'a11y', issues: [{rule, element, extra}]}, {type: 'canvas', count} (canvases under the grid),
+ * {type: 'element', report} (the element picked by the inspector, see engine/element).
  */
 export class Sandbox {
     /**
@@ -434,6 +438,13 @@ export class Sandbox {
             case 'a11y':
                 this.emit({type: 'a11y', issues: cleanIssues(payload.issues)});
                 break;
+            case 'element': {
+                const report = cleanElement(payload);
+                if (report) {
+                    this.emit({type: 'element', report});
+                }
+                break;
+            }
             case 'canvas':
                 this.emit({type: 'canvas', count: Number(payload.count) || 0});
                 break;
@@ -447,7 +458,8 @@ export class Sandbox {
     }
 
     /**
-     * Start a tool inside the current page (see engine/tools): 'inspect' or 'grid' with {on: boolean}, or 'a11y'.
+     * Start a tool inside the current page (see engine/tools): 'inspect', 'grid' or 'element' with {on: boolean}
+     * ('element' also with {move: 'parent'|'child'|'prev'|'next'}), or 'a11y'.
      *
      * @param {string} name
      * @param {Object} [args]

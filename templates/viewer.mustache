@@ -57,6 +57,10 @@
         {{/showautorun}}
         <button type="button" class="btn btn-outline-secondary btn-sm" data-action="inspect" aria-pressed="false"
             >{{#str}}inspect, filter_weblab{{/str}}</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="element" aria-pressed="false"
+            >{{#str}}inspectelement, filter_weblab{{/str}}</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="htmlcheck"
+            >{{#str}}htmlcheck, filter_weblab{{/str}}</button>
         <button type="button" class="btn btn-outline-secondary btn-sm" data-action="grid" aria-pressed="false"
             >{{#str}}canvasgrid, filter_weblab{{/str}}</button>
         <button type="button" class="btn btn-outline-secondary btn-sm" data-action="a11y"
@@ -92,6 +96,7 @@
                 <button type="button" class="btn btn-secondary btn-sm" data-action="reloadpage">{{#str}}reloadpage, filter_weblab{{/str}}</button>
             </div>
             <div class="weblab-preview" data-region="preview" data-viewport="desktop"></div>
+            <div class="weblab-element" data-region="element" hidden></div>
             <div class="weblab-console">
                 <div class="weblab-console-head">
                     <span>{{#str}}console, filter_weblab{{/str}}</span>
