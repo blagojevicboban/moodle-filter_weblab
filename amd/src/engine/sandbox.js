@@ -30,6 +30,7 @@ import {instrument} from './loopguard';
 import {toolsSource, A11Y_RULES, A11Y_MAX} from './tools';
 import {loadParser} from './parser';
 import {cleanElement} from './element';
+import {isSite, composePage, siteOversize, HOME} from './site';
 
 /** The policy of every preview page. default-src 'none' also covers connect-src, frame-src, worker-src and object-src. */
 export const CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; " +
@@ -87,14 +88,45 @@ export const newToken = () => {
 };
 
 /**
+ * The part of the bridge of a site: a click on a link asks the widget for the other page, "#name" scrolls.
+ *
+ * @param {string} hash the part of the address after "#" the page was opened with
+ * @returns {string} ES5 source that uses post() of the bridge
+ */
+const linkSource = (hash) => `var scrollToName = function(name) {
+    try { name = decodeURIComponent(name); } catch (e) { /* as written */ }
+    var el = name ? (document.getElementById(name) || document.getElementsByName(name)[0]) : null;
+    if (el) {
+        window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset);
+    } else if (name === '' || name === 'top') {
+        window.scrollTo(0, 0);
+    }
+};
+window.addEventListener('click', function(e) {
+    if (e.defaultPrevented || e.button !== 0 || !e.target || !e.target.closest) { return; }
+    var link = e.target.closest('a[href], area[href]');
+    if (!link) { return; }
+    var href = String(link.getAttribute('href')).trim();
+    if (/^javascript:/i.test(href)) { return; }
+    e.preventDefault();
+    if (href.charAt(0) === '#') {
+        scrollToName(href.slice(1));
+    } else {
+        post('link', {href: href.slice(0, 500)});
+    }
+});
+${hash ? `document.addEventListener('DOMContentLoaded', function() { scrollToName(${JSON.stringify(String(hash))}); });` : ''}`;
+
+/**
  * The bridge that runs inside the preview before any student code.
  *
  * @param {string} token one-time token of this run
  * @param {number} loopLimitMs time a single loop may run
  * @param {number} [maxNodes] largest number of elements the page may have
+ * @param {{hash: string}|null} [links] handle the links of a site (null: leave them to the browser)
  * @returns {string} JavaScript source
  */
-export const bridgeSource = (token, loopLimitMs, maxNodes = DEFAULTS.maxNodes) => `(function() {
+export const bridgeSource = (token, loopLimitMs, maxNodes = DEFAULTS.maxNodes, links = null) => `(function() {
 'use strict';
 var token = ${JSON.stringify(token)};
 var target = window.parent;
@@ -148,6 +180,7 @@ var checkNodes = function() {
     }
 };
 ${toolsSource()}
+${links ? linkSource(links.hash) : ''}
 window.addEventListener('message', function(e) {
     if (e.source !== target || !e.data || e.data.weblab !== token) { return; }
     if (e.data.type === 'ping') {
@@ -178,6 +211,20 @@ if (document.currentScript) { document.currentScript.remove(); }
 })();`;
 
 /**
+ * A style element of the preview. The inspector tells by its attribute where a rule comes from.
+ *
+ * @param {string} file name of the source
+ * @param {string} css
+ * @param {string|null} [media]
+ * @returns {string}
+ */
+export const styleElement = (file, css, media = null) => {
+    const attribute = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    return `<style data-weblab-file="${attribute(file)}"${media ? ` media="${attribute(media)}"` : ''}>` +
+        `${escapeStyle(css)}</style>`;
+};
+
+/**
  * Assemble the preview document.
  *
  * @param {{html: string, css: string, js: string}} files student files; js must already be instrumented
@@ -189,12 +236,14 @@ if (document.currentScript) { document.currentScript.remove(); }
  * @param {string[]} [options.libStyles] library styles to load before the student CSS
  * @param {string} [options.beforeScript] script that runs right after the bridge (recorder of the checks)
  * @param {string} [options.afterScript] script that runs after the student JS (measurements of the checks)
+ * @param {{hash: string}} [options.links] handle the links of a site
+ * @param {string} [options.styleName] path of files.css in a site (default style.css); null leaves the style out
  * @returns {string} the srcdoc value
  */
 export const buildSrcdoc = (files, options) => {
     const loopLimitMs = options.loopLimitMs ?? DEFAULTS.loopLimitMs;
-    // The inspector tells by this attribute where a rule comes from.
-    const style = (file, css) => `<style data-weblab-file="${file}">${escapeStyle(css)}</style>`;
+    const style = styleElement;
+    const styleName = options.styleName === undefined ? 'style.css' : options.styleName;
     const libStyles = (options.libStyles || []).map((css) => style('library', css)).join('');
     const libScripts = (options.libScripts || []).map((js) => `<script>${escapeScript(js)}</script>`).join('');
     const js = files.js ? `<script>${escapeScript(files.js)}</script>` : '';
@@ -203,11 +252,12 @@ export const buildSrcdoc = (files, options) => {
     return '<!DOCTYPE html><html><head>' +
         `<meta http-equiv="Content-Security-Policy" content="${CSP}">` +
         '<meta http-equiv="x-dns-prefetch-control" content="off">' +
-        `<script>${escapeScript(bridgeSource(options.token, loopLimitMs, options.maxNodes ?? DEFAULTS.maxNodes))}</script>` +
+        `<script>${escapeScript(bridgeSource(options.token, loopLimitMs, options.maxNodes ?? DEFAULTS.maxNodes,
+            options.links))}</script>` +
         (options.beforeScript ? `<script>${escapeScript(options.beforeScript)}</script>` : '') +
         '<meta name="viewport" content="width=device-width, initial-scale=1">' +
         libStyles +
-        style('style.css', files.css || '') +
+        (styleName === null ? '' : style(styleName, files.css || '')) +
         '</head><body>' +
         (files.html || '') +
         libScripts +
@@ -250,6 +300,12 @@ export const cleanIssues = (issues) => (Array.isArray(issues) ? issues : []).sli
         } : null,
     }));
 
+/** Messages of the preview that are passed on with one plain value. */
+const PLAIN_EVENTS = {
+    canvas: (payload) => ({count: Number(payload.count) || 0}),
+    link: (payload) => ({href: String(payload.href).slice(0, 500)}),
+};
+
 /**
  * One preview frame inside a container. Every run replaces the iframe with a new one and a new token.
  *
@@ -258,6 +314,10 @@ export const cleanIssues = (issues) => (Array.isArray(issues) ? issues : []).sli
  * {type: 'toolarge', file}, {type: 'domlimit', count}, {type: 'report', data}, {type: 'ready'},
  * {type: 'a11y', issues: [{rule, element, extra}]}, {type: 'canvas', count} (canvases under the grid),
  * {type: 'element', report} (the element picked by the inspector, see engine/element).
+ *
+ * A site (a map of paths, see engine/site) also gives {type: 'link', href} (a link was clicked), {type: 'nofile',
+ * href} (a linked file does not exist), {type: 'external', href} (a file from the network is not loaded); 'syntax'
+ * then has the path of the script as file, and 'toolarge' has file null when the whole site is too large.
  */
 export class Sandbox {
     /**
@@ -286,33 +346,18 @@ export class Sandbox {
     /**
      * Run the files in a fresh iframe.
      *
-     * @param {{html: string, css: string, js: string}} files
+     * @param {Object} files {html, css, js} or the map of paths of a site
      * @param {Object} [libs] {scripts: string[], styles: string[], before: string (script before everything else),
-     *     after: string (script after the student JS)}
+     *     after: string (script after the student JS), site: {page, hash, linkmode} (the page of a site to run)}
      * @returns {Promise<boolean>} false when the files were not run (too large, or a newer run started meanwhile)
      */
     async run(files, libs = {}) {
         this.stop();
         const id = ++this.runs;
-        const big = oversizedFile(files);
-        if (big) {
-            this.emit({type: 'toolarge', file: big});
+        const page = isSite(files) ? await this.preparePage(files, libs.site || {}, id) :
+            await this.prepareFiles(files, id);
+        if (!page) {
             return false;
-        }
-        let js = files.js || '';
-        if (js.trim() !== '' && this.options.guardLoops) {
-            const acorn = await this.options.loadParser();
-            if (id !== this.runs) {
-                return false;
-            }
-            const result = instrument(js, acorn);
-            if (!result.ok) {
-                // Show the page without its script and report the syntax error, like a browser would.
-                this.emit(Object.assign({type: 'syntax'}, result.error));
-                js = '';
-            } else {
-                js = result.code;
-            }
         }
         this.token = newToken();
         const iframe = document.createElement('iframe');
@@ -346,7 +391,9 @@ export class Sandbox {
                 }, 300);
             }
         });
-        iframe.srcdoc = buildSrcdoc({html: files.html || '', css: files.css || '', js}, {
+        iframe.srcdoc = buildSrcdoc(page.files, {
+            links: page.links,
+            styleName: page.styleName,
             token: this.token,
             loopLimitMs: this.options.loopLimitMs,
             maxNodes: this.options.maxNodes,
@@ -359,6 +406,94 @@ export class Sandbox {
         this.container.appendChild(iframe);
         this.watch();
         return true;
+    }
+
+    /**
+     * Add loop protection to a script.
+     *
+     * @param {string} js
+     * @param {number} id run this belongs to
+     * @param {string} [file] path of the script in a site
+     * @returns {Promise<string|null>} the script ('' after a reported syntax error), null when a newer run started
+     */
+    async guard(js, id, file) {
+        if (js.trim() === '' || !this.options.guardLoops) {
+            return js;
+        }
+        const acorn = await this.options.loadParser();
+        if (id !== this.runs) {
+            return null;
+        }
+        const result = instrument(js, acorn);
+        if (!result.ok) {
+            // Show the page without its script and report the syntax error, like a browser would.
+            this.emit(Object.assign({type: 'syntax'}, result.error, file ? {file} : {}));
+            return '';
+        }
+        return result.code;
+    }
+
+    /**
+     * The three files, ready for buildSrcdoc().
+     *
+     * @param {{html: string, css: string, js: string}} files
+     * @param {number} id
+     * @returns {Promise<Object|null>} {files}, or null when the files are not run
+     */
+    async prepareFiles(files, id) {
+        const big = oversizedFile(files);
+        if (big) {
+            this.emit({type: 'toolarge', file: big});
+            return null;
+        }
+        const js = await this.guard(files.js || '', id);
+        return js === null ? null : {files: {html: files.html || '', css: files.css || '', js}};
+    }
+
+    /**
+     * One page of a site, ready for buildSrcdoc().
+     *
+     * @param {Object} files the site
+     * @param {{page: string, hash: string, linkmode: string}} site
+     * @param {number} id
+     * @returns {Promise<Object|null>} {files, links, styleName}, or null when the page is not run
+     */
+    async preparePage(files, site, id) {
+        const big = siteOversize(files);
+        if (big) {
+            this.emit({type: 'toolarge', file: big.file});
+            return null;
+        }
+        const page = site.page || HOME;
+        const scripts = [];
+        // The page is composed with placeholders first: adding loop protection has to wait for the parser.
+        const mark = `weblab-script-${newToken()}-`;
+        const composed = composePage(files, page, site.linkmode, {
+            style: styleElement,
+            script: (path) => `${mark}${scripts.push(path) - 1};`,
+        });
+        let html = composed.html;
+        for (let i = 0; i < scripts.length; i++) {
+            const js = await this.guard(String(files[scripts[i]]), id, scripts[i]);
+            if (js === null) {
+                return null;
+            }
+            html = html.replace(`${mark}${i};`, () => `<script>${escapeScript(js)}</script>`);
+        }
+        let js = '';
+        if (composed.autoScript) {
+            js = await this.guard(String(files[composed.autoScript]), id, composed.autoScript);
+        }
+        if (js === null || id !== this.runs) {
+            return null;
+        }
+        composed.missing.forEach((href) => this.emit({type: 'nofile', href}));
+        composed.external.forEach((href) => this.emit({type: 'external', href}));
+        return {
+            files: {html, css: composed.autoStyle ? String(files[composed.autoStyle]) : '', js},
+            links: {hash: site.hash || ''},
+            styleName: composed.autoStyle,
+        };
     }
 
     /**
@@ -445,14 +580,14 @@ export class Sandbox {
                 }
                 break;
             }
-            case 'canvas':
-                this.emit({type: 'canvas', count: Number(payload.count) || 0});
-                break;
             case 'ready':
                 this.ready = true;
                 this.emit({type: 'ready'});
                 break;
             default:
+                if (Object.prototype.hasOwnProperty.call(PLAIN_EVENTS, data.type)) {
+                    this.emit(Object.assign({type: data.type}, PLAIN_EVENTS[data.type](payload)));
+                }
                 break;
         }
     }

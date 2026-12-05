@@ -22,6 +22,7 @@
  */
 
 import {getPreset} from './presets';
+import {isSite, siteFiles, LINK_MODES} from './engine/site';
 
 export const SCHEMA = 'weblab-v1';
 export const FILES = ['html', 'css', 'js'];
@@ -35,9 +36,12 @@ export const VIEWPORTS = ['desktop', 'tablet', 'mobile'];
  * "preset": "<id>" without "files" starts from that built-in exercise (its files, tabs, libs and viewport);
  * fields given next to it win.
  *
+ * "files" is either the three files {html, css, js} or a site: a map of paths (see engine/site). Only a site has a
+ * linkmode, and its tabs are keyed by path.
+ *
  * @param {Object} [input] a partial or invalid configuration
  * @returns {{schema: string, files: Object, tabs: Object, viewport: string, libs: string[], assertions: Array,
- *     autorun: boolean}}
+ *     autorun: boolean, linkmode: (string|undefined)}}
  */
 export const normalise = (input) => {
     let raw = input && typeof input === 'object' ? input : {};
@@ -48,15 +52,17 @@ export const normalise = (input) => {
             tabs: Object.assign({}, preset.tabs, raw.tabs),
         });
     }
-    const files = {};
+    const site = isSite(raw.files);
+    const files = site ? siteFiles(raw.files) : {};
     const tabs = {};
-    for (const name of FILES) {
-        const content = raw.files && typeof raw.files[name] === 'string' ? raw.files[name] : '';
-        files[name] = content;
+    for (const name of site ? Object.keys(files) : FILES) {
+        if (!site) {
+            files[name] = raw.files && typeof raw.files[name] === 'string' ? raw.files[name] : '';
+        }
         const mode = raw.tabs && raw.tabs[name];
         tabs[name] = TAB_MODES.includes(mode) ? mode : 'editable';
     }
-    return {
+    const config = {
         schema: SCHEMA,
         files,
         tabs,
@@ -65,6 +71,10 @@ export const normalise = (input) => {
         assertions: Array.isArray(raw.assertions) ? raw.assertions : [],
         autorun: raw.autorun !== false,
     };
+    if (site) {
+        config.linkmode = LINK_MODES.includes(raw.linkmode) ? raw.linkmode : LINK_MODES[0];
+    }
+    return config;
 };
 
 /**

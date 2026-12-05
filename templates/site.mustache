@@ -1,0 +1,64 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_weblab/site
+
+    The files of a site in the WebLab widget: list, buttons, name form, tabs of the open files and their editors.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * uid - unique id prefix of the widget
+    * canchange - files can be created, renamed and deleted
+    * managemodes - the author sets who can change or see each file
+
+    Example context (json):
+    {
+        "uid": "weblab-1",
+        "canchange": true,
+        "managemodes": false
+    }
+}}
+<div class="weblab-filebar">
+    <label class="mb-0" for="{{uid}}-filelist">{{#str}}file, filter_weblab{{/str}}</label>
+    <select class="custom-select form-select form-select-sm weblab-filelist" id="{{uid}}-filelist" data-region="filelist"></select>
+    {{#canchange}}
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-file-action="new">{{#str}}newfile, filter_weblab{{/str}}</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-file-action="rename">{{#str}}renamefile, filter_weblab{{/str}}</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-file-action="delete">{{#str}}deletefile, filter_weblab{{/str}}</button>
+    {{/canchange}}
+    <button type="button" class="btn btn-link btn-sm" data-file-action="close">{{#str}}closefile, filter_weblab{{/str}}</button>
+    {{#managemodes}}
+    <label class="mb-0" for="{{uid}}-filemode">{{#str}}filemode, filter_weblab{{/str}}</label>
+    <select class="custom-select form-select form-select-sm weblab-filelist" id="{{uid}}-filemode" data-region="filemode">
+        <option value="editable">{{#str}}mode_editable, filter_weblab{{/str}}</option>
+        <option value="readonly">{{#str}}mode_readonly, filter_weblab{{/str}}</option>
+        <option value="hidden">{{#str}}mode_hidden, filter_weblab{{/str}}</option>
+    </select>
+    {{/managemodes}}
+</div>
+<div class="weblab-fileform" data-region="fileform" hidden>
+    <label class="mb-0" for="{{uid}}-filename" data-region="question"></label>
+    <input type="text" class="form-control form-control-sm weblab-filename-input" id="{{uid}}-filename" data-region="filename"
+        spellcheck="false" autocapitalize="off" autocomplete="off">
+    <button type="button" class="btn btn-primary btn-sm" data-file-action="confirm">{{#str}}fileok, filter_weblab{{/str}}</button>
+    <button type="button" class="btn btn-secondary btn-sm" data-file-action="cancel">{{#str}}filecancel, filter_weblab{{/str}}</button>
+    <span class="text-danger" data-region="fileerror" role="alert"></span>
+</div>
+<div class="weblab-tabs" data-region="tabs" role="tablist" aria-label="{{#str}}files, filter_weblab{{/str}}"></div>
+<div data-region="panels"></div>

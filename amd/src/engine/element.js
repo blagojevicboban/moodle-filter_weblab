@@ -25,7 +25,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/** Where a rule can come from. */
+import {validPath, kindOf} from './site';
+
+/** Where a rule can come from; in a site also the path of one of its style sheets. */
 export const ORIGINS = ['attribute', 'style.css', 'page', 'library'];
 
 /** At most this many rules and declarations per rule are shown. */
@@ -119,7 +121,8 @@ export const cleanElement = (data) => {
         computed: (Array.isArray(data.computed) ? data.computed : []).slice(0, 30)
             .map((c) => ({property: text(c && c.property, 60), value: text(c && c.value)})),
         rules: (Array.isArray(data.rules) ? data.rules : []).slice(0, MAX_RULES)
-            .filter((r) => r && ORIGINS.includes(r.origin)).map((r) => ({
+            .filter((r) => r && (ORIGINS.includes(r.origin) || (validPath(r.origin) && kindOf(r.origin) === 'css')))
+            .map((r) => ({
                 origin: r.origin,
                 selector: text(r.selector, 300),
                 atrule: text(r.atrule),

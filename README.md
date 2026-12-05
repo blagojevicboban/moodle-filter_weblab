@@ -24,6 +24,21 @@ filter also measures the browser checks of `qtype_weblab` (`engine/probe.js`).
 - **Canvas grid** and ten canvas exercises.
 - **29 new exercises** in the groups *Web design 2* and *Web programming 3* of the curriculum 2024.
 
+## Sites of several files
+
+`files` may be a map of paths instead of `{html, css, js}`:
+
+```json
+{"schema": "weblab-v1", "linkmode": "manual", "tabs": {"css/style.css": "readonly"},
+ "files": {"index.html": "<a href=\"html/contact.html\">Contact</a>", "html/contact.html": "<h1>Contact</h1>",
+           "css/style.css": "h1 { color: navy; }"}}
+```
+
+At most 30 files of the types `html`, `css` and `js`, 256 KB each and 1 MB together; `index.html` always exists.
+`<link rel="stylesheet">` and `<script src>` that name a file of the site are written into the page before it runs,
+links between pages open the other page, and nothing is loaded from a URL. With `linkmode` `auto` (default)
+`style.css` and `script.js` are added to a page that does not link them.
+
 ## Security of the preview
 
 - The preview is an iframe with `sandbox="allow-scripts"` only: an opaque origin, so student code cannot reach Moodle

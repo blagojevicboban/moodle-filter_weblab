@@ -128,6 +128,46 @@
     min-width: 0;
 }
 
+.weblab-site {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.weblab-filebar,
+.weblab-fileform,
+.weblab-address {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.weblab-fileform[hidden] {
+    display: none;
+}
+
+.weblab .weblab-filelist {
+    width: auto;
+    max-width: 100%;
+}
+
+.weblab .weblab-filename-input {
+    width: 16rem;
+    max-width: 100%;
+    font-family: var(--bs-font-monospace, monospace);
+}
+
+.weblab-address {
+    margin-bottom: 0.5rem;
+}
+
+.weblab-path span {
+    font-family: var(--bs-font-monospace, monospace);
+}
+
 .weblab-filename {
     font-family: var(--bs-font-monospace, monospace);
     font-size: 0.85rem;

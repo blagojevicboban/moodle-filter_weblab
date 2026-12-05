@@ -49,7 +49,8 @@ export const elementContext = (report, files, source) => {
         rules: report.rules.map((rule) => ({
             selector: rule.selector,
             atrule: rule.atrule,
-            source: source(rule.origin, rule.origin === 'style.css' ? ruleLine(files.css, rule.selector, rule.nth) : 0),
+            source: source(rule.origin, rule.origin.endsWith('.css') ?
+                ruleLine(files[rule.origin] ?? files.css, rule.selector, rule.nth) : 0),
             declarations: rule.declarations,
         })),
         hasrules: report.rules.length > 0,

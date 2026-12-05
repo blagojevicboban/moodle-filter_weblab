@@ -24,6 +24,7 @@
 
     Context variables required for this template:
     * uid - unique id prefix of this widget
+    * site - the exercise is a site of several files (files is then empty, see filter_weblab/site)
     * files - visible files: name (html, css, js), filename, content, readonly, active (the first one)
     * viewports - name (desktop, tablet, mobile), label and selected
     * autorun - auto-run is switched on
@@ -74,6 +75,10 @@
     </div>
     <div class="weblab-body">
         <div class="weblab-editors">
+            {{#site}}
+            <div class="weblab-site" data-region="site"></div>
+            {{/site}}
+            {{^site}}
             <div class="weblab-tabs" role="tablist" aria-label="{{#str}}files, filter_weblab{{/str}}">
                 {{#files}}
                 <button type="button" class="weblab-tab" role="tab" id="{{uid}}-tab-{{name}}" data-tab="{{name}}"
@@ -89,12 +94,22 @@
                     {{#readonly}}readonly{{/readonly}}>{{content}}</textarea>
             </div>
             {{/files}}
+            {{/site}}
         </div>
         <div class="weblab-output">
             <div class="alert alert-warning weblab-notice" data-region="notice" role="alert" hidden>
                 <span data-region="notice-text"></span>
                 <button type="button" class="btn btn-secondary btn-sm" data-action="reloadpage">{{#str}}reloadpage, filter_weblab{{/str}}</button>
             </div>
+            {{#site}}
+            <div class="weblab-address">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action="back" disabled
+                    aria-label="{{#str}}back, filter_weblab{{/str}}" title="{{#str}}back, filter_weblab{{/str}}">&#8592;</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action="forward" disabled
+                    aria-label="{{#str}}forward, filter_weblab{{/str}}" title="{{#str}}forward, filter_weblab{{/str}}">&#8594;</button>
+                <span class="weblab-path">{{#str}}currentpage, filter_weblab{{/str}}: <span data-region="address">index.html</span></span>
+            </div>
+            {{/site}}
             <div class="weblab-preview" data-region="preview" data-viewport="desktop"></div>
             <div class="weblab-element" data-region="element" hidden></div>
             <div class="weblab-console">

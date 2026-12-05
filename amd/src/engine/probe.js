@@ -26,6 +26,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {isSite} from './site';
 import {Sandbox} from './sandbox';
 import {canvasRecorderSource} from './canvas';
 
@@ -42,7 +43,9 @@ const NAME = /^[A-Za-z_$][\w$]*$/;
  * the page, so every interaction starts from a fresh one).
  *
  * @param {Object} probes probes by check index
- * @returns {Array<{viewport: string, items: Array<{index: string, probe: Object}>}>}
+ * A probe of a site names its page in file (default index.html).
+ *
+ * @returns {Array<{viewport: string, page: (string|undefined), items: Array<{index: string, probe: Object}>}>}
  */
 export const groupProbes = (probes) => {
     const groups = [];
@@ -50,14 +53,16 @@ export const groupProbes = (probes) => {
     Object.keys(probes || {}).forEach((index) => {
         const probe = probes[index];
         const viewport = WIDTHS[probe.viewport] ? probe.viewport : 'desktop';
+        const page = typeof probe.file === 'string' && probe.file ? {page: probe.file} : {};
+        const key = `${viewport} ${page.page || ''}`;
         if (probe.type === 'js_interaction') {
-            groups.push({viewport, items: [{index, probe}]});
+            groups.push(Object.assign({viewport, items: [{index, probe}]}, page));
         } else {
-            if (!shared[viewport]) {
-                shared[viewport] = {viewport, items: []};
-                groups.push(shared[viewport]);
+            if (!shared[key]) {
+                shared[key] = Object.assign({viewport, items: []}, page);
+                groups.push(shared[key]);
             }
-            shared[viewport].items.push({index, probe});
+            shared[key].items.push({index, probe});
         }
     });
     return groups;
@@ -161,9 +166,9 @@ if (document.readyState === 'complete') { later(); } else { window.addEventListe
 /**
  * Measure every probe.
  *
- * @param {{html: string, css: string, js: string}} files the response
+ * @param {Object} files the response: {html, css, js} or the map of paths of a site
  * @param {Object} probes probes by check index (from the server)
- * @param {Object} [libs] {scripts, styles} library sources
+ * @param {Object} [libs] {scripts, styles} library sources, and linkmode of a site
  * @param {Object} [options]
  * @param {HTMLElement} [options.host] where the hidden frames go (default: document.body)
  * @param {number} [options.timeoutMs]
@@ -221,6 +226,11 @@ const measureGroup = (files, group, libs, options) => new Promise((resolve) => {
     const extra = {after: probeScript(group.items)};
     if (group.items.some(({probe}) => probe.type === 'canvas_calls')) {
         extra.before = canvasRecorderSource();
+    }
+    extra.site = {page: group.page, linkmode: libs.linkmode};
+    if (group.page && isSite(files) && !Object.prototype.hasOwnProperty.call(files, group.page)) {
+        finish(null, 'nofile');
+        return;
     }
     sandbox.run(files, Object.assign({}, libs, extra)).catch(() => finish(null, 'error'));
 });
