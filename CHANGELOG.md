@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 (2026120502), 2026-12-05
+
+- The "Task:" comments of the built-in exercises are shown in the language of the user (English, Serbian Latin and
+  Cyrillic) in embeds that only name a preset. The pages themselves stay in English.
+
 ## 0.5.1 (2026120501), 2026-12-05
 
 - The problems found by "Check HTML" are underlined in the HTML editor and follow the edits until Clear or Reset.
