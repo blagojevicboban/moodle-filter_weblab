@@ -95,7 +95,8 @@ Grupe „Veb dizajn II (plan 2024)“ i „Veb programiranje III“ postoje od 0
 - `ui_my_data` „Moji podaci“ sa avatarom, audio i video zapisom (W2)
 - slanje forme u `ui_quiz_form`, `js_cookies_prefs` (W3)
 - `js_fetch_todo`, `js_fetch_contacts`, `js_fetch_movies` (W7), `react_todo` (W8)
-- sadržaj stranica preseta preveden kroz lang stringove (danas je na engleskom, kao i kod starijih preseta)
+- tekst stranica preseta preveden kroz lang stringove (komentari „Task:“ se prevode; stranice su na engleskom, jer
+  provere mogu da zavise od teksta)
 
 ### W7: Lažni REST API u preview-u (`0.8.0`, L) **[dizajn]**
 
