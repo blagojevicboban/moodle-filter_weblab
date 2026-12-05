@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 (2026120500), 2026-12-05
+
+- Element inspector ("Inspect element"): the box model of the picked element with its sizes, computed values and the
+  CSS rules that apply, strongest first, with the overridden declarations struck through and the line in style.css.
+  Parent, First child, Previous and Next walk the tree from the keyboard.
+- HTML check ("Check HTML"): elements left open, wrong nesting, end tags without a start, a block element inside a
+  paragraph, repeated ids and attributes and, for a whole page, a missing doctype, meta charset or lang.
+- Canvas: a coordinate grid ("Canvas grid") with the y axis pointing down and the coordinates under the mouse.
+- 29 new built-in exercises (56 in all): the groups "Web design 2 (curriculum 2024)", with ten canvas exercises,
+  and "Web programming 3 (curriculum 2024)".
+- The hidden measuring pages of qtype_weblab can read canvas pixels and count calls of canvas methods.
+- Fixed: the box model exercise could print 0px wide on its first run.
+
 ## 0.4.0 (2026120303), 2026-12-03
 
 - Phase 4: layout inspector ("Inspect layout" button) draws Flexbox items and CSS Grid tracks over the preview in a

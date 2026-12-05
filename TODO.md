@@ -7,7 +7,8 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Veb dizajn, II razred** (70 časova vežbi + 30 časova nastave u bloku; str. 34–37) i **Veb programiranje, III razred**
 (klijentski deo; str. 2384+ u tekstu plana). Deo plana koji nije za WebLab vodi se u TODO drugih plugin-a (vidi §6).
 
-Stanje: `filter_weblab` 0.4.0, `tiny_weblab` 0.2.0, `qtype_weblab` 0.3.0, sva tri čista.
+Stanje: `filter_weblab` 0.5.0, `tiny_weblab` 0.3.0, `qtype_weblab` 0.4.0. U 0.5.0 su ušli W5, W4 (osim podvlačenja
+u editoru) i deo W6 koji ne zavisi od drugih faza.
 
 Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Svaka stavka koja dira sandbox ili CSP je
 **[dizajn]** i traži odobrenje maintainera pre koda. Kod, README i CHANGELOG na engleskom; novi stringovi idu u `en`,
@@ -20,16 +21,16 @@ Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Sv
 | Tema (časovi) | Pokrivenost | Šta ima | Šta fali |
 |---|---|---|---|
 | Uvod u veb dizajn (4) | ~30 % | – | postavljanje sajta na server: izvoz sajta kao ZIP, struktura foldera |
-| HTML i CSS (36) | ~65 % | elementi, liste, tabele, forme, selektori, box model, display, position, animacije, `css_*` preseti | **više stranica i folderi** (`index.html`, `html/`, `css/`, `images/`), linkovi između stranica, **slike/audio/video kao fajlovi**, ugrađeni sadržaj sa udaljenog sajta (`iframe`), stvarno povezivanje eksternog CSS-a (`<link>`), slanje forme (`action`, `method`), inspektor elementa (F12), provera ugnežđavanja tagova |
-| Uvod u JavaScript (30) | ~45 % | DOM, događaji, forme, kalkulator, galerija | **canvas** (plan mu daje pola teme: `fillRect`, putanje, `arc`, tekst, `drawImage`), `alert`/`prompt` (sandbox ih blokira), kviz sa radio/checkbox poljima |
-| Nastava u bloku (30) | ~60 % | flex, grid, `@media`, tri širine ekrana | mala igra na platnu, crtanje matematičkih tela, portfolio sajt, objavljivanje na serveru |
+| HTML i CSS (36) | ~65 % | elementi, liste, tabele, forme, selektori, box model, display, position, animacije, `css_*` preseti | **više stranica i folderi** (`index.html`, `html/`, `css/`, `images/`), linkovi između stranica, **slike/audio/video kao fajlovi**, ugrađeni sadržaj sa udaljenog sajta (`iframe`), stvarno povezivanje eksternog CSS-a (`<link>`), slanje forme (`action`, `method`), podvlačenje grešaka HTML-a u editoru |
+| Uvod u JavaScript (30) | ~45 % | DOM, događaji, forme, kalkulator, galerija | `alert`/`prompt` (sandbox ih blokira) |
+| Nastava u bloku (30) | ~60 % | flex, grid, `@media`, tri širine ekrana | portfolio sajt od više stranica, objavljivanje na serveru |
 
 ## 2. Pokrivenost plana Veb programiranja (III razred, klijentski deo)
 
 | Tema | WebLab danas | Fali |
 |---|---|---|
 | Klijentski skript jezici (JS sintaksa, tipovi, petlje, funkcije, objekti, Set/Map, stringovi, datumi) | konzola u preview-u | vežbe idu u CodeLab (`javascript`), vidi `moodle-tiny_codelab/TODO.md` |
-| Razvoj klijentskih aplikacija (DOM, događaji, propagacija, forme, validacija, BOM, **kolačići**) | većina | **`document.cookie` i `localStorage` ne rade u opaque origin-u** (SecurityError), propagacija događaja kao preset |
+| Razvoj klijentskih aplikacija (DOM, događaji, propagacija, forme, validacija, BOM, **kolačići**) | većina | **`document.cookie` i `localStorage` ne rade u opaque origin-u** (SecurityError) |
 | SPA, front-end biblioteke (React/Vue/Angular, rute, komponente) | samo jQuery i Bootstrap | paket React (ili Vue) offline, JSX bez build alata, hash ruter |
 | Rad sa REST API-jima (GET/POST/PUT/PATCH/DELETE, JSON, async/await, token, uloge) | `js_mock_data` (lokalni niz) | **`fetch` je blokiran CSP-om**; treba lažni REST server u preview-u |
 | Node.js | – | CodeLab (`javascript` na runner-u) |
@@ -40,7 +41,7 @@ Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Sv
 
 Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
 
-### W1: Sajt od više fajlova (`0.5.0`, L) **[dizajn]**
+### W1: Sajt od više fajlova (`0.6.0`, L) **[dizajn]**
 
 Najveća rupa: plan gradi ceo sajt (`index.html` + stranice u `html/`, stil u `css/`, slike u `images/`) sa istom
 navigacijom na svakoj stranici, relativnim i apsolutnim adresama i linkovima na delove stranice.
@@ -62,7 +63,7 @@ navigacijom na svakoj stranici, relativnim i apsolutnim adresama i linkovima na 
   postojeći fajl), `same_element_on_pages` (isti `header`/`nav`/`footer` na svakoj stranici, kako plan traži).
 - **Izvoz i uvoz ZIP** celog sajta (`index.html` u korenu): za postavljanje na školski server i portfolio.
 
-### W2: Mediji i ugrađeni sadržaj (`0.6.0`, M) **[dizajn]**
+### W2: Mediji i ugrađeni sadržaj (`0.7.0`, M) **[dizajn]**
 
 - **Slike, audio, video kao fajlovi** sajta (W1): nastavnik i učenik dodaju fajl, u preview-u se služi kao `blob:` URL
   (CSP to već dozvoljava za `img-src` i `media-src`). Granica veličine po fajlu i ukupno (podešavanje admina). Plan:
@@ -74,7 +75,7 @@ navigacijom na svakoj stranici, relativnim i apsolutnim adresama i linkovima na 
   podrazumevano.
 - **Autorska prava** (plan to naglašava): polje „izvor“ uz dodat fajl, prikazano u stablu fajlova.
 
-### W3: Forme, dijalozi, kolačići (`0.6.0`, M) **[dizajn]**
+### W3: Forme, dijalozi, kolačići (`0.7.0`, M) **[dizajn]**
 
 - **Slanje forme**: bridge presreće `submit` i prikazuje panel „Zahtev“: metoda, URL sa query stringom za GET ili telo
   za POST (`application/x-www-form-urlencoded`), parovi `name=value`. Stranica se ne menja (ili ide na `action`
@@ -86,59 +87,20 @@ navigacijom na svakoj stranici, relativnim i apsolutnim adresama i linkovima na 
   (sa `expires`, `path`, brisanjem), panel „Kolačići i skladište“ koji ih prikazuje. Ishod Veb programiranja „radi sa
   kolačićima“ i vežba „čuvanje korisničkih preferencija u kolačićima“.
 
-### W4: Inspektor elementa (F12) i provera HTML-a (`0.7.0`, M)
+### W4: Podvlačenje grešaka HTML-a u editoru (S)
 
-- **Inspektor**: izbor elementa mišem u preview-u (ili u stablu DOM-a), prikaz box modela (margin, border, padding,
-  content sa merama), izračunati stilovi i **odakle pravilo dolazi** (inline, interni `<style>`, eksterni fajl i red),
-  sa precrtanim pravilima koja su izgubila. Plan: „prikazati mogućnosti F12 … identifikuju pojedinačne elemente i
-  njihovu stilizaciju“ i „prioritet stilizacija“. Postojeći layout inspektor (flex/grid) ostaje kao sloj.
-- **Provera HTML-a** u editoru: nezatvoren ili pogrešno ugnežđen tag, duplikat `id`, nedostaje `<meta charset>`,
-  `lang`. Prikaz kao podvlačenje u CodeMirror-u. qtype provera `html_valid` (server, DOMDocument sa listom grešaka;
-  `allow` lista pravila).
+Provera HTML-a (dugme *Check HTML*, provera `html_valid`) je urađena u 0.5.0. Ostaje prikaz kao podvlačenje u
+CodeMirror-u (`@codemirror/lint` je već u paketu, treba ga izvesti iz bundle-a).
 
-### W5: Canvas (`0.7.0`, M)
+### W6: Preostali preseti po planu (S)
 
-Plan Veb dizajna daje platnu pola teme JavaScript i 12 časova bloka.
+Grupe „Veb dizajn II (plan 2024)“ i „Veb programiranje III“ postoje od 0.5.0. Ostaje ono što čeka druge faze:
 
-- **Mreža koordinata** preko platna (dugme): ose sa podeocima, y-osa nadole, koordinate kursora. Plan: „posebno
-  naglasiti orijentaciju koordinatnog sistema“.
-- **Preseti**: `canvas_rect` (`strokeRect`, `fillRect`, `clearRect`), `canvas_robot` (figura od pravougaonika),
-  `canvas_fence` (ograda petljom: dva pravougaonika i kvadrat), `canvas_paths` (`beginPath`, `moveTo`, `lineTo`,
-  `closePath`), `canvas_arcs` (`arc`, `bezierCurveTo`), `canvas_styles` (`strokeStyle`, `fillStyle`, `setLineDash`,
-  `globalAlpha`, `lineWidth`, `lineCap`, `lineJoin`), `canvas_text` (`font`, `fillText`, `strokeText`),
-  `canvas_image` (`drawImage`, zahteva W2), `canvas_math` (označeno geometrijsko telo), `canvas_game` (mala igra:
-  `requestAnimationFrame`, tastatura, sudar; zadatak je izmena koda).
-- **Petlje i igra**: proveriti da loop guard (Acorn instrumentacija, 1 s) ne prekida `requestAnimationFrame` i
-  `setInterval` igru i da preview dobija fokus tastature (klik na platno).
-- **qtype**: `canvas_calls` (kontekst se u probe-u omota pa se broje pozivi: `{method: "arc", min: 3}`),
-  `canvas_pixel` (boja piksela u tački, sa tolerancijom), oba kao provere u pregledaču (prikazane kao informacija dok
-  nije `gradebrowser`).
-
-### W6: Preseti po planu (`0.5.0`–`0.7.0`, S)
-
-Grupa preseta **„Veb dizajn II (plan 2024)“** redom kojim plan vodi. Id-jevi i podrazumevani tekst zadatka na
-engleskom, prevodi u `sr_lt` i `sr_cr`; sadržaj stranica (npr. raspored časova) neka bude preveden kroz lang stringove,
-ne upisan u kod:
-
-1. `ui_utf8_cyrillic` (stranica na ćirilici i latinici, `meta charset`)
-2. `ui_my_data` „Moji podaci“ (naslov, avatar, poruka, audio, video; W2)
-3. `ui_inline_style` → `ui_internal_style` → `ui_external_style` (isti sadržaj, stil se seli; W1)
-4. `ui_lab_rules` „Pravila našeg kabineta“ (`ul`, `ol`), `ui_class` „Naše odeljenje“
-5. `ui_timetable` „Raspored časova“ (`rowspan`, `colspan` za blok časove)
-6. `ui_site_nav` (sajt od više stranica, ista navigacija, bez linka na tekuću stranicu; W1)
-7. `ui_news` (vesti: `section`, `article`, `details`, `summary`, `figure`, `figcaption`)
-8. `ui_shapes` (kvadrat, krug, oval, romb, trapez, trougao od `div`-a)
-9. `ui_robot_anim` (robot od oblika, `@keyframes`, `animation-*`)
-10. `ui_quiz_form` (forma kviza: radio, checkbox, select, range, date; W3)
-11. `js_sum_two` (zbir dva broja iz forme, `onclick`, `innerHTML`), `js_gallery_swap` (promena `src`)
-12. `js_quiz_score` (radio grananjem, checkbox petljom, ispis poena), `js_food_order` (tekst narudžbenice)
-13. canvas preseti iz W5
-14. `css_flex_portfolio`, `css_grid_gallery` (prazna polja u mreži), `css_media_three` (laptop, tablet, mobilni)
-15. `ui_portfolio` (portfolio sajt; W1)
-
-Grupa **„Veb programiranje III“**: `js_dom_traversal` (`parentNode`, `childNodes`), `js_event_propagation`
-(`stopPropagation`), `js_cookies_prefs` (W3), `js_fetch_todo`, `js_fetch_contacts`, `js_fetch_movies` (W7),
-`react_todo` (W8).
+- `ui_external_style`, `ui_site_nav`, `ui_portfolio` (sajt od više fajlova; W1)
+- `ui_my_data` „Moji podaci“ sa avatarom, audio i video zapisom (W2)
+- slanje forme u `ui_quiz_form`, `js_cookies_prefs` (W3)
+- `js_fetch_todo`, `js_fetch_contacts`, `js_fetch_movies` (W7), `react_todo` (W8)
+- sadržaj stranica preseta preveden kroz lang stringove (danas je na engleskom, kao i kod starijih preseta)
 
 ### W7: Lažni REST API u preview-u (`0.8.0`, L) **[dizajn]**
 
@@ -171,9 +133,8 @@ Plan Veb programiranja: „nastavnik unapred pripremi API metode, aplikacije na 
 
 | Verzija | Faze | Zašto prvo |
 |---|---|---|
-| `0.5.0` | W1 + preseti 1–6, 14–15 | sajt od više stranica je osnova cele teme HTML i CSS i bloka |
-| `0.6.0` | W2, W3 + preseti 2, 10–12 | mediji, forme i `alert` traže skoro sve početne vežbe |
-| `0.7.0` | W4, W5 + canvas preseti | F12 i canvas su ishodi plana |
+| `0.6.0` | W1 + preseti za više stranica | sajt od više stranica je osnova cele teme HTML i CSS i bloka |
+| `0.7.0` | W2, W3 + preseti za medije, forme i kolačiće | mediji, forme i `alert` traže skoro sve početne vežbe |
 | `0.8.0` | W7 + `js_fetch_*` | REST tema Veb programiranja |
 | `0.9.0` | W8 | SPA tema |
 
