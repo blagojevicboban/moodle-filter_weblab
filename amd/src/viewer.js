@@ -31,6 +31,8 @@ import {elementPanel, elementContext} from './ui/element';
 import {checkHtml, problemRange, HTML_RULES} from './engine/htmlcheck';
 import {selectPacks, loadPacks, PACKS} from './packs';
 import {presetOnly, presetTasks, translateTasks} from './presettasks';
+import {sitePane} from './ui/site';
+import {isSite, findFile, kindOf, HOME} from './engine/site';
 import {fullscreenButton} from './fullscreen';
 
 const COMPONENT = 'filter_weblab';
@@ -39,7 +41,12 @@ const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'm
     'msg_libfailed', 'a11y_none', 'a11y_count', 'a11y_img_alt', 'a11y_input_label', 'a11y_button_name', 'a11y_link_name',
     'a11y_heading_order', 'a11y_table_headers', 'a11y_contrast', 'fullscreen', 'exitfullscreen', 'msg_nocanvas',
     'el_attribute', 'el_page', 'el_library', 'el_line', 'htmlcheck_none', 'htmlcheck_count',
+    'readonly', 'confirmdelete', 'filename', 'badfilename', 'fileexists', 'msg_sitetoolarge', 'msg_syntaxfile',
+    'msg_nofile', 'msg_extfile', 'msg_external', 'msg_linkloop',
     ...HTML_RULES.map((rule) => `html_${rule}`)];
+/** A page may follow this many links of its own within LINK_WINDOW_MS, then they are ignored. */
+const LINK_LIMIT = 10;
+const LINK_WINDOW_MS = 3000;
 /** Wait after the last edit before an automatic run. */
 const AUTORUN_MS = 800;
 let idCounter = 0;
@@ -103,6 +110,37 @@ const bindTabs = (root) => {
 };
 
 /**
+ * The editors of the three files of an exercise, as written in the template.
+ *
+ * @param {HTMLElement} root
+ * @param {Object} files
+ * @param {Function} onChange
+ * @returns {{getFiles: Function, setFiles: Function, show: Function, editor: Function, ready: Promise, destroy: Function}}
+ */
+const classicPane = (root, files, onChange) => {
+    const editors = {};
+    root.querySelectorAll('textarea[data-file]').forEach((area) => {
+        editors[area.dataset.file] = createEditor(area, {language: area.dataset.file, label: area.getAttribute('aria-label'),
+            onChange});
+    });
+    const showTab = bindTabs(root);
+    return {
+        getFiles: () => {
+            const current = Object.assign({}, files);
+            Object.keys(editors).forEach((name) => {
+                current[name] = editors[name].getValue();
+            });
+            return current;
+        },
+        setFiles: (next) => Object.keys(editors).forEach((name) => editors[name].setValue(next[name])),
+        show: showTab,
+        editor: (name) => editors[name] || null,
+        ready: Promise.all(Object.values(editors).map((editor) => editor.ready)),
+        destroy: () => Object.values(editors).forEach((editor) => editor.destroy()),
+    };
+};
+
+/**
  * Mount a widget into an element.
  *
  * @param {HTMLElement} element the host element; its content is replaced
@@ -111,17 +149,20 @@ const bindTabs = (root) => {
  * @param {boolean} [options.readOnly=false] no editing (review of a quiz attempt)
  * @param {Function} [options.onChange] called with the files after every edit
  * @param {Object} [options.startFiles] files that Reset goes back to (default: the files of the configuration)
+ * @param {boolean} [options.manageModes=false] a site: the author sets who can change or see each file
  * @param {string[]|null} [options.allowedLibs] pack ids the site allows (default: the filter setting)
- * @returns {Promise<Object>} the widget: {getFiles(), run(), destroy(), ready}
+ * @returns {Promise<Object>} the widget: {getFiles(), getTabs() (the modes of the files), run(), destroy(), ready}
  */
 export const mount = async(element, config, options = {}) => {
     const cfg = normalise(config);
     const resetFiles = options.startFiles ? normalise({files: options.startFiles}).files : cfg.files;
     const strings = await loadStrings();
     const uid = `weblab-${++idCounter}`;
-    const visible = FILES.filter((name) => cfg.tabs[name] !== 'hidden');
+    const site = isSite(cfg.files);
+    const visible = site ? [] : FILES.filter((name) => cfg.tabs[name] !== 'hidden');
     const context = {
         uid,
+        site,
         files: visible.map((name, i) => ({
             name,
             filename: FILE_NAMES[name],
@@ -152,13 +193,25 @@ export const mount = async(element, config, options = {}) => {
     /** Tools that stay on over new runs of the page. */
     const toggles = {inspect: false, grid: false, element: false};
     const panel = elementPanel(root.querySelector('[data-region="element"]'));
-    const editors = {};
-    const getFiles = () => {
-        const files = Object.assign({}, cfg.files);
-        Object.keys(editors).forEach((name) => {
-            files[name] = editors[name].getValue();
-        });
-        return files;
+    let pane = null;
+    const getFiles = () => pane.getFiles();
+
+    /** The pages of a site visited in the preview, and the one shown. */
+    const visited = [{page: HOME, hash: ''}];
+    let at = 0;
+    let followed = [];
+    const current = () => {
+        const entry = visited[at];
+        return Object.prototype.hasOwnProperty.call(getFiles(), entry.page) ? entry : {page: HOME, hash: ''};
+    };
+    const showAddress = () => {
+        if (!site) {
+            return;
+        }
+        const {page, hash} = current();
+        root.querySelector('[data-region="address"]').textContent = hash ? `${page}#${hash}` : page;
+        root.querySelector('[data-action="back"]').disabled = at === 0;
+        root.querySelector('[data-action="forward"]').disabled = at === visited.length - 1;
     };
 
     const line = (level, text) => {
@@ -176,51 +229,89 @@ export const mount = async(element, config, options = {}) => {
     };
 
     const ruleSource = (origin, lineNumber) => {
-        if (origin === 'style.css') {
-            return lineNumber ? fill(strings.el_line, {file: FILE_NAMES.css, line: lineNumber}) : FILE_NAMES.css;
+        if (origin.endsWith('.css')) {
+            const file = site ? origin : FILE_NAMES.css;
+            return lineNumber ? fill(strings.el_line, {file, line: lineNumber}) : file;
         }
         return strings[`el_${origin}`];
     };
 
-    /** The problems of the HTML stay underlined, and follow the edits, from Check HTML until Clear or Reset. */
-    let underline = false;
-    let showTab = null;
+    /** The checked file keeps its problems underlined, following the edits, from Check HTML until Clear or Reset. */
+    let underlined = null;
     const markHtml = () => {
-        const html = getFiles().html;
-        const problems = underline ? checkHtml(html) : [];
-        if (editors.html) {
-            editors.html.mark(problems.map((problem) => problemRange(html, problem)));
+        const html = underlined === null ? undefined : getFiles()[underlined];
+        const problems = html === undefined ? [] : checkHtml(html);
+        const editor = underlined === null ? null : pane.editor(underlined);
+        if (editor) {
+            editor.mark(problems.map((problem) => problemRange(html, problem)));
         }
         return problems;
     };
+    const underlineOff = () => {
+        const name = underlined;
+        underlined = null;
+        if (name !== null && pane.editor(name)) {
+            pane.editor(name).mark([]);
+        }
+    };
 
-    const goTo = (problem) => {
-        const {from, to} = problemRange(getFiles().html, problem);
-        showTab('html');
-        editors.html.select(from, to);
+    const goTo = (name, problem) => {
+        if (getFiles()[name] === undefined) {
+            return;
+        }
+        pane.show(name);
+        const editor = pane.editor(name);
+        if (editor) {
+            const {from, to} = problemRange(getFiles()[name], problem);
+            editor.select(from, to);
+        }
     };
 
     const htmlCheck = () => {
-        underline = true;
+        underlineOff();
+        // In a site: the HTML file being edited, or else the page in the preview.
+        let name = 'html';
+        if (site) {
+            name = pane.active() && kindOf(pane.active()) === 'html' ? pane.active() : current().page;
+            pane.show(name);
+        }
+        underlined = name;
         const problems = markHtml();
-        line(problems.length ? 'warn' : 'info', problems.length ? fill(strings.htmlcheck_count, problems.length) :
-            strings.htmlcheck_none);
+        const clickable = !!pane.editor(name);
+        const summary = problems.length ? fill(strings.htmlcheck_count, problems.length) : strings.htmlcheck_none;
+        line(problems.length ? 'warn' : 'info', site ? `${name}: ${summary}` : summary);
         problems.forEach((problem) => {
             const text = fill(strings[`html_${problem.rule}`], problem);
-            const item = line('warn', editors.html ? '' : text);
-            if (editors.html) {
+            const item = line('warn', clickable ? '' : text);
+            if (clickable) {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'weblab-goto';
                 button.textContent = text;
-                button.addEventListener('click', () => goTo(problem));
+                button.addEventListener('click', () => goTo(name, problem));
                 item.appendChild(button);
             }
         });
     };
-    const underlineOff = () => {
-        underline = false;
-        markHtml();
+
+    /**
+     * Events about the files of the exercise.
+     *
+     * @param {Object} event
+     */
+    const fileEvent = (event) => {
+        if (event.type === 'link') {
+            follow(event.href);
+        } else if (event.type === 'nofile') {
+            line('warn', fill(strings.msg_nofile, event.href));
+        } else if (event.type === 'external') {
+            line('warn', fill(strings.msg_extfile, event.href));
+        } else if (event.type === 'syntax') {
+            line('error', fill(event.file ? strings.msg_syntaxfile : strings.msg_syntax, event));
+        } else if (event.type === 'toolarge') {
+            line('error', event.file === null ? strings.msg_sitetoolarge :
+                fill(strings.msg_toolarge, FILE_NAMES[event.file] || event.file));
+        }
     };
 
     const onEvent = (event) => {
@@ -230,9 +321,6 @@ export const mount = async(element, config, options = {}) => {
                 break;
             case 'error':
                 line('error', event.line ? fill(strings.msg_error, event) : event.message);
-                break;
-            case 'syntax':
-                line('error', fill(strings.msg_syntax, event));
                 break;
             case 'loop':
                 line('warn', fill(strings.msg_loop, event.line));
@@ -244,9 +332,6 @@ export const mount = async(element, config, options = {}) => {
                 break;
             case 'navigation':
                 line('warn', strings.msg_navigation);
-                break;
-            case 'toolarge':
-                line('error', fill(strings.msg_toolarge, FILE_NAMES[event.file]));
                 break;
             case 'domlimit':
                 line('error', fill(strings.msg_domlimit, event.count));
@@ -273,14 +358,17 @@ export const mount = async(element, config, options = {}) => {
                 });
                 break;
             default:
+                fileEvent(event);
                 break;
         }
     };
 
     const sandbox = new Sandbox(preview, {onEvent, title: strings.previewtitle});
-    const run = async() => {
+    const run = async(keepConsole = false) => {
         clearTimeout(timer);
-        output.textContent = '';
+        if (!keepConsole) {
+            output.textContent = '';
+        }
         notice.hidden = true;
         packs.refused.forEach((id) => line('warn', fill(strings.msg_libunknown, id)));
         let libs = {};
@@ -289,14 +377,54 @@ export const mount = async(element, config, options = {}) => {
         } catch (e) {
             line('error', fill(strings.msg_libfailed, packs.allowed.map((id) => PACKS[id].name).join(', ')));
         }
+        if (site) {
+            showAddress();
+            libs = Object.assign({}, libs, {site: Object.assign({linkmode: cfg.linkmode}, current())});
+        }
         await sandbox.run(getFiles(), libs);
     };
-    const runSafely = () => {
-        run().catch(Notification.exception);
+    const runSafely = (keepConsole = false) => {
+        run(keepConsole).catch(Notification.exception);
+    };
+
+    /**
+     * A link of the page was clicked. The address comes from the preview, so it is only looked up among the files.
+     *
+     * @param {string} href
+     */
+    const follow = (href) => {
+        if (!site) {
+            return;
+        }
+        const from = current();
+        const target = findFile(getFiles(), from.page, href);
+        if (target.external) {
+            line('info', fill(strings.msg_external, href));
+            return;
+        }
+        if (!target.found || kindOf(target.path) !== 'html') {
+            line('warn', fill(strings.msg_nofile, href));
+            return;
+        }
+        const now = Date.now();
+        followed = followed.filter((time) => now - time < LINK_WINDOW_MS);
+        if (followed.length >= LINK_LIMIT) {
+            line('warn', strings.msg_linkloop);
+            return;
+        }
+        followed.push(now);
+        visited.splice(at + 1);
+        if (target.path !== from.page || target.hash !== from.hash) {
+            visited.push({page: target.path, hash: target.hash});
+            at = visited.length - 1;
+        }
+        line('info', `→ ${target.path}`);
+        runSafely(true);
     };
 
     const changed = () => {
-        if (underline) {
+        showAddress();
+        if (underlined !== null) {
             markHtml();
         }
         if (options.onChange) {
@@ -304,14 +432,22 @@ export const mount = async(element, config, options = {}) => {
         }
         if (autorun && autorun.checked) {
             clearTimeout(timer);
-            timer = setTimeout(runSafely, AUTORUN_MS);
+            timer = setTimeout(() => runSafely(), AUTORUN_MS);
         }
     };
-    root.querySelectorAll('textarea[data-file]').forEach((area) => {
-        editors[area.dataset.file] = createEditor(area, {language: area.dataset.file, label: area.getAttribute('aria-label'),
-            onChange: changed});
-    });
-    showTab = bindTabs(root);
+    if (site) {
+        pane = await sitePane(root.querySelector('[data-region="site"]'), {
+            files: cfg.files,
+            tabs: cfg.tabs,
+            readOnly: options.readOnly,
+            manageModes: options.manageModes,
+            uid,
+            strings,
+            onChange: changed,
+        });
+    } else {
+        pane = classicPane(root, cfg.files, changed);
+    }
 
     root.addEventListener('click', (e) => {
         const button = e.target.closest('button[data-action]');
@@ -320,9 +456,14 @@ export const mount = async(element, config, options = {}) => {
         }
         if (button.dataset.action === 'run') {
             runSafely();
+        } else if (button.dataset.action === 'back' || button.dataset.action === 'forward') {
+            at = Math.max(0, Math.min(visited.length - 1, at + (button.dataset.action === 'back' ? -1 : 1)));
+            runSafely();
         } else if (button.dataset.action === 'reset') {
             underlineOff();
-            Object.keys(editors).forEach((name) => editors[name].setValue(resetFiles[name]));
+            pane.setFiles(resetFiles, cfg.tabs);
+            visited.splice(0, visited.length, {page: HOME, hash: ''});
+            at = 0;
             if (options.onChange) {
                 options.onChange(getFiles());
             }
@@ -353,15 +494,15 @@ export const mount = async(element, config, options = {}) => {
         preview.dataset.viewport = viewport.value;
     });
     runSafely();
-    const ready = Promise.all(Object.values(editors).map((editor) => editor.ready));
     return {
         getFiles,
-        run: runSafely,
-        ready,
+        getTabs: () => (site ? pane.getTabs() : Object.assign({}, cfg.tabs)),
+        run: () => runSafely(),
+        ready: pane.ready,
         destroy: () => {
             clearTimeout(timer);
             sandbox.destroy();
-            Object.values(editors).forEach((editor) => editor.destroy());
+            pane.destroy();
         },
     };
 };

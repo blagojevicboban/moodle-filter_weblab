@@ -66,7 +66,8 @@ const matchAt = (pattern, text, at) => {
  * Split the HTML into start tags, end tags and open comments, with their line numbers.
  *
  * @param {string} html
- * @returns {Array<Object>} {type: 'start'|'end'|'comment'|'doctype'|'rawopen', name, line, attributes, selfclosing}
+ * @returns {Array<Object>} {type: 'start'|'end'|'comment'|'doctype'|'rawopen', name, line, attributes, selfclosing}; start
+ *     and end tags also have from and to, their offsets in the text
  */
 export const tokens = (html) => {
     const out = [];
@@ -100,7 +101,7 @@ export const tokens = (html) => {
             continue;
         }
         const token = {type: tag[1] ? 'end' : 'start', name: tag[2].toLowerCase(), line: lineAt(at), attributes: [],
-            selfclosing: false};
+            selfclosing: false, from: at, to: at};
         let pos = at + tag[0].length;
         let end = matchAt(TAG_END, html, pos);
         while (!end) {
@@ -120,6 +121,7 @@ export const tokens = (html) => {
         }
         token.selfclosing = end[0].includes('/');
         pos += end[0].length;
+        token.to = pos;
         out.push(token);
         if (token.type === 'start' && RAW.has(token.name) && !token.selfclosing) {
             const close = new RegExp(`</${token.name}[\\s/>]`, 'ig');

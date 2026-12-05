@@ -41,7 +41,12 @@ Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Sv
 
 Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
 
-### W1: Sajt od više fajlova (`0.6.0`, L) **[dizajn]**
+### W1: Sajt od više fajlova (`0.6.0`, L) **[dizajn odobren 2026-12-05, issue #4]**
+
+Stanje: `filter_weblab` deo je napisan (model fajlova, stablo kao lista i kartice, navigacija, `linkmode`). Ostaje:
+`qtype_weblab` (`file` u proverama, `link_resolves`, `same_element_on_pages`, jedna nova promenljiva odgovora sa
+JSON mapom), `tiny_weblab` (dijalog ne sme da pretvori sajt u tri fajla; režim po fajlu preko `manageModes`; dugme
+„novi sajt“), pa ZIP izvoz i uvoz (nije u odobrenom predlogu).
 
 Najveća rupa: plan gradi ceo sajt (`index.html` + stranice u `html/`, stil u `css/`, slike u `images/`) sa istom
 navigacijom na svakoj stranici, relativnim i apsolutnim adresama i linkovima na delove stranice.
