@@ -33,10 +33,10 @@ test('contrast ratio follows WCAG 2', () => {
     assert.ok(contrastRatio([119, 119, 119], [255, 255, 255]) < 4.5);
 });
 
-test('the tools source is valid ES5 that defines inspect, a11y and grid', () => {
+test('the tools source is valid ES5 that defines inspect, a11y, grid and element', () => {
     // eslint-disable-next-line no-new-func
     const tools = new Function('post', `${toolsSource()}\nreturn tools;`)(() => null);
-    assert.deepEqual(Object.keys(tools).sort(), ['a11y', 'grid', 'inspect']);
+    assert.deepEqual(Object.keys(tools).sort(), ['a11y', 'element', 'grid', 'inspect']);
     assert.ok(!/=>|\bconst\b|\blet\b|`/.test(toolsSource()), 'no ES2015 syntax in the page script');
 });
 

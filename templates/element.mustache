@@ -1,0 +1,113 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_weblab/element
+
+    The element inspector: the picked element, its box model, computed values and CSS rules.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * path - the picked element
+    * margin, border, padding - the four sides: top, right, bottom, left
+    * width, height - size of the content
+    * computed - computed values: property, value
+    * rules - CSS rules, strongest first: selector, source, atrule, declarations (property, value, important, active)
+    * hasrules - at least one rule applies
+
+    Example context (json):
+    {
+        "path": "main > p.note",
+        "margin": {"top": 16, "right": 0, "bottom": 16, "left": 0},
+        "border": {"top": 1, "right": 1, "bottom": 1, "left": 1},
+        "padding": {"top": 8, "right": 8, "bottom": 8, "left": 8},
+        "width": 320,
+        "height": 24,
+        "computed": [{"property": "display", "value": "block"}],
+        "rules": [
+            {"selector": ".note", "source": "style.css, line 4", "atrule": "", "declarations": [
+                {"property": "color", "value": "navy", "important": false, "active": true},
+                {"property": "margin", "value": "0", "important": false, "active": false}
+            ]}
+        ],
+        "hasrules": true
+    }
+}}
+<div class="weblab-element-head">
+    <code class="weblab-element-path">{{path}}</code>
+    <span class="weblab-element-nav">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="move" data-move="parent"
+            >{{#str}}el_parent, filter_weblab{{/str}}</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="move" data-move="child"
+            >{{#str}}el_child, filter_weblab{{/str}}</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="move" data-move="prev"
+            >{{#str}}el_prev, filter_weblab{{/str}}</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="move" data-move="next"
+            >{{#str}}el_next, filter_weblab{{/str}}</button>
+    </span>
+</div>
+<div class="weblab-element-body">
+    <div>
+        <h5 class="weblab-element-title">{{#str}}el_boxmodel, filter_weblab{{/str}}</h5>
+        <div class="weblab-box weblab-box-margin">
+            <span class="weblab-box-name">{{#str}}el_margin, filter_weblab{{/str}}</span>
+            {{#margin}}<span class="weblab-box-top">{{top}}</span><span class="weblab-box-left">{{left}}</span>{{/margin}}
+            <div class="weblab-box weblab-box-border">
+                <span class="weblab-box-name">{{#str}}el_border, filter_weblab{{/str}}</span>
+                {{#border}}<span class="weblab-box-top">{{top}}</span><span class="weblab-box-left">{{left}}</span>{{/border}}
+                <div class="weblab-box weblab-box-padding">
+                    <span class="weblab-box-name">{{#str}}el_padding, filter_weblab{{/str}}</span>
+                    {{#padding}}<span class="weblab-box-top">{{top}}</span><span class="weblab-box-left">{{left}}</span>{{/padding}}
+                    <div class="weblab-box weblab-box-content">
+                        <span class="visually-hidden sr-only">{{#str}}el_content, filter_weblab{{/str}}</span>
+                        {{width}} &times; {{height}}
+                    </div>
+                    {{#padding}}<span class="weblab-box-right">{{right}}</span><span class="weblab-box-bottom">{{bottom}}</span>{{/padding}}
+                </div>
+                {{#border}}<span class="weblab-box-right">{{right}}</span><span class="weblab-box-bottom">{{bottom}}</span>{{/border}}
+            </div>
+            {{#margin}}<span class="weblab-box-right">{{right}}</span><span class="weblab-box-bottom">{{bottom}}</span>{{/margin}}
+        </div>
+        <h5 class="weblab-element-title">{{#str}}el_computed, filter_weblab{{/str}}</h5>
+        <dl class="weblab-computed">
+            {{#computed}}
+            <div><dt>{{property}}</dt><dd>{{value}}</dd></div>
+            {{/computed}}
+        </dl>
+    </div>
+    <div>
+        <h5 class="weblab-element-title">{{#str}}el_rules, filter_weblab{{/str}}</h5>
+        {{^hasrules}}<p class="text-muted small">{{#str}}el_norules, filter_weblab{{/str}}</p>{{/hasrules}}
+        {{#rules}}
+        <div class="weblab-rule">
+            <div class="weblab-rule-source">{{source}}</div>
+            {{#atrule}}<code>{{atrule}}</code>{{/atrule}}
+            <code class="weblab-rule-selector">{{selector}}</code>
+            <ul>
+                {{#declarations}}
+                <li>
+                    {{#active}}<code>{{property}}: {{value}}{{#important}} !important{{/important}};</code>{{/active}}
+                    {{^active}}<s><code>{{property}}: {{value}}{{#important}} !important{{/important}};</code></s>
+                    <span class="visually-hidden sr-only">{{#str}}el_overridden, filter_weblab{{/str}}</span>{{/active}}
+                </li>
+                {{/declarations}}
+            </ul>
+        </div>
+        {{/rules}}
+    </div>
+</div>
