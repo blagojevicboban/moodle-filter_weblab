@@ -32,8 +32,8 @@ const root = new URL('../../', import.meta.url);
 const langKeys = (lang) => new Set([...fs.readFileSync(new URL(`lang/${lang}/filter_weblab.php`, root), 'utf8')
     .matchAll(/\$string\['([^']+)'\]/g)].map((m) => m[1]));
 
-test('twenty-seven presets with unique ids in known categories', () => {
-    assert.equal(PRESETS.length, 27);
+test('thirty-seven presets with unique ids in known categories', () => {
+    assert.equal(PRESETS.length, 37);
     assert.equal(new Set(PRESETS.map((p) => p.id)).size, PRESETS.length);
     for (const p of PRESETS) {
         assert.ok(CATEGORIES.includes(p.category), p.id);

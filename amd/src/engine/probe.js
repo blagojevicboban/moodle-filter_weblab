@@ -17,7 +17,8 @@
  * Measurements for the browser checks of qtype_weblab.
  *
  * A probe says what to measure, never the expected value: a computed style, the number of grid tracks, the return
- * value of a function, or the number of elements after clicks and input. The page runs in a hidden sandbox at the
+ * value of a function, the number of elements after clicks and input, the colour of a canvas pixel, or the number of
+ * calls of a canvas method. The page runs in a hidden sandbox at the
  * width of the probe; a script after the student code measures and reports the values, and the server compares them.
  *
  * @module     filter_weblab/engine/probe
@@ -26,6 +27,7 @@
  */
 
 import {Sandbox} from './sandbox';
+import {canvasRecorderSource} from './canvas';
 
 /** Width of the hidden frame for each viewport. */
 export const WIDTHS = {desktop: 1200, tablet: 768, mobile: 375};
@@ -68,7 +70,10 @@ export const groupProbes = (probes) => {
  * @returns {string} JavaScript source
  */
 export const probeScript = (items) => {
-    const calls = items.filter(({probe}) => probe.type !== 'js_interaction').map(({index, probe}) => {
+    // The recorded calls are read first: reading a pixel is a call of the canvas too.
+    const order = (probe) => (probe.type === 'canvas_calls' ? 0 : 1);
+    const direct = items.filter(({probe}) => probe.type !== 'js_interaction').sort((a, b) => order(a.probe) - order(b.probe));
+    const calls = direct.map(({index, probe}) => {
         const key = JSON.stringify(String(index));
         if (probe.type === 'js_function') {
             if (!NAME.test(probe.name)) {
@@ -99,9 +104,22 @@ var style = function(probe) {
     var value = getComputedStyle(el).getPropertyValue(probe.property).trim();
     return {value: probe.type === 'css_computed_count' ? tracks(value) : value};
 };
+var pixel = function(probe) {
+    var el = document.querySelector(probe.selector);
+    if (!el || !el.getContext) { return {value: null, error: 'no canvas ' + probe.selector}; }
+    var context = el.getContext('2d');
+    if (!context) { return {value: null, error: 'no 2d context ' + probe.selector}; }
+    return {value: Array.prototype.slice.call(context.getImageData(probe.x, probe.y, 1, 1).data)};
+};
+var recorded = function(probe) {
+    if (!window.__weblabCanvas) { return {value: null, error: 'no recorder'}; }
+    return {value: window.__weblabCanvas(probe.method)};
+};
 var measure = function(probe) {
     try {
         if (probe.type === 'css_computed' || probe.type === 'css_computed_count') { return style(probe); }
+        if (probe.type === 'canvas_pixel') { return pixel(probe); }
+        if (probe.type === 'canvas_calls') { return recorded(probe); }
         return {value: null, error: 'unknown probe'};
     } catch (e) {
         return {value: null, error: String(e && e.message || e)};
@@ -200,5 +218,9 @@ const measureGroup = (files, group, libs, options) => new Promise((resolve) => {
         },
     });
     timer = setTimeout(() => finish(null, 'timeout'), options.timeoutMs || PROBE_TIMEOUT_MS);
-    sandbox.run(files, Object.assign({}, libs, {after: probeScript(group.items)})).catch(() => finish(null, 'error'));
+    const extra = {after: probeScript(group.items)};
+    if (group.items.some(({probe}) => probe.type === 'canvas_calls')) {
+        extra.before = canvasRecorderSource();
+    }
+    sandbox.run(files, Object.assign({}, libs, extra)).catch(() => finish(null, 'error'));
 });

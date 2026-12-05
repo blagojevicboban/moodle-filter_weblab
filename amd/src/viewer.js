@@ -34,7 +34,7 @@ const COMPONENT = 'filter_weblab';
 const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'msg_error', 'msg_toolarge', 'previewtitle',
     'invalidconfig', 'viewport_desktop', 'viewport_tablet', 'viewport_mobile', 'msg_domlimit', 'msg_libunknown',
     'msg_libfailed', 'a11y_none', 'a11y_count', 'a11y_img_alt', 'a11y_input_label', 'a11y_button_name', 'a11y_link_name',
-    'a11y_heading_order', 'a11y_table_headers', 'a11y_contrast', 'fullscreen', 'exitfullscreen'];
+    'a11y_heading_order', 'a11y_table_headers', 'a11y_contrast', 'fullscreen', 'exitfullscreen', 'msg_nocanvas'];
 /** Wait after the last edit before an automatic run. */
 const AUTORUN_MS = 800;
 let idCounter = 0;
@@ -143,7 +143,8 @@ export const mount = async(element, config, options = {}) => {
     const packs = selectPacks(cfg.libs, allowed);
 
     let timer = null;
-    let inspecting = false;
+    /** Tools that stay on over new runs of the page. */
+    const toggles = {inspect: false, grid: false};
     const editors = {};
     const getFiles = () => {
         const files = Object.assign({}, cfg.files);
@@ -195,8 +196,11 @@ export const mount = async(element, config, options = {}) => {
                 line('error', fill(strings.msg_domlimit, event.count));
                 break;
             case 'ready':
-                if (inspecting) {
-                    sandbox.tool('inspect', {on: true});
+                Object.keys(toggles).filter((name) => toggles[name]).forEach((name) => sandbox.tool(name, {on: true}));
+                break;
+            case 'canvas':
+                if (!event.count) {
+                    line('info', strings.msg_nocanvas);
                 }
                 break;
             case 'a11y':
@@ -258,11 +262,12 @@ export const mount = async(element, config, options = {}) => {
                 options.onChange(getFiles());
             }
             runSafely();
-        } else if (button.dataset.action === 'inspect') {
-            inspecting = !inspecting;
-            button.setAttribute('aria-pressed', inspecting ? 'true' : 'false');
-            button.classList.toggle('active', inspecting);
-            sandbox.tool('inspect', {on: inspecting});
+        } else if (button.dataset.action in toggles) {
+            const name = button.dataset.action;
+            toggles[name] = !toggles[name];
+            button.setAttribute('aria-pressed', toggles[name] ? 'true' : 'false');
+            button.classList.toggle('active', toggles[name]);
+            sandbox.tool(name, {on: toggles[name]});
         } else if (button.dataset.action === 'a11y') {
             sandbox.tool('a11y');
         } else if (button.dataset.action === 'clear') {
