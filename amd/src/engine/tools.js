@@ -20,6 +20,7 @@
  *   in a closed shadow root of one host element on the html element, so the student code does not see its parts.
  * - a11y: checks the live page (after the student JS ran) for missing alt texts, labels and names, skipped heading
  *   levels, tables without headers and text with too little contrast, and reports the problems.
+ * - grid: the coordinate grid over every canvas (see engine/canvas).
  *
  * The source is ES5 because it is part of the bridge script of the page.
  *
@@ -27,6 +28,8 @@
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+import {canvasGridSource} from './canvas';
 
 /** Rules of the accessibility check, in the order of the report. */
 export const A11Y_RULES = ['img_alt', 'input_label', 'button_name', 'link_name', 'heading_order', 'table_headers', 'contrast'];
@@ -57,9 +60,10 @@ export const contrastRatio = (a, b) => {
 /**
  * Source of the tools, to be placed inside the bridge closure (it uses the bridge's post()).
  *
- * @returns {string} JavaScript (ES5) that defines var tools = {inspect(args), a11y()}
+ * @returns {string} JavaScript (ES5) that defines var tools = {inspect(args), a11y(), grid(args)}
  */
 export const toolsSource = () => `
+${canvasGridSource()}
 var tools = (function() {
     var host = null;
     var shadow = null;
@@ -250,6 +254,6 @@ var tools = (function() {
         });
         post('a11y', {issues: issues});
     };
-    return {inspect: inspect, a11y: a11y};
+    return {inspect: inspect, a11y: a11y, grid: canvasGrid};
 })();
 `;

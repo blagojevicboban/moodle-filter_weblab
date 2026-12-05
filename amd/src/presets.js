@@ -24,19 +24,11 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/** Preset categories in display order. */
-export const CATEGORIES = ['html', 'css', 'js', 'libs'];
+import {svgData} from './presetutil';
+import {CANVAS_PRESETS} from './presets_canvas';
 
-/**
- * Offline inline SVG data URI (keeps presets under the line-length limit and CSP-safe).
- *
- * @param {string} viewBox
- * @param {string} body
- * @returns {string}
- */
-const svgData = (viewBox, body) => 'data:image/svg+xml,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>`
-);
+/** Preset categories in display order. */
+export const CATEGORIES = ['html', 'css', 'js', 'libs', 'design2'];
 
 /** The presets, in display order. */
 export const PRESETS = [
@@ -1195,6 +1187,7 @@ console.log('jQuery ' + $.fn.jquery);
 `,
         },
     },
+    ...CANVAS_PRESETS,
 ];
 
 /**

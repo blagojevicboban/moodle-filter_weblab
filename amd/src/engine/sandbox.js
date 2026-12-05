@@ -186,6 +186,7 @@ if (document.currentScript) { document.currentScript.remove(); }
  * @param {number} [options.maxNodes]
  * @param {string[]} [options.libScripts] library sources (inline JS) to load before the student JS
  * @param {string[]} [options.libStyles] library styles to load before the student CSS
+ * @param {string} [options.beforeScript] script that runs right after the bridge (recorder of the checks)
  * @param {string} [options.afterScript] script that runs after the student JS (measurements of the checks)
  * @returns {string} the srcdoc value
  */
@@ -200,6 +201,7 @@ export const buildSrcdoc = (files, options) => {
         `<meta http-equiv="Content-Security-Policy" content="${CSP}">` +
         '<meta http-equiv="x-dns-prefetch-control" content="off">' +
         `<script>${escapeScript(bridgeSource(options.token, loopLimitMs, options.maxNodes ?? DEFAULTS.maxNodes))}</script>` +
+        (options.beforeScript ? `<script>${escapeScript(options.beforeScript)}</script>` : '') +
         '<meta name="viewport" content="width=device-width, initial-scale=1">' +
         libStyles +
         `<style>${escapeStyle(files.css || '')}</style>` +
@@ -251,7 +253,7 @@ export const cleanIssues = (issues) => (Array.isArray(issues) ? issues : []).sli
  * Events passed to onEvent: {type: 'console', level, text}, {type: 'error', message, line, column},
  * {type: 'syntax', message, line, column}, {type: 'loop', line}, {type: 'hang'}, {type: 'navigation'},
  * {type: 'toolarge', file}, {type: 'domlimit', count}, {type: 'report', data}, {type: 'ready'},
- * {type: 'a11y', issues: [{rule, element, extra}]}.
+ * {type: 'a11y', issues: [{rule, element, extra}]}, {type: 'canvas', count} (canvases under the grid).
  */
 export class Sandbox {
     /**
@@ -281,7 +283,8 @@ export class Sandbox {
      * Run the files in a fresh iframe.
      *
      * @param {{html: string, css: string, js: string}} files
-     * @param {Object} [libs] {scripts: string[], styles: string[], after: string (script after the student JS)}
+     * @param {Object} [libs] {scripts: string[], styles: string[], before: string (script before everything else),
+     *     after: string (script after the student JS)}
      * @returns {Promise<boolean>} false when the files were not run (too large, or a newer run started meanwhile)
      */
     async run(files, libs = {}) {
@@ -345,6 +348,7 @@ export class Sandbox {
             maxNodes: this.options.maxNodes,
             libScripts: libs.scripts,
             libStyles: libs.styles,
+            beforeScript: libs.before,
             afterScript: libs.after,
         });
         this.iframe = iframe;
@@ -430,6 +434,9 @@ export class Sandbox {
             case 'a11y':
                 this.emit({type: 'a11y', issues: cleanIssues(payload.issues)});
                 break;
+            case 'canvas':
+                this.emit({type: 'canvas', count: Number(payload.count) || 0});
+                break;
             case 'ready':
                 this.ready = true;
                 this.emit({type: 'ready'});
@@ -440,7 +447,7 @@ export class Sandbox {
     }
 
     /**
-     * Start a tool inside the current page (see engine/tools): 'inspect' with {on: boolean}, or 'a11y'.
+     * Start a tool inside the current page (see engine/tools): 'inspect' or 'grid' with {on: boolean}, or 'a11y'.
      *
      * @param {string} name
      * @param {Object} [args]
