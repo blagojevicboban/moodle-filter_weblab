@@ -28,7 +28,7 @@ import {Sandbox} from './engine/sandbox';
 import {FILES, FILE_NAMES, VIEWPORTS, normalise, parseConfig} from './config';
 import {createEditor} from './ui/editor';
 import {elementPanel, elementContext} from './ui/element';
-import {checkHtml, HTML_RULES} from './engine/htmlcheck';
+import {checkHtml, problemRange, HTML_RULES} from './engine/htmlcheck';
 import {selectPacks, loadPacks, PACKS} from './packs';
 import {fullscreenButton} from './fullscreen';
 
@@ -98,6 +98,7 @@ const bindTabs = (root) => {
             }
         });
     });
+    return (name) => tabs.filter((tab) => tab.dataset.tab === name).forEach((tab) => select(tab, false));
 };
 
 /**
@@ -165,6 +166,7 @@ export const mount = async(element, config, options = {}) => {
         item.textContent = text;
         output.appendChild(item);
         output.scrollTop = output.scrollHeight;
+        return item;
     };
 
     const showNotice = (text) => {
@@ -179,11 +181,45 @@ export const mount = async(element, config, options = {}) => {
         return strings[`el_${origin}`];
     };
 
+    /** The problems of the HTML stay underlined, and follow the edits, from Check HTML until Clear or Reset. */
+    let underline = false;
+    let showTab = null;
+    const markHtml = () => {
+        const html = getFiles().html;
+        const problems = underline ? checkHtml(html) : [];
+        if (editors.html) {
+            editors.html.mark(problems.map((problem) => problemRange(html, problem)));
+        }
+        return problems;
+    };
+
+    const goTo = (problem) => {
+        const {from, to} = problemRange(getFiles().html, problem);
+        showTab('html');
+        editors.html.select(from, to);
+    };
+
     const htmlCheck = () => {
-        const problems = checkHtml(getFiles().html);
+        underline = true;
+        const problems = markHtml();
         line(problems.length ? 'warn' : 'info', problems.length ? fill(strings.htmlcheck_count, problems.length) :
             strings.htmlcheck_none);
-        problems.forEach((problem) => line('warn', fill(strings[`html_${problem.rule}`], problem)));
+        problems.forEach((problem) => {
+            const text = fill(strings[`html_${problem.rule}`], problem);
+            const item = line('warn', editors.html ? '' : text);
+            if (editors.html) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'weblab-goto';
+                button.textContent = text;
+                button.addEventListener('click', () => goTo(problem));
+                item.appendChild(button);
+            }
+        });
+    };
+    const underlineOff = () => {
+        underline = false;
+        markHtml();
     };
 
     const onEvent = (event) => {
@@ -259,6 +295,9 @@ export const mount = async(element, config, options = {}) => {
     };
 
     const changed = () => {
+        if (underline) {
+            markHtml();
+        }
         if (options.onChange) {
             options.onChange(getFiles());
         }
@@ -271,7 +310,7 @@ export const mount = async(element, config, options = {}) => {
         editors[area.dataset.file] = createEditor(area, {language: area.dataset.file, label: area.getAttribute('aria-label'),
             onChange: changed});
     });
-    bindTabs(root);
+    showTab = bindTabs(root);
 
     root.addEventListener('click', (e) => {
         const button = e.target.closest('button[data-action]');
@@ -281,6 +320,7 @@ export const mount = async(element, config, options = {}) => {
         if (button.dataset.action === 'run') {
             runSafely();
         } else if (button.dataset.action === 'reset') {
+            underlineOff();
             Object.keys(editors).forEach((name) => editors[name].setValue(resetFiles[name]));
             if (options.onChange) {
                 options.onChange(getFiles());
@@ -303,6 +343,7 @@ export const mount = async(element, config, options = {}) => {
             sandbox.tool('a11y');
         } else if (button.dataset.action === 'clear') {
             output.textContent = '';
+            underlineOff();
         } else if (button.dataset.action === 'reloadpage') {
             window.location.reload();
         }

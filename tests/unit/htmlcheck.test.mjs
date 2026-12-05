@@ -21,7 +21,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {checkHtml, HTML_RULES, HTML_MAX} from '../../amd/src/engine/htmlcheck.js';
+import {checkHtml, problemRange, HTML_RULES, HTML_MAX} from '../../amd/src/engine/htmlcheck.js';
 import {PRESETS} from '../../amd/src/presets.js';
 
 const read = (path) => fs.readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -55,4 +55,24 @@ test('every rule has a message in every language', () => {
         const text = read(`lang/${lang}/filter_weblab.php`);
         HTML_RULES.forEach((rule) => assert.ok(text.includes(`$string['html_${rule}']`), `${lang} html_${rule}`));
     }
+});
+
+test('every problem is found in the text for underlining', () => {
+    const places = (html) => checkHtml(html).map((p) => {
+        const {from, to} = problemRange(html, p);
+        return [p.rule, html.slice(from, to)];
+    });
+    assert.deepEqual(places('<ul>\n  <li><b>x</li></b>\n</ul>\n<div class="a">'),
+        [['misnested', '<b>'], ['unclosed', '<div class="a">']]);
+    assert.deepEqual(places('<br></br> </span>'), [['void_end', '</br>'], ['stray_end', '</span>']]);
+    assert.deepEqual(places('<i id="a"></i><b data-id="a" id="a"></b>'), [['duplicate_id', 'id="a"']]);
+    assert.deepEqual(places('<a href="1" title="t" href="2">x</a>'), [['duplicate_attr', 'href']]);
+    assert.deepEqual(places('<p><div>x</div></p>'), [['p_block', '<div>']]);
+    assert.deepEqual(places('<div />\n<!-- open'), [['self_closing', '<div />'], ['comment', '<!-- open']]);
+    assert.deepEqual(places('  <html>\n</html>'), [['doctype', '<html>'], ['charset', '<html>'], ['lang', '<html>']]);
+    const cases = JSON.parse(read('tests/fixtures/html-check.json'));
+    cases.forEach(({html}) => checkHtml(html).forEach((p) => {
+        const {from, to} = problemRange(html, p);
+        assert.ok(from >= 0 && from < to && to <= html.length, `${p.rule} in ${html}`);
+    }));
 });

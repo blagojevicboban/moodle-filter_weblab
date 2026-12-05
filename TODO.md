@@ -7,8 +7,8 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Veb dizajn, II razred** (70 časova vežbi + 30 časova nastave u bloku; str. 34–37) i **Veb programiranje, III razred**
 (klijentski deo; str. 2384+ u tekstu plana). Deo plana koji nije za WebLab vodi se u TODO drugih plugin-a (vidi §6).
 
-Stanje: `filter_weblab` 0.5.0, `tiny_weblab` 0.3.0, `qtype_weblab` 0.4.0. U 0.5.0 su ušli W5, W4 (osim podvlačenja
-u editoru) i deo W6 koji ne zavisi od drugih faza.
+Stanje: `filter_weblab` 0.5.0, `tiny_weblab` 0.3.0, `qtype_weblab` 0.4.0. U 0.5.0 su ušli W5, W4 (podvlačenje grešaka
+u editoru dodato posle izdanja) i deo W6 koji ne zavisi od drugih faza.
 
 Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Svaka stavka koja dira sandbox ili CSP je
 **[dizajn]** i traži odobrenje maintainera pre koda. Kod, README i CHANGELOG na engleskom; novi stringovi idu u `en`,
@@ -21,7 +21,7 @@ Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Sv
 | Tema (časovi) | Pokrivenost | Šta ima | Šta fali |
 |---|---|---|---|
 | Uvod u veb dizajn (4) | ~30 % | – | postavljanje sajta na server: izvoz sajta kao ZIP, struktura foldera |
-| HTML i CSS (36) | ~65 % | elementi, liste, tabele, forme, selektori, box model, display, position, animacije, `css_*` preseti | **više stranica i folderi** (`index.html`, `html/`, `css/`, `images/`), linkovi između stranica, **slike/audio/video kao fajlovi**, ugrađeni sadržaj sa udaljenog sajta (`iframe`), stvarno povezivanje eksternog CSS-a (`<link>`), slanje forme (`action`, `method`), podvlačenje grešaka HTML-a u editoru |
+| HTML i CSS (36) | ~65 % | elementi, liste, tabele, forme, selektori, box model, display, position, animacije, `css_*` preseti | **više stranica i folderi** (`index.html`, `html/`, `css/`, `images/`), linkovi između stranica, **slike/audio/video kao fajlovi**, ugrađeni sadržaj sa udaljenog sajta (`iframe`), stvarno povezivanje eksternog CSS-a (`<link>`), slanje forme (`action`, `method`) |
 | Uvod u JavaScript (30) | ~45 % | DOM, događaji, forme, kalkulator, galerija | `alert`/`prompt` (sandbox ih blokira) |
 | Nastava u bloku (30) | ~60 % | flex, grid, `@media`, tri širine ekrana | portfolio sajt od više stranica, objavljivanje na serveru |
 
@@ -86,11 +86,6 @@ navigacijom na svakoj stranici, relativnim i apsolutnim adresama i linkovima na 
 - **`document.cookie` i `localStorage`**: opaque origin ih odbija. Shim: kolačići i `localStorage` u memoriji frame-a
   (sa `expires`, `path`, brisanjem), panel „Kolačići i skladište“ koji ih prikazuje. Ishod Veb programiranja „radi sa
   kolačićima“ i vežba „čuvanje korisničkih preferencija u kolačićima“.
-
-### W4: Podvlačenje grešaka HTML-a u editoru (S)
-
-Provera HTML-a (dugme *Check HTML*, provera `html_valid`) je urađena u 0.5.0. Ostaje prikaz kao podvlačenje u
-CodeMirror-u (`@codemirror/lint` je već u paketu, treba ga izvesti iz bundle-a).
 
 ### W6: Preostali preseti po planu (S)
 

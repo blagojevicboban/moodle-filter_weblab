@@ -24,6 +24,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {marker} from './marks';
+
 let loading = null;
 
 /**
@@ -52,10 +54,13 @@ export const loadCodeMirror = () => {
  * @param {string} options.language html, css or js
  * @param {string} [options.label] accessible name
  * @param {Function} [options.onChange] called after every edit
- * @returns {{getValue: Function, setValue: Function, ready: Promise<boolean>, focus: Function, destroy: Function}}
+ * @returns {{getValue: Function, setValue: Function, ready: Promise<boolean>, focus: Function, mark: Function,
+ *     select: Function, destroy: Function}}
  */
 export const createEditor = (area, options) => {
     let cm = null;
+    let marks = null;
+    let marked = [];
     const changed = () => {
         if (typeof options.onChange === 'function') {
             options.onChange();
@@ -79,6 +84,8 @@ export const createEditor = (area, options) => {
             },
         });
         area.hidden = true;
+        marks = marker(cm.view);
+        marks.set(marked);
         area.removeEventListener('input', onInput);
         return true;
     }).catch(() => false);
@@ -92,7 +99,25 @@ export const createEditor = (area, options) => {
             }
         },
         focus: () => (cm ? cm.focus() : area.focus()),
+        mark: (ranges) => {
+            marked = ranges;
+            if (marks) {
+                marks.set(ranges);
+            }
+        },
+        select: (from, to) => {
+            if (cm) {
+                cm.view.dispatch({selection: {anchor: from, head: to}, scrollIntoView: true});
+                cm.focus();
+            } else {
+                area.focus();
+                area.setSelectionRange(from, to);
+            }
+        },
         destroy: () => {
+            if (marks) {
+                marks.destroy();
+            }
             if (cm) {
                 cm.destroy();
             }

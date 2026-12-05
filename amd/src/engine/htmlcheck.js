@@ -285,3 +285,37 @@ export const checkHtml = (html) => {
     return checker.problems.map((p, i) => [p, i]).sort((a, b) => a[0].line - b[0].line || a[1] - b[1])
         .map((p) => p[0]).slice(0, HTML_MAX);
 };
+
+const escape = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Where a problem is in the HTML, for underlining it in the editor.
+ *
+ * @param {string} html with \n line ends
+ * @param {{rule: string, line: number, tag: string, other: string}} problem as reported by checkHtml()
+ * @returns {{from: number, to: number}} offsets; the whole line (without its indent) when the place is not found
+ */
+export const problemRange = (html, problem) => {
+    const lines = String(html || '').split('\n');
+    const index = Math.max(0, Math.min(problem.line, lines.length) - 1);
+    const start = lines.slice(0, index).reduce((sum, text) => sum + text.length + 1, 0);
+    const text = lines[index];
+    const tag = escape(problem.tag);
+    const other = escape(problem.other);
+    const startTag = `<${tag}(?![^\\s/>])[^<>]*>?`;
+    const endTag = `</${tag}(?![^\\s/>])[^<>]*>?`;
+    // The pattern of each rule and whether the last match on the line is the one meant (a repetition comes later).
+    const places = {
+        unclosed: [startTag], misnested: [startTag], 'self_closing': [startTag], 'p_block': [startTag],
+        'stray_end': [endTag], 'void_end': [endTag], comment: ['<!--.*'], lang: ['<html(?![^\\s/>])[^<>]*>?'],
+        'duplicate_id': [`(?<![-\\w])id\\s*=\\s*["']?${other}(?![^\\s"'/>])["']?`, true],
+        'duplicate_attr': [`(?<=[\\s/"'])${other}(?![^\\s=/>])`, true],
+    };
+    const [pattern, last] = places[problem.rule] || [];
+    const found = pattern ? [...text.matchAll(new RegExp(pattern, 'gi'))] : [];
+    const match = last ? found[found.length - 1] : found[0];
+    if (match) {
+        return {from: start + match.index, to: start + match.index + match[0].length};
+    }
+    return {from: start + text.length - text.trimStart().length, to: start + text.trimEnd().length};
+};

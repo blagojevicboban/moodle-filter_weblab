@@ -73,6 +73,27 @@
     font-family: var(--bs-font-monospace, monospace);
 }
 
+/* The argument is a highlight name, not an element. */
+/* stylelint-disable-next-line selector-type-no-unknown */
+::highlight(weblab-html) {
+    background-color: #fdd9d7;
+    text-decoration: underline wavy #b3261e;
+}
+
+.weblab-goto {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    white-space: pre-wrap;
+    text-decoration: underline dotted;
+    cursor: pointer;
+}
+
 .weblab-notice {
     display: flex;
     flex-wrap: wrap;
