@@ -25,10 +25,10 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'filter_weblab';
-$plugin->version   = 2026120502;
+$plugin->version   = 2026120600;
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
 $plugin->maturity  = MATURITY_ALPHA;
-$plugin->release   = '0.5.2';
+$plugin->release   = '0.6.0';
 $plugin->source    = 'https://github.com/blagojevicboban/moodle-filter_weblab';
 $plugin->tracker   = 'https://github.com/blagojevicboban/moodle-filter_weblab/issues';

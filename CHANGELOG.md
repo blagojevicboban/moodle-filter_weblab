@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 (2026120600), 2026-12-06
+
+- Sites of several files: `files` in `weblab-v1` may be a map of paths (at most 30 `.html`, `.css` and `.js` files,
+  256 KB each and 1 MB together); `{html, css, js}` is read as before.
+- File list with new, rename and delete, tabs of the open files, back, forward and the current path. Each file can be
+  editable, read-only or hidden.
+- Linked style sheets and scripts of the site are written into the page; links between pages open the other page.
+  With `linkmode` `manual` a page gets only what it links.
+- The sandbox and the Content-Security-Policy of the preview are unchanged.
+
 ## 0.5.2 (2026120502), 2026-12-05
 
 - The "Task:" comments of the built-in exercises are shown in the language of the user (English, Serbian Latin and
