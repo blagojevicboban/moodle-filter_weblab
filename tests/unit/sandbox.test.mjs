@@ -41,7 +41,7 @@ test('the policy blocks the network and keeps inline code', () => {
     assert.match(CSP, /base-uri 'none'/);
     assert.match(CSP, /form-action 'none'/);
     assert.doesNotMatch(CSP, /unsafe-eval|https?:|\*/);
-    assert.equal(SANDBOX_FLAGS, 'allow-scripts');
+    assert.equal(SANDBOX_FLAGS, 'allow-scripts allow-forms');
 });
 
 test('student code cannot close the script or style element', () => {

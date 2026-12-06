@@ -88,4 +88,98 @@ console.log('childNodes: ' + menu.childNodes.length + ', children: ' + menu.chil
 `,
         },
     },
+    {
+        id: 'js_dialogs',
+        category: 'prog3',
+        files: {
+            html: `<button type="button" id="hello">alert</button>
+<button type="button" id="delete">confirm</button>
+<button type="button" id="ask">prompt</button>
+<p id="out">Nothing yet.</p>
+`,
+            css: `body {
+    font-family: system-ui, sans-serif;
+}
+
+button {
+    margin-right: 0.5rem;
+}
+`,
+            js: `const out = document.getElementById('out');
+
+document.getElementById('hello').addEventListener('click', function() {
+    alert('Hello from the page!');
+    out.textContent = 'The alert was shown.';
+});
+
+// A page cannot stop and wait for a dialog in this preview, so confirm() and prompt() give a Promise: use await.
+document.getElementById('delete').addEventListener('click', async function() {
+    const yes = await confirm('Delete the file?');
+    out.textContent = yes ? 'Deleted.' : 'Kept.';
+});
+
+document.getElementById('ask').addEventListener('click', async function() {
+    const name = await prompt('What is your name?', 'Ana');
+    out.textContent = name === null ? 'No name given.' : 'Hello, ' + name + '!';
+});
+
+// Task: add a button that asks for two numbers with prompt() and shows their sum.
+`,
+        },
+    },
+    {
+        id: 'js_cookies_prefs',
+        category: 'prog3',
+        files: {
+            html: `<h1>Preferences</h1>
+<p>
+    <label for="theme">Theme</label>
+    <select id="theme">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+    </select>
+</p>
+<p>
+    <label for="name">Name</label>
+    <input id="name">
+    <button type="button" id="save">Save</button>
+</p>
+<p id="greeting"></p>
+`,
+            css: `body {
+    font-family: system-ui, sans-serif;
+    padding: 1rem;
+}
+
+body.dark {
+    background: #212529;
+    color: #f8f9fa;
+}
+`,
+            js: `// Cookies are kept in memory in this preview; see the panel "Cookies and storage" under the page.
+const getCookie = function(name) {
+    const found = document.cookie.split('; ').find(function(part) { return part.indexOf(name + '=') === 0; });
+    return found ? decodeURIComponent(found.slice(name.length + 1)) : '';
+};
+
+const theme = getCookie('theme') || 'light';
+document.body.className = theme;
+document.getElementById('theme').value = theme;
+const saved = localStorage.getItem('name');
+document.getElementById('name').value = saved || '';
+document.getElementById('greeting').textContent = saved ? 'Welcome back, ' + saved + '!' : '';
+
+document.getElementById('save').addEventListener('click', function() {
+    const chosen = document.getElementById('theme').value;
+    // The cookie lives for 7 days (max-age is in seconds).
+    document.cookie = 'theme=' + encodeURIComponent(chosen) + '; max-age=' + 7 * 24 * 3600 + '; path=/';
+    localStorage.setItem('name', document.getElementById('name').value);
+    document.body.className = chosen;
+    console.log('saved: ' + document.cookie);
+});
+
+// Task: add a button "Forget me" that deletes the cookie (max-age=0) and removes the name from localStorage.
+`,
+        },
+    },
 ];

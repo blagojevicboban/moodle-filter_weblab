@@ -211,6 +211,46 @@
     width: 375px;
 }
 
+.weblab-panel {
+    max-height: 18rem;
+    overflow: auto;
+    border: 1px solid #dee2e6;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.weblab-panel[hidden] {
+    display: none;
+}
+
+.weblab-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.weblab-panel-note {
+    margin: 0.25rem 0;
+    color: #495057;
+}
+
+.weblab-request-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 0.75rem;
+    margin: 0 0 0.5rem;
+}
+
+.weblab-request-list dd {
+    margin: 0;
+    word-break: break-all;
+}
+
+.weblab-table {
+    margin-bottom: 0.5rem;
+    word-break: break-word;
+}
+
 .weblab-element {
     max-height: 22rem;
     overflow: auto;

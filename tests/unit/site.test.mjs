@@ -145,7 +145,7 @@ test('a run of a site composes the page, guards its scripts and keeps sandbox an
     const doc = buildSrcdoc(page.files, {token: 't', links: page.links, styleName: page.styleName});
     assert.ok(doc.startsWith(`<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="${CSP}">`));
     assert.ok(!doc.includes('data-weblab-file="style.css"'));
-    assert.equal(SANDBOX_FLAGS, 'allow-scripts');
+    assert.equal(SANDBOX_FLAGS, 'allow-scripts allow-forms');
 });
 
 test('only the bridge of a site handles links, and it is valid JavaScript', () => {

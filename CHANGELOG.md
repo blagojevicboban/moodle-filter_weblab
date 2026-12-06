@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.10.0 (2026120703), 2026-12-07
+
+- alert, confirm and prompt work: the page shows a dialog inside the preview. alert returns at once; confirm and prompt
+  return a Promise (use await), and the console says so once. Two new exercises: Dialogs, and Cookies and storage.
+- document.cookie, localStorage and sessionStorage work in memory (expires, max-age, path, deleting). The panel
+  Cookies and storage lists them; they stay over Run and are cleared by Reset or Delete the data.
+- A form that the page does not handle is not sent: the panel Request of the form shows the method, address, encoding,
+  body and the name and value of every field. The Quiz form exercise has a submit button.
+- The preview iframe now has sandbox="allow-scripts allow-forms". Without allow-forms the browser never fires the
+  submit event. A form still reaches nothing: the policy has form-action 'none' and the bridge cancels the event
+  (POC 24/24, including form.submit() and requestSubmit()).
+
 ## 0.9.0 (2026120702), 2026-12-07
 
 - Library packs Tailwind CSS 4.3.5 (the browser build, which makes the styles of the classes in the page) and React 18.3.1

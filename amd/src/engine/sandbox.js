@@ -16,7 +16,7 @@
 /**
  * Isolated preview of student HTML, CSS and JavaScript.
  *
- * The page runs in an iframe with sandbox="allow-scripts" only (opaque origin: no Moodle cookies, DOM or storage) and a
+ * The page runs in an iframe with sandbox="allow-scripts allow-forms" only (opaque origin: no Moodle cookies, DOM or storage) and a
  * Content-Security-Policy meta element as the first element of its head (no network). A bridge script, injected before
  * any student code, forwards console output and errors to the parent with postMessage and a one-time token, answers
  * the parent's watchdog pings, and stops instrumented loops that run too long (see engine/loopguard).
@@ -30,14 +30,19 @@ import {instrument} from './loopguard';
 import {toolsSource, A11Y_RULES, A11Y_MAX} from './tools';
 import {loadParser} from './parser';
 import {cleanElement} from './element';
+import {shimsSource, cleanStorage, cleanRequest, DIALOGS} from './shims';
 import {isSite, composePage, siteOversize, HOME} from './site';
 
 /** The policy of every preview page. default-src 'none' also covers connect-src, frame-src, worker-src and object-src. */
 export const CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; " +
     "media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
 
-/** Sandbox flags of the preview iframe: scripts only, never allow-same-origin, popups, forms, modals or top navigation. */
-export const SANDBOX_FLAGS = 'allow-scripts';
+/**
+ * Sandbox flags of the preview iframe: scripts, and forms (without allow-forms the browser never fires the submit event, so
+ * the request of a form could not be shown). Never allow-same-origin, popups, modals or top navigation. A form cannot reach
+ * anything: the policy has form-action 'none' and the bridge cancels the submit event (see engine/shims).
+ */
+export const SANDBOX_FLAGS = 'allow-scripts allow-forms';
 
 /** Largest accepted size of one file (HTML, CSS or JS) in bytes. */
 export const MAX_FILE_BYTES = 256 * 1024;
@@ -124,9 +129,10 @@ ${hash ? `document.addEventListener('DOMContentLoaded', function() { scrollToNam
  * @param {number} loopLimitMs time a single loop may run
  * @param {number} [maxNodes] largest number of elements the page may have
  * @param {{hash: string}|null} [links] handle the links of a site (null: leave them to the browser)
+ * @param {{ok: string, cancel: string, seed: Object}|null} [shims] dialogs, cookies, storage and forms (see engine/shims)
  * @returns {string} JavaScript source
  */
-export const bridgeSource = (token, loopLimitMs, maxNodes = DEFAULTS.maxNodes, links = null) => `(function() {
+export const bridgeSource = (token, loopLimitMs, maxNodes = DEFAULTS.maxNodes, links = null, shims = null) => `(function() {
 'use strict';
 var token = ${JSON.stringify(token)};
 var target = window.parent;
@@ -181,6 +187,7 @@ var checkNodes = function() {
 };
 ${toolsSource()}
 ${links ? linkSource(links.hash) : ''}
+${shims ? shimsSource(shims) : ''}
 window.addEventListener('message', function(e) {
     if (e.source !== target || !e.data || e.data.weblab !== token) { return; }
     if (e.data.type === 'ping') {
@@ -237,6 +244,7 @@ export const styleElement = (file, css, media = null) => {
  * @param {string} [options.beforeScript] script that runs right after the bridge (recorder of the checks)
  * @param {string} [options.afterScript] script that runs after the student JS (measurements of the checks)
  * @param {{hash: string}} [options.links] handle the links of a site
+ * @param {{ok: string, cancel: string, seed: Object}} [options.shims] dialogs, cookies, storage and forms
  * @param {string} [options.styleName] path of files.css in a site (default style.css); null leaves the style out
  * @returns {string} the srcdoc value
  */
@@ -253,7 +261,7 @@ export const buildSrcdoc = (files, options) => {
         `<meta http-equiv="Content-Security-Policy" content="${CSP}">` +
         '<meta http-equiv="x-dns-prefetch-control" content="off">' +
         `<script>${escapeScript(bridgeSource(options.token, loopLimitMs, options.maxNodes ?? DEFAULTS.maxNodes,
-            options.links))}</script>` +
+            options.links, options.shims))}</script>` +
         (options.beforeScript ? `<script>${escapeScript(options.beforeScript)}</script>` : '') +
         '<meta name="viewport" content="width=device-width, initial-scale=1">' +
         libStyles +
@@ -304,6 +312,13 @@ export const cleanIssues = (issues) => (Array.isArray(issues) ? issues : []).sli
 const PLAIN_EVENTS = {
     canvas: (payload) => ({count: Number(payload.count) || 0}),
     link: (payload) => ({href: String(payload.href).slice(0, 500)}),
+    dialog: (payload) => ({kind: DIALOGS.includes(payload.kind) ? payload.kind : 'alert', text: String(payload.text).slice(0, 500),
+        first: payload.first === true}),
+    storage: (payload) => cleanStorage(payload),
+    request: (payload) => {
+        const request = cleanRequest(payload);
+        return request ? {request} : null;
+    },
 };
 
 /**
@@ -313,7 +328,9 @@ const PLAIN_EVENTS = {
  * {type: 'syntax', message, line, column}, {type: 'loop', line}, {type: 'hang'}, {type: 'navigation'},
  * {type: 'toolarge', file}, {type: 'domlimit', count}, {type: 'report', data}, {type: 'ready'},
  * {type: 'a11y', issues: [{rule, element, extra}]}, {type: 'canvas', count} (canvases under the grid),
- * {type: 'element', report} (the element picked by the inspector, see engine/element).
+ * {type: 'element', report} (the element picked by the inspector, see engine/element), {type: 'dialog', kind, text, first}
+ * (alert, confirm or prompt; first is true for the first confirm or prompt of a run), {type: 'storage', cookies, local,
+ * session} (the data of the page changed) and {type: 'request', request} (a form was submitted, see engine/shims).
  *
  * A site (a map of paths, see engine/site) also gives {type: 'link', href} (a link was clicked), {type: 'nofile',
  * href} (a linked file does not exist), {type: 'external', href} (a file from the network is not loaded); 'syntax'
@@ -348,7 +365,8 @@ export class Sandbox {
      *
      * @param {Object} files {html, css, js} or the map of paths of a site
      * @param {Object} [libs] {scripts: string[], styles: string[], before: string (script before everything else),
-     *     after: string (script after the student JS), site: {page, hash, linkmode} (the page of a site to run)}
+     *     after: string (script after the student JS), site: {page, hash, linkmode} (the page of a site to run),
+     *     shims: {ok, cancel, seed} (dialogs, cookies and storage inside the page, see engine/shims)}
      * @returns {Promise<boolean>} false when the files were not run (too large, or a newer run started meanwhile)
      */
     async run(files, libs = {}) {
@@ -401,6 +419,7 @@ export class Sandbox {
             libStyles: libs.styles,
             beforeScript: libs.before,
             afterScript: libs.after,
+            shims: libs.shims,
         });
         this.iframe = iframe;
         this.container.appendChild(iframe);
@@ -586,7 +605,10 @@ export class Sandbox {
                 break;
             default:
                 if (Object.prototype.hasOwnProperty.call(PLAIN_EVENTS, data.type)) {
-                    this.emit(Object.assign({type: data.type}, PLAIN_EVENTS[data.type](payload)));
+                    const fields = PLAIN_EVENTS[data.type](payload);
+                    if (fields) {
+                        this.emit(Object.assign({type: data.type}, fields));
+                    }
                 }
                 break;
         }

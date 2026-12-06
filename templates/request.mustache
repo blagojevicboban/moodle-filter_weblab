@@ -1,0 +1,79 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_weblab/request
+
+    The request a submitted form would make. The preview never sends a form.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * method - GET or POST
+    * enctype - encoding of the data
+    * url - address of the request (with the query string for GET)
+    * hasbody - there is a body (POST)
+    * body - the body
+    * hasfields - the form sends at least one name and value
+    * fields - name and value of each field
+
+    Example context (json):
+    {
+        "method": "GET",
+        "enctype": "application/x-www-form-urlencoded",
+        "url": "/search?q=web+design&level=2",
+        "hasbody": false,
+        "body": "",
+        "hasfields": true,
+        "fields": [{"name": "q", "value": "web design"}, {"name": "level", "value": "2"}]
+    }
+}}
+<section class="weblab-request-panel" aria-label="{{#str}}request_title, filter_weblab{{/str}}">
+    <div class="weblab-panel-head">
+        <strong>{{#str}}request_title, filter_weblab{{/str}}</strong>
+        <button type="button" class="btn btn-link btn-sm" data-action="closerequest">{{#str}}request_close, filter_weblab{{/str}}</button>
+    </div>
+    <p class="weblab-panel-note">{{#str}}request_note, filter_weblab{{/str}}</p>
+    <dl class="weblab-request-list">
+        <dt>{{#str}}request_method, filter_weblab{{/str}}</dt>
+        <dd><code>{{method}}</code></dd>
+        <dt>{{#str}}request_url, filter_weblab{{/str}}</dt>
+        <dd><code>{{url}}</code></dd>
+        <dt>{{#str}}request_enctype, filter_weblab{{/str}}</dt>
+        <dd><code>{{enctype}}</code></dd>
+        {{#hasbody}}
+        <dt>{{#str}}request_body, filter_weblab{{/str}}</dt>
+        <dd><code>{{body}}</code></dd>
+        {{/hasbody}}
+    </dl>
+    {{#hasfields}}
+    <table class="table table-sm weblab-table">
+        <caption class="sr-only visually-hidden">{{#str}}request_fields, filter_weblab{{/str}}</caption>
+        <thead>
+            <tr><th scope="col">{{#str}}col_name, filter_weblab{{/str}}</th><th scope="col">{{#str}}col_value, filter_weblab{{/str}}</th></tr>
+        </thead>
+        <tbody>
+            {{#fields}}
+            <tr><td><code>{{name}}</code></td><td>{{value}}</td></tr>
+            {{/fields}}
+        </tbody>
+    </table>
+    {{/hasfields}}
+    {{^hasfields}}
+    <p>{{#str}}request_nofields, filter_weblab{{/str}}</p>
+    {{/hasfields}}
+</section>

@@ -28,6 +28,7 @@ import {Sandbox} from './engine/sandbox';
 import {FILES, FILE_NAMES, VIEWPORTS, normalise, parseConfig} from './config';
 import {createEditor} from './ui/editor';
 import {elementPanel, elementContext} from './ui/element';
+import {panel as simplePanel, requestContext, storageContext} from './ui/panels';
 import {checkHtml, problemRange, HTML_RULES} from './engine/htmlcheck';
 import {selectPacks, loadPacks, PACKS} from './packs';
 import {presetOnly, presetTasks, translateTasks} from './presettasks';
@@ -44,7 +45,8 @@ const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'm
     'a11y_heading_order', 'a11y_table_headers', 'a11y_contrast', 'fullscreen', 'exitfullscreen', 'msg_nocanvas',
     'el_attribute', 'el_page', 'el_library', 'el_line', 'htmlcheck_none', 'htmlcheck_count',
     'readonly', 'confirmdelete', 'filename', 'badfilename', 'fileexists', 'msg_sitetoolarge', 'msg_syntaxfile',
-    'msg_nofile', 'msg_extfile', 'msg_external', 'msg_linkloop',
+    'msg_nofile', 'msg_extfile', 'msg_external', 'msg_linkloop', 'dialog_ok', 'dialog_cancel', 'msg_dialog', 'msg_dialog_async',
+    'storage_sessioncookie',
     ...HTML_RULES.map((rule) => `html_${rule}`)];
 /** A page may follow this many links of its own within LINK_WINDOW_MS, then they are ignored. */
 const LINK_LIMIT = 10;
@@ -211,6 +213,11 @@ export const mount = async(element, config, options = {}) => {
     /** Tools that stay on over new runs of the page. */
     const toggles = {inspect: false, grid: false, element: false};
     const panel = elementPanel(root.querySelector('[data-region="element"]'));
+    const requestPanel = simplePanel(root.querySelector('[data-region="request"]'), 'filter_weblab/request');
+    const storagePanel = simplePanel(root.querySelector('[data-region="storage"]'), 'filter_weblab/storage');
+    /** Cookies and storage of the page; they go to the next run, so they survive a click on Run. */
+    const emptyData = () => ({cookies: [], local: {}, session: {}});
+    let stored = emptyData();
     let pane = null;
     const getFiles = () => pane.getFiles();
 
@@ -357,6 +364,19 @@ export const mount = async(element, config, options = {}) => {
             case 'ready':
                 Object.keys(toggles).filter((name) => toggles[name]).forEach((name) => sandbox.tool(name, {on: true}));
                 break;
+            case 'dialog':
+                line('info', fill(strings.msg_dialog, {kind: event.kind, text: event.text}));
+                if (event.first) {
+                    line('warn', strings.msg_dialog_async);
+                }
+                break;
+            case 'storage':
+                stored = {cookies: event.cookies, local: event.local, session: event.session};
+                showStorage();
+                break;
+            case 'request':
+                requestPanel.show(requestContext(event.request));
+                break;
             case 'element':
                 if (toggles.element) {
                     panel.show(elementContext(event.report, getFiles(), ruleSource));
@@ -381,6 +401,14 @@ export const mount = async(element, config, options = {}) => {
         }
     };
 
+    const showStorage = () => {
+        if (stored.cookies.length || Object.keys(stored.local).length || Object.keys(stored.session).length) {
+            storagePanel.show(storageContext(stored, strings.storage_sessioncookie));
+        } else {
+            storagePanel.hide();
+        }
+    };
+
     const sandbox = new Sandbox(preview, {onEvent, title: strings.previewtitle});
     const run = async(keepConsole = false) => {
         clearTimeout(timer);
@@ -388,6 +416,7 @@ export const mount = async(element, config, options = {}) => {
             output.textContent = '';
         }
         notice.hidden = true;
+        requestPanel.hide();
         packs.refused.forEach((id) => line('warn', fill(strings.msg_libunknown, id)));
         let libs = {};
         try {
@@ -399,6 +428,7 @@ export const mount = async(element, config, options = {}) => {
             showAddress();
             libs = Object.assign({}, libs, {site: Object.assign({linkmode: cfg.linkmode}, current())});
         }
+        libs = Object.assign({}, libs, {shims: {ok: strings.dialog_ok, cancel: strings.dialog_cancel, seed: stored}});
         await sandbox.run(getFiles(), libs);
     };
     const runSafely = (keepConsole = false) => {
@@ -477,7 +507,13 @@ export const mount = async(element, config, options = {}) => {
         } else if (button.dataset.action === 'back' || button.dataset.action === 'forward') {
             at = Math.max(0, Math.min(visited.length - 1, at + (button.dataset.action === 'back' ? -1 : 1)));
             runSafely();
-        } else if (button.dataset.action === 'reset') {
+        } else if (button.dataset.action === 'reset' || button.dataset.action === 'clearstorage') {
+            stored = emptyData();
+            showStorage();
+            if (button.dataset.action === 'clearstorage') {
+                runSafely();
+                return;
+            }
             underlineOff();
             pane.setFiles(resetFiles, cfg.tabs);
             visited.splice(0, visited.length, {page: HOME, hash: ''});
@@ -501,6 +537,8 @@ export const mount = async(element, config, options = {}) => {
             htmlCheck();
         } else if (button.dataset.action === 'export') {
             downloadZip(getFiles());
+        } else if (button.dataset.action === 'closerequest') {
+            requestPanel.hide();
         } else if (button.dataset.action === 'a11y') {
             sandbox.tool('a11y');
         } else if (button.dataset.action === 'clear') {
@@ -518,6 +556,8 @@ export const mount = async(element, config, options = {}) => {
         root,
         getFiles,
         setFiles: (next) => {
+            stored = emptyData();
+            showStorage();
             underlineOff();
             pane.setFiles(next, cfg.tabs);
             visited.splice(0, visited.length, {page: HOME, hash: ''});

@@ -1,0 +1,93 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_weblab/storage
+
+    The cookies, localStorage and sessionStorage of the preview.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * hascookies - at least one cookie
+    * cookies - name, value, path, expires (text) of each cookie
+    * haslocal - at least one item in localStorage
+    * local - key and value of each item
+    * hassession - at least one item in sessionStorage
+    * session - key and value of each item
+
+    Example context (json):
+    {
+        "hascookies": true,
+        "cookies": [{"name": "theme", "value": "dark", "path": "/", "expires": "12/13/2026, 10:00:00 AM"}],
+        "haslocal": true,
+        "local": [{"key": "name", "value": "Mara"}],
+        "hassession": false,
+        "session": []
+    }
+}}
+<section class="weblab-storage-panel" aria-label="{{#str}}storage_title, filter_weblab{{/str}}">
+    <div class="weblab-panel-head">
+        <strong>{{#str}}storage_title, filter_weblab{{/str}}</strong>
+        <button type="button" class="btn btn-link btn-sm" data-action="clearstorage">{{#str}}storage_clear, filter_weblab{{/str}}</button>
+    </div>
+    <p class="weblab-panel-note">{{#str}}storage_note, filter_weblab{{/str}}</p>
+    {{#hascookies}}
+    <table class="table table-sm weblab-table">
+        <caption>{{#str}}storage_cookies, filter_weblab{{/str}}</caption>
+        <thead>
+            <tr>
+                <th scope="col">{{#str}}col_name, filter_weblab{{/str}}</th>
+                <th scope="col">{{#str}}col_value, filter_weblab{{/str}}</th>
+                <th scope="col">{{#str}}storage_path, filter_weblab{{/str}}</th>
+                <th scope="col">{{#str}}storage_expires, filter_weblab{{/str}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#cookies}}
+            <tr><td><code>{{name}}</code></td><td>{{value}}</td><td><code>{{path}}</code></td><td>{{expires}}</td></tr>
+            {{/cookies}}
+        </tbody>
+    </table>
+    {{/hascookies}}
+    {{#haslocal}}
+    <table class="table table-sm weblab-table">
+        <caption>{{#str}}storage_local, filter_weblab{{/str}}</caption>
+        <thead>
+            <tr><th scope="col">{{#str}}col_name, filter_weblab{{/str}}</th><th scope="col">{{#str}}col_value, filter_weblab{{/str}}</th></tr>
+        </thead>
+        <tbody>
+            {{#local}}
+            <tr><td><code>{{key}}</code></td><td>{{value}}</td></tr>
+            {{/local}}
+        </tbody>
+    </table>
+    {{/haslocal}}
+    {{#hassession}}
+    <table class="table table-sm weblab-table">
+        <caption>{{#str}}storage_session, filter_weblab{{/str}}</caption>
+        <thead>
+            <tr><th scope="col">{{#str}}col_name, filter_weblab{{/str}}</th><th scope="col">{{#str}}col_value, filter_weblab{{/str}}</th></tr>
+        </thead>
+        <tbody>
+            {{#session}}
+            <tr><td><code>{{key}}</code></td><td>{{value}}</td></tr>
+            {{/session}}
+        </tbody>
+    </table>
+    {{/hassession}}
+</section>

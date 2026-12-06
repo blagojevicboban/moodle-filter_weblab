@@ -287,7 +287,7 @@ export const DESIGN_PRESETS = [
 `,
     }),
     preset('ui_quiz_form', {
-        html: `<form>
+        html: `<form method="get" action="results.html">
     <fieldset>
         <legend>1. Which tag makes a link?</legend>
         <label><input type="radio" name="q1" value="a"> &lt;a&gt;</label>
@@ -315,8 +315,10 @@ export const DESIGN_PRESETS = [
         <label for="day">Date</label>
         <input type="date" id="day" name="day">
     </p>
+    <button type="submit">Send the answers</button>
     <button type="reset">Clear the answers</button>
 </form>
+<!-- The preview does not send the form: press "Send the answers" and read the request under the page. -->
 <!-- Task: add a third question and a text area for a comment. -->
 `,
         css: `${BASE}

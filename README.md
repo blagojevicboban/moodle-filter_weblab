@@ -3,11 +3,17 @@
 WebLab turns an embedded exercise into a live web programming sandbox: HTML, CSS and JavaScript files in a CodeMirror
 editor with tabs, a preview that updates as you type (Auto-run) or on Run, a Desktop / Tablet / Mobile width switch, a
 Flexbox/Grid layout inspector, a live accessibility checker (seven rules including WCAG contrast), a console, offline
-jQuery, Bootstrap, Tailwind CSS and React packs and 58 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
+jQuery, Bootstrap, Tailwind CSS and React packs and 60 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
 grid help to find out why a page looks the way it does.
 
-**Status: 0.9.0 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
+**Status: 0.10.0 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
 filter also measures the browser checks of `qtype_weblab` (`engine/probe.js`).
+
+## What's New in v0.10.0
+
+- **Dialogs, cookies and storage, form requests:** `alert`, `confirm` and `prompt` show a dialog inside the preview;
+  `document.cookie`, `localStorage` and `sessionStorage` work and are listed in a panel; a submitted form shows the
+  request a browser would make. Two new exercises.
 
 ## What's New in v0.6.0
 
@@ -46,8 +52,11 @@ links between pages open the other page, and nothing is loaded from a URL. With 
 
 ## Security of the preview
 
-- The preview is an iframe with `sandbox="allow-scripts"` only: an opaque origin, so student code cannot reach Moodle
-  cookies, the Moodle page or its storage, and cannot open popups, submit forms or show alert dialogs.
+- The preview is an iframe with `sandbox="allow-scripts allow-forms"` only: an opaque origin, so student code cannot
+  reach Moodle cookies, the Moodle page or its storage, and cannot open popups. `allow-forms` is there so that the
+  `submit` event fires; a form still reaches nothing (`form-action 'none'`, and the bridge cancels the event and shows
+  the request instead). alert, confirm and prompt are drawn inside the page, and `document.cookie`, `localStorage` and
+  `sessionStorage` are kept in memory.
 - A Content-Security-Policy meta element is the first element of the preview: no network requests at all
   (`default-src 'none'`, only inline code, `data:` and `blob:` images and fonts, `base-uri 'none'`, `form-action 'none'`).
 - Loops in student JavaScript are instrumented (Acorn) and stopped after one second; a watchdog reports a preview that
@@ -83,7 +92,8 @@ inside a page, timetable, news, CSS shapes, animated robot, quiz form, sum of tw
 points, food order, ten canvas exercises (rectangles, robot, fence, paths, arcs, styles, text, images, geometric solid,
 small game), portfolio with Flexbox, gallery with Grid, three screen sizes.
 
-Web programming 3, curriculum 2024 (2): moving through the DOM, event propagation.
+Web programming 3, curriculum 2024 (4): moving through the DOM, event propagation, dialogs (alert, confirm, prompt),
+cookies and storage.
 
 ## Requirements
 

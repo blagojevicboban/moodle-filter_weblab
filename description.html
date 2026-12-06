@@ -10,11 +10,11 @@
   <p><strong>Live demo:</strong> try the plugins on <a href="https://demo.codelabedu.com" target="_blank" rel="noreferrer noopener">demo.codelabedu.com</a>. Log in as a guest, or use the demo accounts <strong>teacher</strong> and <strong>student</strong>, password <strong>Demo-2026</strong>. Everything is reset every night.</p>
 
   <hr>
-  <p><strong>What's new in 0.9.0</strong></p>
+  <p><strong>What's new in 0.10.0</strong></p>
   <ul>
-    <li><strong>Class view and Follow the teacher:</strong> the teacher sees the copies of an exercise that students changed and shows one large, or broadcasts an exercise live; students keep their own copy and can restore the original.</li>
-    <li><strong>Download .zip:</strong> the student saves the exercise, or a whole site, as plain files.</li>
-    <li><strong>Tailwind CSS and React packs:</strong> offline Tailwind 4 and React 18 with htm, with two new exercises.</li>
+    <li><strong>Dialogs:</strong> alert, confirm and prompt show a dialog inside the preview (confirm and prompt are used with await).</li>
+    <li><strong>Cookies and storage:</strong> document.cookie, localStorage and sessionStorage work and are listed in a panel.</li>
+    <li><strong>Form requests:</strong> a submitted form shows the request a browser would make: method, address, body and fields.</li>
   </ul>
 
   <hr>
@@ -25,9 +25,9 @@
     <li><strong>Live preview and responsive widths:</strong> Auto-run updates the preview as you type (or manually with Run), with a Desktop, Tablet (768 px) and Mobile (375 px) width switch for testing media queries.</li>
     <li><strong>Layout inspector and accessibility checker:</strong> visualise Flexbox and CSS Grid tracks on the live page and run seven accessibility checks with element paths.</li>
     <li><strong>Built-in JavaScript console:</strong> captures <code>console.log</code>, warnings and runtime or syntax errors with line numbers.</li>
-    <li><strong>58 built-in exercises:</strong> 29 of the curriculum groups, 6 HTML (semantic article, tables, forms, accessible gallery, nested lists, FAQ), 9 CSS (box model, Flexbox nav and cards, Grid cards and dashboard, mobile-first media query, CSS variables and dark mode, sticky/absolute badges, transitions and keyframes), 10 JavaScript (counter, VAT calculator, to-do list, live table filter, form validation, modal, tabs, accordion, lightbox, offline JSON filter) and 4 library presets (jQuery, Bootstrap, Tailwind CSS, React).</li>
+    <li><strong>60 built-in exercises:</strong> 31 of the curriculum groups, 6 HTML (semantic article, tables, forms, accessible gallery, nested lists, FAQ), 9 CSS (box model, Flexbox nav and cards, Grid cards and dashboard, mobile-first media query, CSS variables and dark mode, sticky/absolute badges, transitions and keyframes), 10 JavaScript (counter, VAT calculator, to-do list, live table filter, form validation, modal, tabs, accordion, lightbox, offline JSON filter) and 4 library presets (jQuery, Bootstrap, Tailwind CSS, React).</li>
     <li><strong>Offline library packs:</strong> bundled jQuery 3.8.0, Bootstrap 5.3.9, Tailwind CSS 4.3.5 and React 18.3.1 with htm served locally with an administrator whitelist and zero external CDN requests.</li>
-    <li><strong>Isolated, exam-safe preview:</strong> runs inside an iframe with <code>sandbox="allow-scripts"</code> only and a strict <code>default-src 'none'</code> Content-Security-Policy, loop instrumentation to stop infinite loops after one second, navigation detection and a 50,000-element DOM guard.</li>
+    <li><strong>Isolated, exam-safe preview:</strong> runs inside an iframe with <code>sandbox="allow-scripts allow-forms"</code> only and a strict <code>default-src 'none'</code> Content-Security-Policy, loop instrumentation to stop infinite loops after one second, navigation detection and a 50,000-element DOM guard.</li>
     <li><strong>Translatable:</strong> ships with English and Serbian (Latin and Cyrillic) strings, ready for AMOS.</li>
   </ul>
 

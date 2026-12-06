@@ -7,8 +7,10 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Veb dizajn, II razred** (70 časova vežbi + 30 časova nastave u bloku; str. 34–37) i **Veb programiranje, III razred**
 (klijentski deo; str. 2384+ u tekstu plana). Deo plana koji nije za WebLab vodi se u TODO drugih plugin-a (vidi §6).
 
-Stanje: `filter_weblab` 0.6.0, `tiny_weblab` 0.4.0, `qtype_weblab` 0.5.0. U 0.5.x su ušli W5, W4 (u 0.5.1 podvlačenje
-grešaka u editoru) i deo W6 koji ne zavisi od drugih faza, a u 0.6.0 sajt od više fajlova (W1, osim ZIP-a).
+Stanje (2026-12-07): `filter_weblab` 0.10.0, `tiny_weblab` 0.4.0, `qtype_weblab` 0.6.0. Urađeno: W5, W4, sajt od više fajlova,
+ZIP izvoz (0.8.0), pregled časa / lična kopija / Prati nastavnika (0.7.0), paketi Tailwind i React+htm (0.9.0, 58 vežbi),
+rubrika za ručno ocenjivanje (qtype 0.6.0), W3: `alert`/`confirm`/`prompt`, kolačići i skladište, zahtev forme (0.10.0). Tagovi: filter do v0.6.0, tiny do v0.4.0, qtype do v0.5.0; ZIP-ovi u `dist`.
+Verzije do `0.10.0` su zauzete.
 
 Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Svaka stavka koja dira sandbox ili CSP je
 **[dizajn]** i traži odobrenje maintainera pre koda. Kod, README i CHANGELOG na engleskom; novi stringovi idu u `en`,
@@ -21,8 +23,8 @@ Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Sv
 | Tema (časovi) | Pokrivenost | Šta ima | Šta fali |
 |---|---|---|---|
 | Uvod u veb dizajn (4) | ~30 % | – | postavljanje sajta na server: izvoz sajta kao ZIP, struktura foldera |
-| HTML i CSS (36) | ~65 % | elementi, liste, tabele, forme, selektori, box model, display, position, animacije, `css_*` preseti, sajt od više stranica i foldera, `<link>` | **slike/audio/video kao fajlovi**, ugrađeni sadržaj sa udaljenog sajta (`iframe`), slanje forme (`action`, `method`) |
-| Uvod u JavaScript (30) | ~45 % | DOM, događaji, forme, kalkulator, galerija | `alert`/`prompt` (sandbox ih blokira) |
+| HTML i CSS (36) | ~65 % | elementi, liste, tabele, forme, selektori, box model, display, position, animacije, `css_*` preseti, sajt od više stranica i foldera, `<link>` | **slike/audio/video kao fajlovi**, ugrađeni sadržaj sa udaljenog sajta (`iframe`) |
+| Uvod u JavaScript (30) | ~45 % | DOM, događaji, forme, kalkulator, galerija | – |
 | Nastava u bloku (30) | ~60 % | flex, grid, `@media`, tri širine ekrana, sajt od više stranica | preset za portfolio, objavljivanje na serveru |
 
 ## 2. Pokrivenost plana Veb programiranja (III razred, klijentski deo)
@@ -30,7 +32,7 @@ Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Sv
 | Tema | WebLab danas | Fali |
 |---|---|---|
 | Klijentski skript jezici (JS sintaksa, tipovi, petlje, funkcije, objekti, Set/Map, stringovi, datumi) | konzola u preview-u | vežbe idu u CodeLab (`javascript`), vidi `moodle-tiny_codelab/TODO.md` |
-| Razvoj klijentskih aplikacija (DOM, događaji, propagacija, forme, validacija, BOM, **kolačići**) | većina | **`document.cookie` i `localStorage` ne rade u opaque origin-u** (SecurityError) |
+| Razvoj klijentskih aplikacija (DOM, događaji, propagacija, forme, validacija, BOM, **kolačići**) | većina | – (kolačići i `localStorage` rade u memoriji od 0.10.0) |
 | SPA, front-end biblioteke (React/Vue/Angular, rute, komponente) | samo jQuery i Bootstrap | paket React (ili Vue) offline, JSX bez build alata, hash ruter |
 | Rad sa REST API-jima (GET/POST/PUT/PATCH/DELETE, JSON, async/await, token, uloge) | `js_mock_data` (lokalni niz) | **`fetch` je blokiran CSP-om**; treba lažni REST server u preview-u |
 | Node.js | – | CodeLab (`javascript` na runner-u) |
@@ -41,12 +43,11 @@ Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Sv
 
 Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
 
-### W1: ZIP izvoz i uvoz sajta (S) **[nije u odobrenom predlogu]**
+### W1: ZIP uvoz sajta (S)
 
-- **Izvoz i uvoz ZIP** celog sajta (`index.html` u korenu): za postavljanje na školski server i portfolio. Pre koda
-  treba odobrenje maintainera.
+- Izvoz ZIP-a je urađen (0.8.0). Ostaje **uvoz** ZIP-a (`index.html` u korenu, najviše 30 fajlova).
 
-### W2: Mediji i ugrađeni sadržaj (`0.7.0`, M) **[dizajn]**
+### W2: Mediji i ugrađeni sadržaj (`0.11.0`, M) **[dizajn]**
 
 - **Slike, audio, video kao fajlovi** sajta (W1): nastavnik i učenik dodaju fajl, u preview-u se služi kao `blob:` URL
   (CSP to već dozvoljava za `img-src` i `media-src`). Granica veličine po fajlu i ukupno (podešavanje admina). Plan:
@@ -58,30 +59,26 @@ Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
   podrazumevano.
 - **Autorska prava** (plan to naglašava): polje „izvor“ uz dodat fajl, prikazano u stablu fajlova.
 
-### W3: Forme, dijalozi, kolačići (`0.7.0`, M) **[dizajn]**
+### W3 (ostatak)
 
-- **Slanje forme**: bridge presreće `submit` i prikazuje panel „Zahtev“: metoda, URL sa query stringom za GET ili telo
-  za POST (`application/x-www-form-urlencoded`), parovi `name=value`. Stranica se ne menja (ili ide na `action`
-  stranicu iz W1 kada postoji, sa podacima u adresi). Ishod: „objasni načine prenosa podataka putem forme“.
-- **`alert`, `confirm`, `prompt`**: sandbox ih tiho blokira (nema `allow-modals`). Shim u preview-u: modal unutar
-  frame-a (za `prompt` sinhrono nije moguće, pa `prompt` vraća vrednost iz modala tek u asinhronom obliku; dokumentovati
-  i dati upozorenje u konzoli). Početnicima je `alert` prvi alat.
-- **`document.cookie` i `localStorage`**: opaque origin ih odbija. Shim: kolačići i `localStorage` u memoriji frame-a
-  (sa `expires`, `path`, brisanjem), panel „Kolačići i skladište“ koji ih prikazuje. Ishod Veb programiranja „radi sa
-  kolačićima“ i vežba „čuvanje korisničkih preferencija u kolačićima“.
+W3 je urađen u 0.10.0 (dijalozi, kolačići i skladište, zahtev forme). Ostaje:
+
+- Forma sa `action` na stranicu sajta (W1): danas se prikazuje samo zahtev; stranica se ne otvara. Za otvaranje treba
+  da `location.search` u srcdoc-u vidi podatke (shim), što još nije dizajnirano.
+- qtype provere za W3: `cookie_set`, `storage_item`, `form_request` (podaci koje forma šalje).
 
 ### W6: Preostali preseti po planu (S)
 
 Grupe „Veb dizajn II (plan 2024)“ i „Veb programiranje III“ postoje od 0.5.0. Ostaje ono što čeka druge faze:
 
-- `ui_external_style`, `ui_site_nav`, `ui_portfolio` (sajt od više fajlova; postoji od 0.6.0, presete treba napisati)
+- `ui_external_style`, `ui_site_nav`, `ui_portfolio` (sajt od više fajlova; ne zavise od drugih faza, mogu odmah)
 - `ui_my_data` „Moji podaci“ sa avatarom, audio i video zapisom (W2)
 - slanje forme u `ui_quiz_form`, `js_cookies_prefs` (W3)
 - `js_fetch_todo`, `js_fetch_contacts`, `js_fetch_movies` (W7), `react_todo` (W8)
 - tekst stranica preseta preveden kroz lang stringove (komentari „Task:“ se prevode; stranice su na engleskom, jer
   provere mogu da zavise od teksta)
 
-### W7: Lažni REST API u preview-u (`0.8.0`, L) **[dizajn]**
+### W7: Lažni REST API u preview-u (`0.12.0`, L) **[dizajn]**
 
 Plan Veb programiranja: „nastavnik unapred pripremi API metode, aplikacije na času samo pozivaju REST API“. Danas je
 `fetch` blokiran (`connect-src` u `default-src 'none'`).
@@ -97,9 +94,9 @@ Plan Veb programiranja: „nastavnik unapred pripremi API metode, aplikacije na 
 - **qtype**: `api_state` (stanje resursa posle akcija učenika: npr. posle klika „Obriši“ nema stavke 3),
   `api_requests` (učinjen je `PATCH` na `/api/todos/:id`).
 
-### W8: React (ili Vue) bez build alata (`0.9.0`, M) **[dizajn]**
+### W8: React (ili Vue) bez build alata (`0.13.0`, M) **[dizajn]**
 
-- Offline paket `react` (React + ReactDOM UMD) i izbor JSX-a: (a) `htm` (tagged templates, mali, bez transformacije),
+- Paket React 18.3.1 + htm 3.1.1 je urađen (0.9.0, `libs_react_counter`). Ostaje izbor JSX-a: (a) `htm` (tagged templates, mali, bez transformacije),
   ili (b) mali JSX transformator (npr. Sucrase, ~100 KB) koji radi pre pokretanja. Predlog: (b), jer plan i udžbenici
   koriste JSX.
 - Hash ruter (`#/kontakt`) radi bez navigacije frame-a; ili mali paket ruter-a.
@@ -112,9 +109,9 @@ Plan Veb programiranja: „nastavnik unapred pripremi API metode, aplikacije na 
 
 | Verzija | Faze | Zašto prvo |
 |---|---|---|
-| `0.7.0` | W2, W3 + preseti za medije, forme i kolačiće | mediji, forme i `alert` traže skoro sve početne vežbe |
-| `0.8.0` | W7 + `js_fetch_*` | REST tema Veb programiranja |
-| `0.9.0` | W8 | SPA tema |
+| `0.11.0` | W2 + preseti za medije | slike, audio i video traže skoro sve početne vežbe |
+| `0.12.0` | W7 + `js_fetch_*` | REST tema Veb programiranja |
+| `0.13.0` | W8 (ostatak) | SPA tema |
 
 ## 5. Pre početka
 
