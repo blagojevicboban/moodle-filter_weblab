@@ -1192,6 +1192,58 @@ console.log('jQuery ' + $.fn.jquery);
 `,
         },
     },
+    {
+        id: 'libs_tailwind_cards',
+        category: 'libs',
+        libs: ['tailwind'],
+        files: {
+            html: `<div class="max-w-3xl mx-auto p-4">
+    <h1 class="text-2xl font-bold mb-4">Courses</h1>
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-lg border border-slate-300 p-4 shadow-sm">
+            <h2 class="text-lg font-semibold">HTML</h2>
+            <p class="text-slate-600">Structure of web pages.</p>
+            <button class="mt-3 rounded bg-teal-700 px-3 py-1 text-white hover:bg-teal-800">Open</button>
+        </div>
+        <div class="rounded-lg border border-slate-300 p-4 shadow-sm">
+            <h2 class="text-lg font-semibold">CSS</h2>
+            <p class="text-slate-600">Look and layout.</p>
+            <button class="mt-3 rounded bg-teal-700 px-3 py-1 text-white hover:bg-teal-800">Open</button>
+        </div>
+        <!-- Task: add a third card and make the grid three columns from the lg breakpoint. -->
+    </div>
+</div>
+`,
+            css: '',
+            js: '',
+        },
+    },
+    {
+        id: 'libs_react_counter',
+        category: 'libs',
+        libs: ['react'],
+        files: {
+            html: `<div id="root"></div>
+`,
+            css: `body {
+    font-family: system-ui, sans-serif;
+    padding: 1rem;
+}
+`,
+            js: `// htm writes JSX-like templates without a build step.
+const html = htm.bind(React.createElement);
+
+function Counter() {
+    const [count, setCount] = React.useState(0);
+    return html\`<button onClick=\${() => setCount(count + 1)}>Clicked \${count} times</button>\`;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(html\`<\${Counter} />\`);
+
+// Task: add a Reset button that sets the count back to 0.
+`,
+        },
+    },
     ...DESIGN_PRESETS,
     ...CANVAS_PRESETS,
     ...LAYOUT_PRESETS,

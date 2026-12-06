@@ -66,7 +66,7 @@ final class text_filter_test extends \advanced_testcase {
      */
     public function test_allowed_libs(): void {
         $this->resetAfterTest();
-        $this->assertSame(['jquery', 'bootstrap'], text_filter::allowed_libs());
+        $this->assertSame(['jquery', 'bootstrap', 'tailwind', 'react'], text_filter::allowed_libs());
         set_config('allowedlibs', 'bootstrap,unknown', 'filter_weblab');
         $this->assertSame(['bootstrap'], text_filter::allowed_libs());
         set_config('allowedlibs', '', 'filter_weblab');

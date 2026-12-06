@@ -48,4 +48,28 @@
       <copyright>2011-2026 The Bootstrap Authors</copyright>
     </copyrights>
   </library>
+  <library>
+    <location>thirdparty/packs/tailwind</location>
+    <name>Tailwind CSS (browser build)</name>
+    <description>Library pack that makes the styles of the utility classes in the preview.</description>
+    <version>4.3.5</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/tailwindlabs/tailwindcss</repository>
+    <copyrights>
+      <copyright>Tailwind Labs, Inc.</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>thirdparty/packs/react</location>
+    <name>React, React DOM and htm</name>
+    <description>Library pack (React 18.3.1, React DOM 18.3.1 and htm 3.1.1, the last under Apache 2.0) that exercises can load into the preview.</description>
+    <version>18.3.1</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/facebook/react</repository>
+    <copyrights>
+      <copyright>Facebook, Inc. and its affiliates</copyright>
+    </copyrights>
+  </library>
 </libraries>

@@ -33,7 +33,12 @@ namespace filter_weblab;
  */
 class text_filter extends \core_filters\text_filter {
     /** @var array Library packs in thirdparty/packs (id => name and version), the same as amd/src/packs.js. */
-    public const LIBS = ['jquery' => 'jQuery 3.8.0', 'bootstrap' => 'Bootstrap 5.3.9'];
+    public const LIBS = [
+        'jquery' => 'jQuery 3.8.0',
+        'bootstrap' => 'Bootstrap 5.3.9',
+        'tailwind' => 'Tailwind CSS 4.3.5',
+        'react' => 'React with htm 18.3.1',
+    ];
 
     /**
      * Ids of the packs the site allows (all until the setting is saved).

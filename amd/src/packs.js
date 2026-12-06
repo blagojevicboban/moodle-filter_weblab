@@ -33,6 +33,13 @@ export const PACKS = {
         styles: ['bootstrap/bootstrap.min.css'],
         scripts: ['bootstrap/bootstrap.bundle.min.js'],
     },
+    tailwind: {name: 'Tailwind CSS', version: '4.3.5', styles: [], scripts: ['tailwind/tailwind.min.js']},
+    react: {
+        name: 'React with htm',
+        version: '18.3.1',
+        styles: [],
+        scripts: ['react/react.production.min.js', 'react/react-dom.production.min.js', 'react/htm.min.js'],
+    },
 };
 
 /** Every pack id. */

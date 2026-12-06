@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 (2026120702), 2026-12-07
+
+- Library packs Tailwind CSS 4.3.5 (the browser build, which makes the styles of the classes in the page) and React 18.3.1
+  with htm 3.1.1 (JSX-like templates without a build step; React 19 has no browser build). Both are offline, under the
+  same whitelist as jQuery and Bootstrap; an administrator who saved the whitelist before must tick them.
+- Two new exercises: Tailwind cards and React counter (58 exercises).
+
 ## 0.8.0 (2026120701), 2026-12-07
 
 - Download .zip: the student saves the exercise as plain files; a site keeps its folders, a simple exercise becomes
