@@ -7,8 +7,8 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Veb dizajn, II razred** (70 časova vežbi + 30 časova nastave u bloku; str. 34–37) i **Veb programiranje, III razred**
 (klijentski deo; str. 2384+ u tekstu plana). Deo plana koji nije za WebLab vodi se u TODO drugih plugin-a (vidi §6).
 
-Stanje: `filter_weblab` 0.5.2, `tiny_weblab` 0.3.1, `qtype_weblab` 0.4.0. U 0.5.x su ušli W5, W4 (u 0.5.1 podvlačenje
-grešaka u editoru) i deo W6 koji ne zavisi od drugih faza.
+Stanje: `filter_weblab` 0.6.0, `tiny_weblab` 0.4.0, `qtype_weblab` 0.5.0. U 0.5.x su ušli W5, W4 (u 0.5.1 podvlačenje
+grešaka u editoru) i deo W6 koji ne zavisi od drugih faza, a u 0.6.0 sajt od više fajlova (W1, osim ZIP-a).
 
 Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Svaka stavka koja dira sandbox ili CSP je
 **[dizajn]** i traži odobrenje maintainera pre koda. Kod, README i CHANGELOG na engleskom; novi stringovi idu u `en`,
@@ -21,9 +21,9 @@ Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Sv
 | Tema (časovi) | Pokrivenost | Šta ima | Šta fali |
 |---|---|---|---|
 | Uvod u veb dizajn (4) | ~30 % | – | postavljanje sajta na server: izvoz sajta kao ZIP, struktura foldera |
-| HTML i CSS (36) | ~65 % | elementi, liste, tabele, forme, selektori, box model, display, position, animacije, `css_*` preseti | **više stranica i folderi** (`index.html`, `html/`, `css/`, `images/`), linkovi između stranica, **slike/audio/video kao fajlovi**, ugrađeni sadržaj sa udaljenog sajta (`iframe`), stvarno povezivanje eksternog CSS-a (`<link>`), slanje forme (`action`, `method`) |
+| HTML i CSS (36) | ~65 % | elementi, liste, tabele, forme, selektori, box model, display, position, animacije, `css_*` preseti, sajt od više stranica i foldera, `<link>` | **slike/audio/video kao fajlovi**, ugrađeni sadržaj sa udaljenog sajta (`iframe`), slanje forme (`action`, `method`) |
 | Uvod u JavaScript (30) | ~45 % | DOM, događaji, forme, kalkulator, galerija | `alert`/`prompt` (sandbox ih blokira) |
-| Nastava u bloku (30) | ~60 % | flex, grid, `@media`, tri širine ekrana | portfolio sajt od više stranica, objavljivanje na serveru |
+| Nastava u bloku (30) | ~60 % | flex, grid, `@media`, tri širine ekrana, sajt od više stranica | preset za portfolio, objavljivanje na serveru |
 
 ## 2. Pokrivenost plana Veb programiranja (III razred, klijentski deo)
 
@@ -41,32 +41,10 @@ Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Sv
 
 Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
 
-### W1: Sajt od više fajlova (`0.6.0`, L) **[dizajn odobren 2026-12-05, issue #4]**
+### W1: ZIP izvoz i uvoz sajta (S) **[nije u odobrenom predlogu]**
 
-Stanje: `filter_weblab` deo je napisan (model fajlova, stablo kao lista i kartice, navigacija, `linkmode`). Ostaje:
-`qtype_weblab` (`file` u proverama, `link_resolves`, `same_element_on_pages`, jedna nova promenljiva odgovora sa
-JSON mapom), `tiny_weblab` (dijalog ne sme da pretvori sajt u tri fajla; režim po fajlu preko `manageModes`; dugme
-„novi sajt“), pa ZIP izvoz i uvoz (nije u odobrenom predlogu).
-
-Najveća rupa: plan gradi ceo sajt (`index.html` + stranice u `html/`, stil u `css/`, slike u `images/`) sa istom
-navigacijom na svakoj stranici, relativnim i apsolutnim adresama i linkovima na delove stranice.
-
-- **Model fajlova**: `files` postaje mapa putanja (`"index.html"`, `"html/kontakt.html"`, `"css/style.css"`,
-  `"js/script.js"`, `"images/logo.png"`); stari oblik `{html, css, js}` se čita kao `index.html`, `style.css`,
-  `script.js` (kompatibilnost unazad, isti `weblab-v1`). Ograničenja: broj fajlova, ukupna veličina, dozvoljene
-  ekstenzije.
-- **Stablo fajlova** u editoru (novi fajl, folder, preimenovanje, brisanje), kartice za otvorene fajlove.
-- **Navigacija u preview-u**: bridge presreće klik na link (`<a href>` relativan na sajt) i `location` promene ka
-  istom sajtu i učitava ciljnu stranicu iz virtuelnog sistema fajlova umesto da ukloni frame (danas se navigacija
-  detektuje i preview se gasi). Spoljni link otvara poruku „spoljni link: …“, ne odlazi. `#sidro` skroluje. Dugmad
-  nazad/napred i adresna traka sa trenutnom putanjom (vidi se relativna adresa).
-- **Eksterni stil i skripta stvarno povezani**: `<link rel="stylesheet" href="css/style.css">` i `<script src>` se
-  razrešavaju iz virtuelnih fajlova; CSS više nije automatski ubačen kada je `linkmode: "manual"` (podrazumevano
-  `auto` za postojeće vežbe), pa učenik vidi da stranica bez `<link>` nema stil. Ovo je ishod plana „poveže stranicu
-  eksterne stilizacije sa HTML stranicom“.
-- **qtype**: provere dobijaju `file` (koja stranica), nova provera `link_resolves` (svi relativni linkovi vode na
-  postojeći fajl), `same_element_on_pages` (isti `header`/`nav`/`footer` na svakoj stranici, kako plan traži).
-- **Izvoz i uvoz ZIP** celog sajta (`index.html` u korenu): za postavljanje na školski server i portfolio.
+- **Izvoz i uvoz ZIP** celog sajta (`index.html` u korenu): za postavljanje na školski server i portfolio. Pre koda
+  treba odobrenje maintainera.
 
 ### W2: Mediji i ugrađeni sadržaj (`0.7.0`, M) **[dizajn]**
 
@@ -96,7 +74,7 @@ navigacijom na svakoj stranici, relativnim i apsolutnim adresama i linkovima na 
 
 Grupe „Veb dizajn II (plan 2024)“ i „Veb programiranje III“ postoje od 0.5.0. Ostaje ono što čeka druge faze:
 
-- `ui_external_style`, `ui_site_nav`, `ui_portfolio` (sajt od više fajlova; W1)
+- `ui_external_style`, `ui_site_nav`, `ui_portfolio` (sajt od više fajlova; postoji od 0.6.0, presete treba napisati)
 - `ui_my_data` „Moji podaci“ sa avatarom, audio i video zapisom (W2)
 - slanje forme u `ui_quiz_form`, `js_cookies_prefs` (W3)
 - `js_fetch_todo`, `js_fetch_contacts`, `js_fetch_movies` (W7), `react_todo` (W8)
@@ -134,7 +112,6 @@ Plan Veb programiranja: „nastavnik unapred pripremi API metode, aplikacije na 
 
 | Verzija | Faze | Zašto prvo |
 |---|---|---|
-| `0.6.0` | W1 + preseti za više stranica | sajt od više stranica je osnova cele teme HTML i CSS i bloka |
 | `0.7.0` | W2, W3 + preseti za medije, forme i kolačiće | mediji, forme i `alert` traže skoro sve početne vežbe |
 | `0.8.0` | W7 + `js_fetch_*` | REST tema Veb programiranja |
 | `0.9.0` | W8 | SPA tema |
@@ -142,7 +119,6 @@ Plan Veb programiranja: „nastavnik unapred pripremi API metode, aplikacije na 
 ## 5. Pre početka
 
 1. Jedan issue „WebLab i plan Veb dizajna / Veb programiranja“ sa §1–§4 i po jedan dizajn-komentar za W1, W2, W3, W7, W8.
-2. W1 menja oblik `files`; zadržati čitanje starog oblika i dodati test kompatibilnosti (postojeća pitanja u bankama).
 
 ## 6. Delovi plana za druge plugin-e
 
