@@ -35,6 +35,7 @@ import {sitePane} from './ui/site';
 import {isSite, findFile, kindOf, HOME} from './engine/site';
 import {fullscreenButton} from './fullscreen';
 import {attach} from './classlive';
+import {makeZip, exportFiles} from './engine/zip';
 
 const COMPONENT = 'filter_weblab';
 const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'msg_error', 'msg_toolarge', 'previewtitle',
@@ -139,6 +140,22 @@ const classicPane = (root, files, onChange) => {
         ready: Promise.all(Object.values(editors).map((editor) => editor.ready)),
         destroy: () => Object.values(editors).forEach((editor) => editor.destroy()),
     };
+};
+
+/**
+ * Save the files of the exercise on the student's computer as weblab.zip.
+ *
+ * @param {Object} files {html, css, js} or a map of paths
+ */
+const downloadZip = (files) => {
+    const blob = new Blob([makeZip(exportFiles(files))], {type: 'application/zip'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'weblab.zip';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 };
 
 /**
@@ -482,6 +499,8 @@ export const mount = async(element, config, options = {}) => {
             sandbox.tool('element', {on: true, move: button.dataset.move});
         } else if (button.dataset.action === 'htmlcheck') {
             htmlCheck();
+        } else if (button.dataset.action === 'export') {
+            downloadZip(getFiles());
         } else if (button.dataset.action === 'a11y') {
             sandbox.tool('a11y');
         } else if (button.dataset.action === 'clear') {

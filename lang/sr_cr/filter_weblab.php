@@ -73,6 +73,7 @@ $string['el_parent'] = 'Родитељ';
 $string['el_prev'] = 'Претходни';
 $string['el_rules'] = 'CSS правила, најјаче прво';
 $string['exitfullscreen'] = 'Изађи из целог екрана';
+$string['exportzip'] = 'Преузми .zip';
 $string['file'] = 'Фајл';
 $string['filecancel'] = 'Одустани';
 $string['fileexists'] = 'Фајл са овим именом већ постоји.';

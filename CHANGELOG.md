@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 (2026120701), 2026-12-07
+
+- Download .zip: the student saves the exercise as plain files; a site keeps its folders, a simple exercise becomes
+  index.html with style.css and script.js. Libraries are not included.
+
 ## 0.7.0 (2026120700), 2026-12-07
 
 - Class view: the teacher sees the copies of an exercise that students changed and shows one large; names can be hidden.

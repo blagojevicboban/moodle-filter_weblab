@@ -73,6 +73,7 @@ $string['el_parent'] = 'Parent';
 $string['el_prev'] = 'Previous';
 $string['el_rules'] = 'CSS rules, strongest first';
 $string['exitfullscreen'] = 'Exit full screen';
+$string['exportzip'] = 'Download .zip';
 $string['file'] = 'File';
 $string['filecancel'] = 'Cancel';
 $string['fileexists'] = 'A file with this name already exists.';
