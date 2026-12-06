@@ -60,7 +60,15 @@ class text_filter extends \core_filters\text_filter {
         if (!is_string($text) || strpos($text, 'data-weblab') === false) {
             return $text;
         }
-        $PAGE->requires->js_call_amd('filter_weblab/viewer', 'init', [self::allowed_libs()]);
+        $context = $PAGE->context;
+        $work = ['contextid' => $context->id, 'share' => false, 'view' => false, 'broadcast' => false, 'follow' => false];
+        if (isloggedin() && !isguestuser() && $context->get_course_context(false)) {
+            $work['share'] = has_capability('filter/weblab:sharework', $context);
+            $work['view'] = has_capability('filter/weblab:viewclasswork', $context);
+            $work['broadcast'] = has_capability('filter/weblab:broadcast', $context);
+            $work['follow'] = !$work['broadcast'];
+        }
+        $PAGE->requires->js_call_amd('filter_weblab/viewer', 'init', [self::allowed_libs(), $work]);
         return $text;
     }
 }

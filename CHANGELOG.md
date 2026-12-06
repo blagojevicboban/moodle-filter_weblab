@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 (2026120700), 2026-12-07
+
+- Class view: the teacher sees the copies of an exercise that students changed and shows one large; names can be hidden.
+- Students keep their own copy on the server and continue on another device.
+- Restore original brings back the starting state of the exercise and removes the server copy.
+- Follow the teacher: the teacher broadcasts an exercise live; students follow it, take a copy or stop following.
+- New capabilities viewclasswork, sharework and broadcast, privacy provider and a cleanup task for the stored copies.
+
 ## 0.6.0 (2026120600), 2026-12-06
 
 - Sites of several files: `files` in `weblab-v1` may be a map of paths (at most 30 `.html`, `.css` and `.js` files,

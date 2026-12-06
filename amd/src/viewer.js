@@ -34,6 +34,7 @@ import {presetOnly, presetTasks, translateTasks} from './presettasks';
 import {sitePane} from './ui/site';
 import {isSite, findFile, kindOf, HOME} from './engine/site';
 import {fullscreenButton} from './fullscreen';
+import {attach} from './classlive';
 
 const COMPONENT = 'filter_weblab';
 const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'msg_error', 'msg_toolarge', 'previewtitle',
@@ -495,7 +496,15 @@ export const mount = async(element, config, options = {}) => {
     });
     runSafely();
     return {
+        root,
         getFiles,
+        setFiles: (next) => {
+            underlineOff();
+            pane.setFiles(next, cfg.tabs);
+            visited.splice(0, visited.length, {page: HOME, hash: ''});
+            at = 0;
+            runSafely();
+        },
         getTabs: () => (site ? pane.getTabs() : Object.assign({}, cfg.tabs)),
         run: () => runSafely(),
         ready: pane.ready,
@@ -529,11 +538,53 @@ const localised = async(json, config) => {
 };
 
 /**
+ * Mount an exercise and give it the class view, the student's own copy and Follow the teacher.
+ *
+ * @param {HTMLElement} element
+ * @param {Object} config the configuration to mount
+ * @param {Object} work {contextid, share, view, broadcast, follow}
+ * @returns {Promise<Object>} the widget
+ */
+const withWork = async(element, config, work) => {
+    const listeners = [];
+    let last = null;
+    const widget = await mount(element, config, {onChange: () => {
+        const now = JSON.stringify(widget.getFiles());
+        if (now !== last) {
+            last = now;
+            listeners.forEach((callback) => callback());
+        }
+    }});
+    if (!work.contextid || !(work.share || work.view || work.broadcast || work.follow)) {
+        return widget;
+    }
+    await widget.ready;
+    const state = () => JSON.stringify(widget.getFiles());
+    last = state();
+    attach({adapter: {
+        root: widget.root,
+        editable: true,
+        original: last,
+        getState: state,
+        setState: (json) => {
+            widget.setFiles(JSON.parse(json));
+            last = state();
+        },
+        onChange: (callback) => listeners.push(callback),
+        mount: (target, json) => {
+            mount(target, Object.assign({}, config, {files: JSON.parse(json)}), {readOnly: true}).catch(Notification.exception);
+        },
+    }, work}).catch(() => null);
+    return widget;
+};
+
+/**
  * Mount every embedded exercise on the page (elements with data-weblab and the configuration in data-config).
  *
  * @param {string[]|null} [allowedLibs] pack ids allowed by the filter settings (null or missing: all)
+ * @param {Object} [work] the class view and follow the teacher: {contextid, share, view, broadcast, follow}
  */
-export const init = (allowedLibs = null) => {
+export const init = (allowedLibs = null, work = {}) => {
     if (Array.isArray(allowedLibs)) {
         siteAllowedLibs = allowedLibs;
     }
@@ -550,7 +601,7 @@ export const init = (allowedLibs = null) => {
             }).catch(Notification.exception);
             return;
         }
-        localised(element.getAttribute('data-config'), config).then((ready) => mount(element, ready))
+        localised(element.getAttribute('data-config'), config).then((ready) => withWork(element, ready, work))
             .catch(Notification.exception);
     });
 };
