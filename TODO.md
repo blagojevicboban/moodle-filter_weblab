@@ -7,10 +7,10 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Veb dizajn, II razred** (70 časova vežbi + 30 časova nastave u bloku; str. 34–37) i **Veb programiranje, III razred**
 (klijentski deo; str. 2384+ u tekstu plana). Deo plana koji nije za WebLab vodi se u TODO drugih plugin-a (vidi §6).
 
-Stanje (2026-12-07): `filter_weblab` 0.10.1, `tiny_weblab` 0.4.0, `qtype_weblab` 0.6.0. Urađeno: W5, W4, sajt od više fajlova,
+Stanje (2026-12-07): `filter_weblab` 0.14.3, `tiny_weblab` 0.6.0, `qtype_weblab` 0.10.0. Urađeno: W1 (ZIP uvoz), W2 (mediji), W3, W4, W5, W7 (lažni REST), W8 (React + JSX), sajt od više fajlova,
 ZIP izvoz (0.8.0), pregled časa / lična kopija / Prati nastavnika (0.7.0), paketi Tailwind i React+htm (0.9.0, 58 vežbi),
-rubrika za ručno ocenjivanje (qtype 0.6.0), W3: `alert`/`confirm`/`prompt`, kolačići i skladište, zahtev forme (0.10.0). Tagovi: filter do v0.6.0, tiny do v0.4.0, qtype do v0.5.0; ZIP-ovi u `dist`.
-Verzije do `0.10.0` su zauzete.
+rubrika za ručno ocenjivanje (qtype 0.6.0), W3: `alert`/`confirm`/`prompt`, kolačići i skladište, zahtev forme (0.10.0), poruka za blokiran host (0.14.2), putanje medija iz JavaScripta (0.14.3), paneli Mediji i API u qtype formi (qtype 0.10.0). Tagovi: filter do v0.6.0, tiny do v0.4.0, qtype do v0.5.0; ZIP-ovi u `dist`, Marketplace upload radi korisnik na kraju.
+Verzije do `0.14.3` su zauzete.
 
 Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Svaka stavka koja dira sandbox ili CSP je
 **[dizajn]** i traži odobrenje maintainera pre koda. Kod, README i CHANGELOG na engleskom; novi stringovi idu u `en`,
@@ -53,7 +53,7 @@ Urađeno: ključ `media` u konfiguraciji (data URI + izvor), dodavanje u dijalog
 u preview-u, ZIP sa binarnim fajlovima, podešavanje `allowedhosts` (img-src, media-src, frame-src), preset `ui_my_data`.
 Ostaje:
 
-- Uređivanje medija u qtype formi (danas samo kroz JSON), qtype provere za medije.
+- qtype provere za medije (uređivanje u formi je urađeno u qtype 0.10.0).
 - Preset sa video fajlom (nema alata za generisanje malog mp4/webm).
 - Prilog iz Moodle fajlova umesto data URI-ja (veće granice).
 
