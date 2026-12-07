@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1 (2026120710), 2026-12-07
+
+- For the checks of qtype_weblab: probes cookie_set, storage_item and form_request. The hidden page gets the shims (cookies and
+  storage in memory, forms), clicks and types, and reports the cookies, the items of localStorage and sessionStorage, and the
+  forms the page tried to send (`window.__weblabRequests`, the last 20).
+
 ## 0.14.0 (2026120709), 2026-12-07
 
 - Import of a .zip file into an exercise of several files (button "Import .zip" next to "Download .zip"). The archive is read in

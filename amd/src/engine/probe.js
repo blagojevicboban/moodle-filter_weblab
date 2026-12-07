@@ -38,10 +38,13 @@ export const WIDTHS = {desktop: 1200, tablet: 768, mobile: 375};
 export const PROBE_TIMEOUT_MS = 5000;
 
 /** Probes that click and type first, so each runs in a page of its own. */
-export const INTERACTIVE = ['js_interaction', 'api_state', 'api_requests'];
+export const INTERACTIVE = ['js_interaction', 'api_state', 'api_requests', 'cookie_set', 'storage_item', 'form_request'];
 
 /** Probes that read the fake REST API of the exercise (see engine/api). */
 const API_TYPES = ['api_state', 'api_requests'];
+
+/** Probes that read what the page did with cookies, storage and forms (see engine/shims). */
+const DATA_TYPES = ['cookie_set', 'storage_item', 'form_request'];
 
 /** Time one hidden page may take when a probe waits for the answers of the API. */
 export const API_TIMEOUT_MS = 12000;
@@ -154,7 +157,32 @@ var readApi = function(probe) {
     var list = api.state()[probe.resource];
     return Array.isArray(list) ? {value: clean(list.slice(0, 200))} : {value: null, error: 'no resource ' + probe.resource};
 };
+var readData = function(probe) {
+    if (probe.type === 'form_request') { return {value: clean((window.__weblabRequests || []).slice(0, 20))}; }
+    if (probe.type === 'cookie_set') {
+        return {value: document.cookie.split(';').map(function(part) {
+            var at = part.indexOf('=');
+            return at < 0 ? null : {name: part.slice(0, at).trim(), value: part.slice(at + 1).trim()};
+        }).filter(Boolean).slice(0, 50)};
+    }
+    var dump = function(area) {
+        var map = {};
+        for (var i = 0; i < Math.min(area.length, 100); i++) { map[area.key(i)] = area.getItem(area.key(i)); }
+        return map;
+    };
+    return {value: {local: dump(localStorage), session: dump(sessionStorage)}};
+};
 var interact = function(probe, done) {
+    if (${JSON.stringify(DATA_TYPES)}.indexOf(probe.type) >= 0) {
+        try {
+            (probe.actions || []).forEach(act);
+        } catch (e) {
+            done({value: null, error: String(e && e.message || e)});
+            return;
+        }
+        setTimeout(function() { done(readData(probe)); }, 250);
+        return;
+    }
     if (probe.type !== 'js_interaction') {
         settle(function() {
             try {
@@ -264,6 +292,9 @@ const measureGroup = (files, group, libs, options) => new Promise((resolve) => {
     const slow = group.items.some(({probe}) => API_TYPES.includes(probe.type));
     timer = setTimeout(() => finish(null, 'timeout'), options.timeoutMs || (slow ? API_TIMEOUT_MS : PROBE_TIMEOUT_MS));
     const extra = {after: probeScript(group.items)};
+    if (group.items.some(({probe}) => DATA_TYPES.includes(probe.type))) {
+        extra.shims = {ok: 'OK', cancel: 'Cancel', seed: {cookies: [], local: {}, session: {}}};
+    }
     if (group.items.some(({probe}) => probe.type === 'canvas_calls')) {
         extra.before = canvasRecorderSource();
     }

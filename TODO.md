@@ -65,7 +65,7 @@ W3 je urađen u 0.10.0 (dijalozi, kolačići i skladište, zahtev forme). Ostaje
 
 - Forma sa `action` na stranicu sajta (W1): danas se prikazuje samo zahtev; stranica se ne otvara. Za otvaranje treba
   da `location.search` u srcdoc-u vidi podatke (shim), što još nije dizajnirano.
-- qtype provere za W3: `cookie_set`, `storage_item`, `form_request` (podaci koje forma šalje).
+- (qtype provere `cookie_set`, `storage_item`, `form_request` su urađene: qtype 0.9.0, filter 0.14.1.)
 
 ### W6: Preostali preseti po planu (S)
 

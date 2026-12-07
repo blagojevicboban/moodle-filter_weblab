@@ -106,6 +106,11 @@ test('the script carries no expected values and quotes probe data', () => {
     assert.doesNotMatch(script, /expected/);
 });
 
+test('cookie, storage and form probes run in a page of their own', () => {
+    const groups = groupProbes({0: {type: 'cookie_set'}, 1: {type: 'storage_item'}, 2: {type: 'form_request'}, 3: {type: 'dom'}});
+    assert.equal(groups.length, 4);
+});
+
 test('API probes run in a page of their own, like interactions', () => {
     const groups = groupProbes({0: {type: 'dom'}, 1: {type: 'api_state', resource: 'todos'}, 2: {type: 'api_requests'}});
     assert.equal(groups.length, 3);

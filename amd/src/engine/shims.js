@@ -362,8 +362,11 @@ export const shimsSource = (options) => {
                 fields.push([name, typeof value === 'string' ? value : value.name]);
             });
         } catch (err) { /* not a form */ }
-        post('request', {method: method, action: attr('action') || '', enctype: attr('enctype') || form.enctype || '',
-            fields: fields.slice(0, shims.limits.fields)});
+        var request = {method: method, action: attr('action') || '', enctype: attr('enctype') || form.enctype || '',
+            fields: fields.slice(0, shims.limits.fields)};
+        // The checks of a question read the forms the page tried to send.
+        window.__weblabRequests = (window.__weblabRequests || []).concat([request]).slice(-20);
+        post('request', request);
     });
 })();`;
 };
