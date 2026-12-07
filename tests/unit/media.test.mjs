@@ -23,7 +23,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {
     mediaType, normaliseMedia, inlineMedia, inlineCss, cleanHosts, hostSources, dataBytes, dataToBytes, MAX_MEDIA_FILES,
-    MAX_MEDIA_BYTES,
+    MAX_MEDIA_BYTES, mediaShimSource,
 } from '../../amd/src/engine/media.js';
 import {normalise} from '../../amd/src/config.js';
 import {buildCsp, CSP} from '../../amd/src/engine/sandbox.js';
@@ -113,4 +113,12 @@ test('the zip has the media as binary files', () => {
     assert.ok(zip.length > 100);
     const site = exportFiles({'index.html': 'x', 'a.css': ''}, 'T', {'img/a.png': {data: PNG}});
     assert.deepEqual(Object.keys(site).sort(), ['a.css', 'img/a.png', 'index.html']);
+});
+
+test('the media shim is empty without media and valid JavaScript with them', () => {
+    assert.equal(mediaShimSource({}), '');
+    const source = mediaShimSource({'img/a.png': {data: 'data:image/png;base64,AAAA', source: ''}}, 'pages/x.html');
+    assert.doesNotThrow(() => new Function(source));
+    assert.ok(source.includes('"img/a.png"') && source.includes('"pages"'));
+    assert.ok(!source.includes('</script'));
 });

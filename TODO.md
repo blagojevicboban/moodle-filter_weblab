@@ -53,7 +53,6 @@ Urađeno: ključ `media` u konfiguraciji (data URI + izvor), dodavanje u dijalog
 u preview-u, ZIP sa binarnim fajlovima, podešavanje `allowedhosts` (img-src, media-src, frame-src), preset `ui_my_data`.
 Ostaje:
 
-- Putanja koju gradi JavaScript (`img.src = 'img/a.png'`) se ne menja (treba shim na `src` setter).
 - Uređivanje medija u qtype formi (danas samo kroz JSON), qtype provere za medije.
 - Preset sa video fajlom (nema alata za generisanje malog mp4/webm).
 - Prilog iz Moodle fajlova umesto data URI-ja (veće granice).

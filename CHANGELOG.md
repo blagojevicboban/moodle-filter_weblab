@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.3 (2026120712), 2026-12-07
+
+- A media path that the JavaScript of the exercise writes to src or poster (property or setAttribute, on img, audio, video
+  and source) is replaced with the data URI of the media file, as the paths in the HTML and CSS already were. In a site the
+  path is relative to the folder of the page. Paths that are not media files are left as they are. Text values built with
+  innerHTML and style properties are not covered.
+
 ## 0.14.2 (2026120711), 2026-12-07
 
 - A picture, sound, video or frame from a host that is not allowed no longer fails silently: the console shows

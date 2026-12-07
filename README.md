@@ -6,10 +6,14 @@ Flexbox/Grid layout inspector, a live accessibility checker (seven rules includi
 jQuery, Bootstrap, Tailwind CSS and React packs and 70 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
 grid help to find out why a page looks the way it does.
 
-**Status: 0.14.2 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
+**Status: 0.14.3 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
 filter also measures the browser checks of `qtype_weblab` (`engine/probe.js`).
 
-## What's New in v0.14.2
+## What's New in v0.14.3
+
+Media paths written by the JavaScript of an exercise (`img.src = 'img/a.png'`, `setAttribute('src', ...)`, also for audio, video, source and poster) now resolve to the media files, like the paths in the HTML.
+
+## Earlier: v0.14.2
 
 A picture, sound, video or frame from a host that is not allowed now shows a console message with the address, instead of an
 empty box.

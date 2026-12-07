@@ -187,6 +187,53 @@ export const inlineCss = (css, from, media) => {
 };
 
 /**
+ * Script for the page: a media path that the JavaScript of the exercise writes to src or poster (img.src = 'img/a.png',
+ * setAttribute) is replaced with the data URI, like the paths in the HTML.
+ *
+ * @param {Object} media normalised media
+ * @param {string} [page] path of the page in a site (relative paths start at its folder)
+ * @returns {string} ES5 source, empty without media
+ */
+export const mediaShimSource = (media, page = 'index.html') => {
+    const map = {};
+    Object.keys(media).forEach((path) => {
+        map[path] = media[path].data;
+    });
+    if (!Object.keys(map).length) {
+        return '';
+    }
+    const dir = page.includes('/') ? page.slice(0, page.lastIndexOf('/')) : '';
+    const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
+    return `(function(map, dir) {
+    var resolve = function(value) {
+        var text = String(value).split('#')[0].split('?')[0];
+        if (/^[a-z][a-z0-9+.-]*:/i.test(text) || text.indexOf('//') === 0) { return null; }
+        var parts = text.charAt(0) === '/' || !dir ? [] : dir.split('/');
+        text.split('/').forEach(function(s) {
+            if (s === '..') { parts.pop(); } else if (s !== '' && s !== '.') { parts.push(s); }
+        });
+        return parts.join('/');
+    };
+    var swap = function(value) {
+        var path = resolve(value);
+        return path !== null && Object.prototype.hasOwnProperty.call(map, path) ? map[path] : value;
+    };
+    [[HTMLImageElement, 'src'], [HTMLMediaElement, 'src'], [HTMLSourceElement, 'src'], [HTMLVideoElement, 'poster']]
+    .forEach(function(pair) {
+        var d = Object.getOwnPropertyDescriptor(pair[0].prototype, pair[1]);
+        if (!d || !d.set) { return; }
+        Object.defineProperty(pair[0].prototype, pair[1], {configurable: true, enumerable: d.enumerable, get: d.get,
+            set: function(value) { d.set.call(this, swap(value)); }});
+    });
+    var setAttribute = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function(name, value) {
+        if (/^(src|poster)$/i.test(name) && /^(img|audio|video|source)$/i.test(this.localName)) { value = swap(value); }
+        return setAttribute.call(this, name, value);
+    };
+})(${json(map)}, ${json(dir)});`;
+};
+
+/**
  * The hosts of a setting (one per line) that can go into a policy: a name with at least one dot, "*." allowed in front.
  *
  * @param {*} hosts array or text with one host per line

@@ -34,7 +34,7 @@ import {cleanElement} from './element';
 import {shimsSource, cleanStorage, cleanRequest, DIALOGS} from './shims';
 import {apiSource, cleanApiLog} from './api';
 import {isSite, composePage, siteOversize, HOME} from './site';
-import {inlineMedia, inlineCss, hostSources} from './media';
+import {inlineMedia, inlineCss, hostSources, mediaShimSource} from './media';
 
 /** The policy of every preview page. default-src 'none' also covers connect-src, frame-src, worker-src and object-src. */
 export const CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; " +
@@ -294,6 +294,7 @@ export const styleElement = (file, css, media = null) => {
  * @param {{hash: string}} [options.links] handle the links of a site
  * @param {{ok: string, cancel: string, seed: Object}} [options.shims] dialogs, cookies, storage and forms
  * @param {string[]} [options.hosts] hosts allowed for images, media and frames
+ * @param {string} [options.mediaShim] script that swaps the media paths written by the JavaScript (engine/media)
  * @param {Object} [options.api] the fake REST API (normalised, see engine/api)
  * @param {string} [options.styleName] path of files.css in a site (default style.css); null leaves the style out
  * @returns {string} the srcdoc value
@@ -312,6 +313,7 @@ export const buildSrcdoc = (files, options) => {
         '<meta http-equiv="x-dns-prefetch-control" content="off">' +
         `<script>${escapeScript(bridgeSource(options.token, loopLimitMs, options.maxNodes ?? DEFAULTS.maxNodes,
             options.links, options.shims, options.api))}</script>` +
+        (options.mediaShim ? `<script>${escapeScript(options.mediaShim)}</script>` : '') +
         (options.beforeScript ? `<script>${escapeScript(options.beforeScript)}</script>` : '') +
         '<meta name="viewport" content="width=device-width, initial-scale=1">' +
         libStyles +
@@ -488,6 +490,7 @@ export class Sandbox {
             shims: libs.shims,
             api: libs.api,
             hosts: libs.hosts,
+            mediaShim: mediaShimSource(media, isSite(files) ? (libs.site || {}).page || HOME : HOME),
         });
         this.iframe = iframe;
         this.container.appendChild(iframe);
