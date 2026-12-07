@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.2 (2026120711), 2026-12-07
+
+- A picture, sound, video or frame from a host that is not allowed no longer fails silently: the console shows
+  "Blocked: <address> is not an allowed host", with a hint to ask the administrator or to use the Media files pane.
+  The bridge listens to the policy violation event of the preview and passes http and https addresses only.
+
 ## 0.14.1 (2026120710), 2026-12-07
 
 - For the checks of qtype_weblab: probes cookie_set, storage_item and form_request. The hidden page gets the shims (cookies and

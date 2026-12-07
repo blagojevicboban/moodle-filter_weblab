@@ -56,7 +56,6 @@ Ostaje:
 - Putanja koju gradi JavaScript (`img.src = 'img/a.png'`) se ne menja (treba shim na `src` setter).
 - Uređivanje medija u qtype formi (danas samo kroz JSON), qtype provere za medije.
 - Preset sa video fajlom (nema alata za generisanje malog mp4/webm).
-- Poruka „blokirano: host nije dozvoljen“ umesto prazne slike.
 - Prilog iz Moodle fajlova umesto data URI-ja (veće granice).
 
 ### W3 (ostatak)

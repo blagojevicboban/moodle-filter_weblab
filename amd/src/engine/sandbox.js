@@ -86,6 +86,14 @@ export const escapeScript = (code) => String(code).replace(/<\/(script)/gi, '<\\
 export const escapeStyle = (css) => String(css).replace(/<\/(style)/gi, '<\\/$1');
 
 /**
+ * A number from a message of the page, 0 when it is not one.
+ *
+ * @param {*} value
+ * @returns {number}
+ */
+const count = (value) => Number(value) || 0;
+
+/**
  * Byte length of a string in UTF-8.
  *
  * @param {string} text
@@ -205,6 +213,12 @@ var describe = function(value, depth) {
 });
 window.addEventListener('error', function(e) {
     post('error', {message: String(e.message || 'Error'), line: e.lineno || 0, column: e.colno || 0});
+});
+document.addEventListener('securitypolicyviolation', function(e) {
+    var blocked = String(e.blockedURI || '');
+    if (/^https?:/i.test(blocked)) {
+        post('blocked', {url: blocked.slice(0, 300)});
+    }
 });
 window.addEventListener('unhandledrejection', function(e) {
     post('error', {message: 'Uncaught (in promise) ' + describe(e.reason, 0), line: 0, column: 0});
@@ -645,14 +659,17 @@ export class Sandbox {
                 this.emit({type: 'console', level: String(payload.level), text: String(payload.text)});
                 break;
             case 'error':
-                this.emit({type: 'error', message: String(payload.message), line: Number(payload.line) || 0,
-                    column: Number(payload.column) || 0});
+                this.emit({type: 'error', message: String(payload.message), line: count(payload.line),
+                    column: count(payload.column)});
                 break;
             case 'loop':
                 this.emit({type: 'loop', line: Number(payload.line) || 0});
                 break;
             case 'report':
                 this.emit({type: 'report', data: payload});
+                break;
+            case 'blocked':
+                this.emit({type: 'blocked', url: String(payload.url).slice(0, 300)});
                 break;
             case 'domlimit':
                 // A DOM bomb slows every later run in the shared renderer process: remove the page.

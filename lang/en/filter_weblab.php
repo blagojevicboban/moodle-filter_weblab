@@ -142,6 +142,7 @@ $string['mediatype'] = 'Only these files can be added: {$a}.';
 $string['mode_editable'] = 'Editable';
 $string['mode_hidden'] = 'Hidden';
 $string['mode_readonly'] = 'Read only';
+$string['msg_blocked'] = 'Blocked: {$a} is not an allowed host. Ask the administrator to add it to the allowed hosts, or use a picture from the Media files pane.';
 $string['msg_dialog'] = '{$a->kind}(): {$a->text}';
 $string['msg_dialog_async'] = 'The preview cannot wait for an answer: confirm() and prompt() return a Promise. Inside an async function write await confirm(...) or await prompt(...).';
 $string['msg_domlimit'] = 'The page created {$a} elements (the limit is 50,000), so the preview was stopped.';

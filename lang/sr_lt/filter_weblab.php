@@ -142,6 +142,7 @@ $string['mediatype'] = 'Mogu da se dodaju samo ovi fajlovi: {$a}.';
 $string['mode_editable'] = 'Može da se menja';
 $string['mode_hidden'] = 'Sakriven';
 $string['mode_readonly'] = 'Samo za čitanje';
+$string['msg_blocked'] = 'Blokirano: {$a} nije dozvoljen host. Zamoli administratora da ga doda među dozvoljene hostove ili koristi sliku iz panela Mediji.';
 $string['msg_dialog'] = '{$a->kind}(): {$a->text}';
 $string['msg_dialog_async'] = 'Pregled ne može da sačeka odgovor: confirm() i prompt() vraćaju Promise. U async funkciji napiši await confirm(...) ili await prompt(...).';
 $string['msg_domlimit'] = 'Stranica je napravila {$a} elemenata (ograničenje je 50.000), pa je pregled zaustavljen.';

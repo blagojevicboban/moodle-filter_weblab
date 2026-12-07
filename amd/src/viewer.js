@@ -43,8 +43,8 @@ import {makeZip, exportFiles} from './engine/zip';
 import {readSite, MAX_ZIP_BYTES} from './engine/zipread';
 
 const COMPONENT = 'filter_weblab';
-const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'msg_error', 'msg_toolarge', 'previewtitle',
-    'invalidconfig', 'viewport_desktop', 'viewport_tablet', 'viewport_mobile', 'msg_domlimit', 'msg_libunknown',
+const MESSAGE_KEYS = ['msg_blocked', 'msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'msg_error', 'msg_toolarge',
+    'previewtitle', 'invalidconfig', 'viewport_desktop', 'viewport_tablet', 'viewport_mobile', 'msg_domlimit', 'msg_libunknown',
     'msg_libfailed', 'a11y_none', 'a11y_count', 'a11y_img_alt', 'a11y_input_label', 'a11y_button_name', 'a11y_link_name',
     'a11y_heading_order', 'a11y_table_headers', 'a11y_contrast', 'fullscreen', 'exitfullscreen', 'msg_nocanvas',
     'el_attribute', 'el_page', 'el_library', 'el_line', 'htmlcheck_none', 'htmlcheck_count',
@@ -374,6 +374,9 @@ export const mount = async(element, config, options = {}) => {
                 break;
             case 'navigation':
                 line('warn', strings.msg_navigation);
+                break;
+            case 'blocked':
+                line('warn', fill(strings.msg_blocked, event.url));
                 break;
             case 'domlimit':
                 line('error', fill(strings.msg_domlimit, event.count));
