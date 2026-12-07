@@ -40,6 +40,7 @@ import {apiPane} from './ui/api';
 import {fullscreenButton} from './fullscreen';
 import {attach} from './classlive';
 import {makeZip, exportFiles} from './engine/zip';
+import {readSite, MAX_ZIP_BYTES} from './engine/zipread';
 
 const COMPONENT = 'filter_weblab';
 const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'msg_error', 'msg_toolarge', 'previewtitle',
@@ -48,6 +49,7 @@ const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'm
     'a11y_heading_order', 'a11y_table_headers', 'a11y_contrast', 'fullscreen', 'exitfullscreen', 'msg_nocanvas',
     'el_attribute', 'el_page', 'el_library', 'el_line', 'htmlcheck_none', 'htmlcheck_count',
     'readonly', 'confirmdelete', 'filename', 'badfilename', 'fileexists', 'msg_sitetoolarge', 'msg_syntaxfile',
+    'importzip_done', 'importzip_skipped', 'importzip_notzip', 'importzip_toolarge', 'importzip_nohome',
     'msg_nofile', 'msg_extfile', 'msg_external', 'msg_linkloop', 'dialog_ok', 'dialog_cancel', 'msg_dialog', 'msg_dialog_async',
     'storage_sessioncookie', 'mediatype', 'mediasize', 'mediatotal', 'mediaexists', 'apiinvalid',
     ...HTML_RULES.map((rule) => `html_${rule}`)];
@@ -203,6 +205,7 @@ export const mount = async(element, config, options = {}) => {
         viewports: VIEWPORTS.map((name) => ({name, label: strings[`viewport_${name}`], selected: name === cfg.viewport})),
         autorun: cfg.autorun,
         showautorun: !options.readOnly,
+        canimport: site && !options.readOnly,
     };
     const {html, js} = await Templates.renderForPromise('filter_weblab/viewer', context);
     Templates.replaceNodeContents(element, html, js);
@@ -597,6 +600,8 @@ export const mount = async(element, config, options = {}) => {
             htmlCheck();
         } else if (button.dataset.action === 'export') {
             downloadZip(getFiles());
+        } else if (button.dataset.action === 'importzip') {
+            root.querySelector('[data-region="zipfile"]').click();
         } else if (button.dataset.action === 'a11y') {
             sandbox.tool('a11y');
         } else if (button.dataset.action === 'clear') {
@@ -606,6 +611,36 @@ export const mount = async(element, config, options = {}) => {
             window.location.reload();
         }
     });
+    const zipInput = root.querySelector('[data-region="zipfile"]');
+    if (zipInput) {
+        zipInput.addEventListener('change', async() => {
+            const file = zipInput.files[0];
+            zipInput.value = '';
+            if (!file) {
+                return;
+            }
+            const got = file.size > MAX_ZIP_BYTES ? {error: 'toolarge'} : await readSite(new Uint8Array(await file.arrayBuffer()));
+            if (got.error) {
+                line('error', strings[`importzip_${got.error}`]);
+                return;
+            }
+            stored = emptyData();
+            showStorage();
+            underlineOff();
+            output.textContent = '';
+            pane.setFiles(got.files, {});
+            visited.splice(0, visited.length, {page: HOME, hash: ''});
+            at = 0;
+            line('info', fill(strings.importzip_done, Object.keys(got.files).length));
+            if (got.skipped.length) {
+                line('warn', fill(strings.importzip_skipped, got.skipped.join(', ')));
+            }
+            if (options.onChange) {
+                options.onChange(getFiles());
+            }
+            runSafely(true);
+        });
+    }
     viewport.addEventListener('change', () => {
         preview.dataset.viewport = viewport.value;
     });

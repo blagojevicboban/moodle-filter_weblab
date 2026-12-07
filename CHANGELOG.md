@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0 (2026120709), 2026-12-07
+
+- Import of a .zip file into an exercise of several files (button "Import .zip" next to "Download .zip"). The archive is read in
+  the browser (stored or deflated entries, nothing is sent anywhere): one folder around the site is removed, only html, css
+  and js text files with valid paths are kept, at most 30 files and the size limits of a site; everything else is listed as
+  not imported. A zip that lies about its sizes is stopped while it is inflated. Reset goes back to the exercise.
+
 ## 0.13.0 (2026120708), 2026-12-07
 
 - React with JSX. When the React pack is on, the JavaScript file is compiled by Sucrase 3.35.1 (bundled in thirdparty/sucrase,

@@ -68,6 +68,11 @@
             >{{#str}}a11ycheck, filter_weblab{{/str}}</button>
         <button type="button" class="btn btn-outline-secondary btn-sm" data-action="export"
             >{{#str}}exportzip, filter_weblab{{/str}}</button>
+        {{#canimport}}
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="importzip"
+            >{{#str}}importzip, filter_weblab{{/str}}</button>
+        <input type="file" accept=".zip,application/zip" class="d-none" data-region="zipfile" tabindex="-1" aria-hidden="true">
+        {{/canimport}}
         <label class="weblab-viewport-label mb-0" for="{{uid}}-viewport">{{#str}}viewport, filter_weblab{{/str}}</label>
         <select class="custom-select form-select form-select-sm weblab-viewport" id="{{uid}}-viewport" data-action="viewport">
             {{#viewports}}

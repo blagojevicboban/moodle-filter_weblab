@@ -43,9 +43,9 @@ Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Sv
 
 Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
 
-### W1: ZIP uvoz sajta (S)
+### W1: ZIP uvoz sajta URAĐENO 2026-12-07 (0.14.0)
 
-- Izvoz ZIP-a je urađen (0.8.0). Ostaje **uvoz** ZIP-a (`index.html` u korenu, najviše 30 fajlova).
+Ostaje: uvoz medija iz ZIP-a (slike idu u `media` samo za autora) i uvoz u vežbu od tri fajla (html/css/js).
 
 ### W2: Mediji (`0.11.0`) URAĐENO 2026-12-07
 
