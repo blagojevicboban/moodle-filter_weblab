@@ -28,14 +28,26 @@ import {normalise} from '../../amd/src/config.js';
 import {presetTasks, presetOnly, translateTasks} from '../../amd/src/presettasks.js';
 import {instrument} from '../../amd/src/engine/loopguard.js';
 import {isSite} from '../../amd/src/engine/site.js';
+import {transformJsx} from '../../amd/src/engine/jsx.js';
 
 const acorn = createRequire(import.meta.url)('../../thirdparty/acorn/acorn.js');
+// The React pack turns JSX into plain JavaScript before the script runs; so do the tests.
+const sucrase = (() => {
+    let module = null;
+    globalThis.define = Object.assign((deps, factory) => {
+        module = factory();
+    }, {amd: true});
+    createRequire(import.meta.url)('../../thirdparty/sucrase/sucrase.js');
+    delete globalThis.define;
+    return module;
+})();
+const plain = (preset, code) => ((preset.libs || []).includes('react') ? transformJsx(code, sucrase).code : code);
 const root = new URL('../../', import.meta.url);
 const langKeys = (lang) => new Set([...fs.readFileSync(new URL(`lang/${lang}/filter_weblab.php`, root), 'utf8')
     .matchAll(/\$string\['([^']+)'\]/g)].map((m) => m[1]));
 
-test('sixty-seven presets with unique ids in known categories', () => {
-    assert.equal(PRESETS.length, 67);
+test('seventy presets with unique ids in known categories', () => {
+    assert.equal(PRESETS.length, 70);
     assert.equal(new Set(PRESETS.map((p) => p.id)).size, PRESETS.length);
     for (const p of PRESETS) {
         assert.ok(CATEGORIES.includes(p.category), p.id);
@@ -71,7 +83,7 @@ test('preset JavaScript parses and preset libraries exist', () => {
     for (const p of PRESETS) {
         Object.keys(p.files).filter((name) => name === 'js' || name.endsWith('.js')).forEach((name) => {
             if (p.files[name].trim()) {
-                assert.equal(instrument(p.files[name], acorn).ok, true, `${p.id} ${name}`);
+                assert.equal(instrument(plain(p, p.files[name]), acorn).ok, true, `${p.id} ${name}`);
             }
         });
         for (const lib of p.libs || []) {
@@ -150,7 +162,7 @@ test('every task comment has a string in every language, the English one equal t
         assert.ok(!Object.values(files).join('').includes('Task:'), p.id);
         Object.keys(files).filter((name) => name === 'js' || name.endsWith('.js')).forEach((name) => {
             if (files[name].trim()) {
-                assert.equal(instrument(files[name], acorn).ok, true, `${p.id} ${name}`);
+                assert.equal(instrument(plain(p, files[name]), acorn).ok, true, `${p.id} ${name}`);
             }
         });
     }

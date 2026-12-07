@@ -95,7 +95,7 @@ Plan Veb programiranja: „nastavnik unapred pripremi API metode, aplikacije na 
 - **qtype**: `api_state` (stanje resursa posle akcija učenika: npr. posle klika „Obriši“ nema stavke 3),
   `api_requests` (učinjen je `PATCH` na `/api/todos/:id`).
 
-### W8: React (ili Vue) bez build alata (`0.13.0`, M) **[dizajn]**
+### W8: React (ili Vue) bez build alata (`0.13.0`, M) - React + JSX URAĐENO 2026-12-07 (Sucrase, `react_todo/router/fetch`, hash linkovi); Vue ostaje otvoreno
 
 - Paket React 18.3.1 + htm 3.1.1 je urađen (0.9.0, `libs_react_counter`). Ostaje izbor JSX-a: (a) `htm` (tagged templates, mali, bez transformacije),
   ili (b) mali JSX transformator (npr. Sucrase, ~100 KB) koji radi pre pokretanja. Predlog: (b), jer plan i udžbenici

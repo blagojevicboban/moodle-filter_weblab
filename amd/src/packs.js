@@ -36,6 +36,7 @@ export const PACKS = {
     tailwind: {name: 'Tailwind CSS', version: '4.3.5', styles: [], scripts: ['tailwind/tailwind.min.js']},
     react: {
         name: 'React with htm',
+        jsx: true,
         version: '18.3.1',
         styles: [],
         scripts: ['react/react.production.min.js', 'react/react-dom.production.min.js', 'react/htm.min.js'],
@@ -91,18 +92,20 @@ const readFile = (path, fetchText) => {
  *
  * @param {string[]} ids pack ids (already selected)
  * @param {Function} [fetchText]
- * @returns {Promise<{styles: string[], scripts: string[]}>}
+ * @returns {Promise<{styles: string[], scripts: string[], jsx: boolean}>}
  */
 export const loadPacks = async(ids, fetchText) => {
     const styles = [];
     const scripts = [];
+    let jsx = false;
     for (const id of ids) {
         const pack = PACKS[id];
         if (!pack) {
             continue;
         }
+        jsx = jsx || Boolean(pack.jsx);
         styles.push(...await Promise.all(pack.styles.map((p) => readFile(p, fetchText))));
         scripts.push(...await Promise.all(pack.scripts.map((p) => readFile(p, fetchText))));
     }
-    return {styles, scripts};
+    return {styles, scripts, jsx};
 };

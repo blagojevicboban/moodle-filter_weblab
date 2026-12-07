@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0 (2026120708), 2026-12-07
+
+- React with JSX. When the React pack is on, the JavaScript file is compiled by Sucrase 3.35.1 (bundled in thirdparty/sucrase,
+  loaded only for React exercises) before the loop guard and the run; line numbers of errors stay the same.
+- Three new exercises: React: to-do list, React: pages with a hash router, React: movies from the fake API (70 exercises).
+- Fix: a click on a link to `#...` in a one-file exercise reloaded the page and the preview was removed as a navigation;
+  the bridge now sets location.hash.
+
 ## 0.12.1 (2026120707), 2026-12-07
 
 - For the checks of qtype_weblab: the page of an exercise with an API keeps the state, the log of requests and the number

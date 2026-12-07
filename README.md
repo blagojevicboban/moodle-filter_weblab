@@ -3,13 +3,19 @@
 WebLab turns an embedded exercise into a live web programming sandbox: HTML, CSS and JavaScript files in a CodeMirror
 editor with tabs, a preview that updates as you type (Auto-run) or on Run, a Desktop / Tablet / Mobile width switch, a
 Flexbox/Grid layout inspector, a live accessibility checker (seven rules including WCAG contrast), a console, offline
-jQuery, Bootstrap, Tailwind CSS and React packs and 67 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
+jQuery, Bootstrap, Tailwind CSS and React packs and 70 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
 grid help to find out why a page looks the way it does.
 
-**Status: 0.12.0 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
+**Status: 0.13.0 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
 filter also measures the browser checks of `qtype_weblab` (`engine/probe.js`).
 
-## What's New in v0.12.0
+## What's New in v0.13.0
+
+React with JSX: the React pack now compiles JSX in the page before it runs (Sucrase 3.35.1, bundled, error lines kept), so
+textbook code works as it is. Three new exercises: React to-do list, React with a hash router and React with fetch to the fake API
+(70 exercises). A click on a `#...` link in a one-file exercise now moves inside the page instead of reloading it.
+
+## Earlier: v0.12.0
 
 - A fake REST API inside the preview (like json-server): fetch and XMLHttpRequest to `/api/...` are answered from memory,
   with filters, sorting, pages, login with a token, roles and a delay. The panel Network lists the requests. Three new
@@ -133,7 +139,7 @@ expandable FAQ and glossary. CSS (9): box model, Flexbox navigation bar, Flexbox
 (`grid-template-areas`), mobile-first media query, CSS variables and dark mode, sticky header and badges, transitions
 and keyframes. JavaScript (10): click counter, price and VAT calculator, to-do list, live table filter, form validation
 with messages, modal dialog, accessible tabs, vanilla JS accordion, gallery with lightbox, mock JSON list and filter.
-Libraries (4): jQuery accordion, Bootstrap cards, Tailwind cards, React counter.
+Libraries (4): jQuery accordion, Bootstrap cards, Tailwind cards, React counter. React (3): to-do list, router, fetch.
 
 Web design 2, curriculum 2024 (30), three of them sites of several files (external style sheet, site navigation, portfolio):
  Cyrillic and Latin script, style in the element and in the page, lists, links

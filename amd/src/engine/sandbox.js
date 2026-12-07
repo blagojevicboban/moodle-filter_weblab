@@ -29,6 +29,7 @@
 import {instrument} from './loopguard';
 import {toolsSource, A11Y_RULES, A11Y_MAX} from './tools';
 import {loadParser} from './parser';
+import {loadJsx, transformJsx} from './jsx';
 import {cleanElement} from './element';
 import {shimsSource, cleanStorage, cleanRequest, DIALOGS} from './shims';
 import {apiSource, cleanApiLog} from './api';
@@ -140,6 +141,19 @@ window.addEventListener('click', function(e) {
 ${hash ? `document.addEventListener('DOMContentLoaded', function() { scrollToName(${JSON.stringify(String(hash))}); });` : ''}`;
 
 /**
+ * A page of one file: a click on a link that stays in the page ("#name", "#/route") sets the hash. Left to the browser,
+ * the click would load the srcdoc again, which looks like a navigation. The hash events and scrolling work as usual,
+ * so a router of a single page application can follow location.hash.
+ */
+const HASH_LINKS = `window.addEventListener('click', function(e) {
+    if (e.defaultPrevented || e.button !== 0 || !e.target || !e.target.closest) { return; }
+    var link = e.target.closest('a[href], area[href]');
+    if (!link || String(link.getAttribute('href')).trim().charAt(0) !== '#') { return; }
+    e.preventDefault();
+    try { location.hash = String(link.getAttribute('href')).trim(); } catch (err) { /* about:srcdoc refuses */ }
+});`;
+
+/**
  * The bridge that runs inside the preview before any student code.
  *
  * @param {string} token one-time token of this run
@@ -205,7 +219,7 @@ var checkNodes = function() {
     }
 };
 ${toolsSource()}
-${links ? linkSource(links.hash) : ''}
+${links ? linkSource(links.hash) : HASH_LINKS}
 ${shims ? shimsSource(shims) : ''}
 ${api ? apiSource(api) : ''}
 window.addEventListener('message', function(e) {
@@ -378,7 +392,7 @@ export class Sandbox {
      */
     constructor(container, options) {
         this.container = container;
-        this.options = Object.assign({guardLoops: true, title: '', loadParser}, DEFAULTS, options);
+        this.options = Object.assign({guardLoops: true, title: '', loadParser, loadJsx}, DEFAULTS, options);
         this.runs = 0;
         this.iframe = null;
         this.token = null;
@@ -395,12 +409,13 @@ export class Sandbox {
      *     after: string (script after the student JS), site: {page, hash, linkmode} (the page of a site to run),
      *     media: the media of the exercise (see engine/media), hosts: hosts allowed for images, media and frames,
      *     shims: {ok, cancel, seed} (dialogs, cookies and storage inside the page, see engine/shims),
-     *     api: the fake REST API of the exercise (see engine/api)}
+     *     api: the fake REST API of the exercise (see engine/api), jsx: true to transform JSX in the student JavaScript}
      * @returns {Promise<boolean>} false when the files were not run (too large, or a newer run started meanwhile)
      */
     async run(files, libs = {}) {
         this.stop();
         const id = ++this.runs;
+        this.jsx = Boolean(libs.jsx);
         const media = libs.media || {};
         const page = isSite(files) ? await this.preparePage(files, libs.site || {}, id, media) :
             await this.prepareFiles(files, id);
@@ -475,7 +490,22 @@ export class Sandbox {
      * @returns {Promise<string|null>} the script ('' after a reported syntax error), null when a newer run started
      */
     async guard(js, id, file) {
-        if (js.trim() === '' || !this.options.guardLoops) {
+        if (js.trim() === '') {
+            return js;
+        }
+        if (this.jsx) {
+            const sucrase = await this.options.loadJsx();
+            if (id !== this.runs) {
+                return null;
+            }
+            const done = transformJsx(js, sucrase);
+            if (!done.ok) {
+                this.emit(Object.assign({type: 'syntax'}, done.error, file ? {file} : {}));
+                return '';
+            }
+            js = done.code;
+        }
+        if (!this.options.guardLoops) {
             return js;
         }
         const acorn = await this.options.loadParser();

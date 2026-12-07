@@ -153,7 +153,7 @@ test('the log of a request is reduced to short text', () => {
 test('the exercises that use the api have a valid one', async() => {
     const {PRESETS} = await import('../../amd/src/presets.js');
     const withApi = PRESETS.filter((p) => p.api);
-    assert.deepEqual(withApi.map((p) => p.id), ['js_fetch_todo', 'js_fetch_contacts', 'js_fetch_movies']);
+    assert.deepEqual(withApi.map((p) => p.id), ['js_fetch_todo', 'js_fetch_contacts', 'js_fetch_movies', 'react_fetch']);
     for (const p of withApi) {
         const api = normalise({schema: 'weblab-v1', preset: p.id}).api;
         assert.ok(api, p.id);

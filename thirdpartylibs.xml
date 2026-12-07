@@ -72,4 +72,16 @@
       <copyright>Facebook, Inc. and its affiliates</copyright>
     </copyrights>
   </library>
+  <library>
+    <location>thirdparty/sucrase</location>
+    <name>Sucrase</name>
+    <description>Turns JSX into React.createElement calls in the browser, for exercises that use the React pack.</description>
+    <version>3.35.1</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/alangpierce/sucrase</repository>
+    <copyrights>
+      <copyright>2012-2018 various contributors</copyright>
+    </copyrights>
+  </library>
 </libraries>
