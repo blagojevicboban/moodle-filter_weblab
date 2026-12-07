@@ -30,6 +30,7 @@ import {DESIGN_PRESETS, LAYOUT_PRESETS} from './presets_design';
 import {PROG_PRESETS} from './presets_prog';
 import {SITE_PRESETS} from './presets_sites';
 import {MEDIA_PRESETS} from './presets_media';
+import {API_PRESETS} from './presets_api';
 
 /** Preset categories in display order. */
 export const CATEGORIES = ['html', 'css', 'js', 'libs', 'design2', 'prog3'];
@@ -1249,6 +1250,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(html\`<\${Counter} /
     ...DESIGN_PRESETS,
     ...SITE_PRESETS,
     ...MEDIA_PRESETS,
+    ...API_PRESETS,
     ...CANVAS_PRESETS,
     ...LAYOUT_PRESETS,
     ...PROG_PRESETS,

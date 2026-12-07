@@ -3,11 +3,17 @@
 WebLab turns an embedded exercise into a live web programming sandbox: HTML, CSS and JavaScript files in a CodeMirror
 editor with tabs, a preview that updates as you type (Auto-run) or on Run, a Desktop / Tablet / Mobile width switch, a
 Flexbox/Grid layout inspector, a live accessibility checker (seven rules including WCAG contrast), a console, offline
-jQuery, Bootstrap, Tailwind CSS and React packs and 63 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
+jQuery, Bootstrap, Tailwind CSS and React packs and 67 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
 grid help to find out why a page looks the way it does.
 
-**Status: 0.10.1 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
+**Status: 0.12.0 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
 filter also measures the browser checks of `qtype_weblab` (`engine/probe.js`).
+
+## What's New in v0.12.0
+
+- A fake REST API inside the preview (like json-server): fetch and XMLHttpRequest to `/api/...` are answered from memory,
+  with filters, sorting, pages, login with a token, roles and a delay. The panel Network lists the requests. Three new
+  exercises (Fetch: to-do list, contacts, login and roles). See the section REST API below.
 
 ## What's New in v0.11.0
 
@@ -69,6 +75,28 @@ files, 200 KB each, 700 KB together; types png, jpg, gif, webp, mp3, ogg, wav, m
 
 The setting **Allowed hosts** lists hosts (one per line) the preview may load images, audio, video and frames from over
 HTTPS. It is empty by default; nothing else of the policy changes.
+
+## REST API
+
+The configuration of an exercise may have an `api`:
+
+```json
+{"api": {
+  "delay": 300,
+  "data": {"todos": [{"id": 1, "title": "Read", "done": false}]},
+  "auth": {
+    "users": [{"username": "ana", "password": "ana1", "role": "admin"}],
+    "rules": {"todos": {"DELETE": "admin", "POST": "auth"}}
+  }
+}}
+```
+
+`fetch('/api/todos')` and `XMLHttpRequest` to `/api/...` are answered inside the page: `GET /api/todos`, `GET /api/todos/3`,
+`POST`, `PUT`, `PATCH`, `DELETE`, filters `?done=true`, `_gte`, `_lte`, `_ne`, `q`, `_sort`, `_order`, `_limit`, `_page`.
+Statuses: 200, 201, 204, 400, 401, 403, 404, 405, 409. `POST /api/login` with `{username, password}` gives a token for the
+header `Authorization: Bearer ...`; `GET /api/me` says who it is. A rule is `auth` (any logged-in user) or a role (or a
+list of roles) for a method (`*` for all). Limits: 10 resources, 200 items each, 100 KB. The data start again on every run.
+Requests to any other address stay blocked by the policy of the page. The teacher writes the JSON in the dialog.
 
 ## Security of the preview
 

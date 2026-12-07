@@ -36,6 +36,7 @@ import {sitePane} from './ui/site';
 import {isSite, findFile, kindOf, HOME} from './engine/site';
 import {cleanHosts} from './engine/media';
 import {mediaPane} from './ui/media';
+import {apiPane} from './ui/api';
 import {fullscreenButton} from './fullscreen';
 import {attach} from './classlive';
 import {makeZip, exportFiles} from './engine/zip';
@@ -48,11 +49,13 @@ const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'm
     'el_attribute', 'el_page', 'el_library', 'el_line', 'htmlcheck_none', 'htmlcheck_count',
     'readonly', 'confirmdelete', 'filename', 'badfilename', 'fileexists', 'msg_sitetoolarge', 'msg_syntaxfile',
     'msg_nofile', 'msg_extfile', 'msg_external', 'msg_linkloop', 'dialog_ok', 'dialog_cancel', 'msg_dialog', 'msg_dialog_async',
-    'storage_sessioncookie', 'mediatype', 'mediasize', 'mediatotal', 'mediaexists',
+    'storage_sessioncookie', 'mediatype', 'mediasize', 'mediatotal', 'mediaexists', 'apiinvalid',
     ...HTML_RULES.map((rule) => `html_${rule}`)];
 /** A page may follow this many links of its own within LINK_WINDOW_MS, then they are ignored. */
 const LINK_LIMIT = 10;
 const LINK_WINDOW_MS = 3000;
+/** The Network panel keeps this many requests. */
+const API_LOG_MAX = 50;
 /** Wait after the last edit before an automatic run. */
 const AUTORUN_MS = 800;
 let idCounter = 0;
@@ -174,6 +177,7 @@ const downloadZip = (files) => {
  * @param {Function} [options.onChange] called with the files after every edit
  * @param {Object} [options.startFiles] files that Reset goes back to (default: the files of the configuration)
  * @param {boolean} [options.manageMedia=false] the author adds, describes and removes the media files
+ * @param {boolean} [options.manageApi=false] the author edits the fake REST API
  * @param {string[]} [options.allowedHosts] hosts allowed for images, media and frames (default: the filter setting)
  * @param {boolean} [options.manageModes=false] a site: the author sets who can change or see each file
  * @param {string[]|null} [options.allowedLibs] pack ids the site allows (default: the filter setting)
@@ -222,6 +226,9 @@ export const mount = async(element, config, options = {}) => {
     const panel = elementPanel(root.querySelector('[data-region="element"]'));
     const requestPanel = simplePanel(root.querySelector('[data-region="request"]'), 'filter_weblab/request');
     const storagePanel = simplePanel(root.querySelector('[data-region="storage"]'), 'filter_weblab/storage');
+    const networkPanel = simplePanel(root.querySelector('[data-region="network"]'), 'filter_weblab/network');
+    /** Requests the page made to the fake REST API in this run. */
+    let requests = [];
     /** Cookies and storage of the page; they go to the next run, so they survive a click on Run. */
     const emptyData = () => ({cookies: [], local: {}, session: {}});
     let stored = emptyData();
@@ -377,13 +384,6 @@ export const mount = async(element, config, options = {}) => {
                     line('warn', strings.msg_dialog_async);
                 }
                 break;
-            case 'storage':
-                stored = {cookies: event.cookies, local: event.local, session: event.session};
-                showStorage();
-                break;
-            case 'request':
-                requestPanel.show(requestContext(event.request));
-                break;
             case 'element':
                 if (toggles.element) {
                     panel.show(elementContext(event.report, getFiles(), ruleSource));
@@ -403,8 +403,40 @@ export const mount = async(element, config, options = {}) => {
                 });
                 break;
             default:
-                fileEvent(event);
+                if (!panelEvent(event)) {
+                    fileEvent(event);
+                }
                 break;
+        }
+    };
+
+    /**
+     * What the page reports for the panels under the preview.
+     *
+     * @param {Object} event
+     * @returns {boolean} the event was one of them
+     */
+    const panelEvent = (event) => {
+        if (event.type === 'storage') {
+            stored = {cookies: event.cookies, local: event.local, session: event.session};
+            showStorage();
+        } else if (event.type === 'request') {
+            requestPanel.show(requestContext(event.request));
+        } else if (event.type === 'api') {
+            requests = requests.concat(event.entry).slice(-API_LOG_MAX);
+            showNetwork();
+        } else {
+            return false;
+        }
+        return true;
+    };
+
+    const showNetwork = () => {
+        if (requests.length) {
+            networkPanel.show({rows: requests.map((r) => Object.assign({}, r, {hasreqbody: r.reqbody !== '',
+                hasresbody: r.resbody !== ''}))});
+        } else {
+            networkPanel.hide();
         }
     };
 
@@ -424,6 +456,8 @@ export const mount = async(element, config, options = {}) => {
         }
         notice.hidden = true;
         requestPanel.hide();
+        requests = [];
+        showNetwork();
         packs.refused.forEach((id) => line('warn', fill(strings.msg_libunknown, id)));
         let libs = {};
         try {
@@ -436,7 +470,7 @@ export const mount = async(element, config, options = {}) => {
             libs = Object.assign({}, libs, {site: Object.assign({linkmode: cfg.linkmode}, current())});
         }
         const shims = {ok: strings.dialog_ok, cancel: strings.dialog_cancel, seed: stored};
-        libs = Object.assign({}, libs, {media: mediaBox.getMedia(), hosts, shims});
+        libs = Object.assign({}, libs, {media: mediaBox.getMedia(), hosts, shims, api: apiBox.getApi()});
         await sandbox.run(getFiles(), libs);
     };
     const runSafely = (keepConsole = false) => {
@@ -509,6 +543,20 @@ export const mount = async(element, config, options = {}) => {
         media: cfg.media, canChange: !!options.manageMedia, uid, strings, onChange: changed,
     });
 
+    const apiBox = apiPane(root.querySelector('[data-region="api"]'), {
+        api: cfg.api, canChange: !!options.manageApi, uid, strings, onChange: changed,
+    });
+
+    root.addEventListener('click', (e) => {
+        const button = e.target.closest('button[data-action="clearnetwork"], button[data-action="closerequest"]');
+        if (button && button.dataset.action === 'clearnetwork') {
+            requests = [];
+            showNetwork();
+        } else if (button) {
+            requestPanel.hide();
+        }
+    });
+
     root.addEventListener('click', (e) => {
         const button = e.target.closest('button[data-action]');
         if (!button) {
@@ -549,8 +597,6 @@ export const mount = async(element, config, options = {}) => {
             htmlCheck();
         } else if (button.dataset.action === 'export') {
             downloadZip(getFiles());
-        } else if (button.dataset.action === 'closerequest') {
-            requestPanel.hide();
         } else if (button.dataset.action === 'a11y') {
             sandbox.tool('a11y');
         } else if (button.dataset.action === 'clear') {
@@ -577,6 +623,7 @@ export const mount = async(element, config, options = {}) => {
             runSafely();
         },
         getMedia: () => mediaBox.getMedia(),
+        getApi: () => apiBox.getApi(),
         getTabs: () => (site ? pane.getTabs() : Object.assign({}, cfg.tabs)),
         run: () => runSafely(),
         ready: pane.ready,

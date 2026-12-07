@@ -1,0 +1,68 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_weblab/api
+
+    The fake REST API of an exercise: for students the endpoints and the users that can log in, for the author also the
+    JSON of the API to edit.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * uid - unique id prefix of the widget
+    * canchange - the author edits the API
+    * hasapi - the exercise has an API
+    * endpoints - path, count, hasrules, rules
+    * hasusers - at least one user can log in
+    * users - username, password, role
+    * json - the API as formatted JSON
+
+    Example context (json):
+    {
+        "uid": "weblab-1",
+        "canchange": false,
+        "hasapi": true,
+        "endpoints": [{"path": "/api/todos", "count": 3, "hasrules": true, "rules": "POST: admin"}],
+        "hasusers": true,
+        "users": [{"username": "ana", "password": "ana123", "role": "admin"}],
+        "json": "{}"
+    }
+}}
+<details class="weblab-api" {{#canchange}}open{{/canchange}}>
+    <summary>{{#str}}api, filter_weblab{{/str}}</summary>
+    {{#hasapi}}
+    <p class="small text-muted mb-1">{{#str}}apihint, filter_weblab{{/str}}</p>
+    <ul class="list-unstyled mb-1">
+        {{#endpoints}}
+        <li><code>{{path}}</code> <span class="text-muted">({{count}}){{#hasrules}} {{rules}}{{/hasrules}}</span></li>
+        {{/endpoints}}
+    </ul>
+    {{#hasusers}}
+    <p class="small mb-0"><strong>{{#str}}apiusers, filter_weblab{{/str}}</strong> <span class="text-muted">POST /api/login</span></p>
+    <ul class="list-unstyled mb-1">
+        {{#users}}<li><code>{{username}} / {{password}}</code> <span class="text-muted">{{role}}</span></li>{{/users}}
+    </ul>
+    {{/hasusers}}
+    {{/hasapi}}
+    {{#canchange}}
+    <label class="mb-0" for="{{uid}}-apijson">{{#str}}apijson, filter_weblab{{/str}}</label>
+    <textarea class="form-control form-control-sm weblab-api-json" id="{{uid}}-apijson" rows="8" spellcheck="false"
+        data-api-json>{{json}}</textarea>
+    <span class="text-danger" data-region="apierror" role="alert"></span>
+    {{/canchange}}
+</details>

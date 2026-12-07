@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.12.0 (2026120706), 2026-12-07
+
+- Fake REST API in the preview. An exercise may have an api in its configuration: resources with start data, an optional
+  delay and optional users and rules. fetch and XMLHttpRequest calls to /api/... are answered inside the page from memory,
+  like json-server: GET, POST, PUT, PATCH and DELETE, filters (done=true, _gte, _lte, _ne, q), _sort, _order, _limit and
+  _page with the header x-total-count, and the statuses 200, 201, 204, 400, 401, 403, 404, 405 and 409. Nothing is sent
+  to the network and the policy of the page does not change. The data start again on every run.
+- Login and roles: POST /api/login gives a token, GET /api/me tells who it is, and a rule per resource and method asks
+  for any logged-in user or for a role (401 without a token, 403 for the wrong role).
+- New panel Network: every request of the page with method, address, status, time, headers and bodies. The exercise shows
+  its endpoints and users to students; the dialog of the teacher has a field with the API as JSON.
+- Three new exercises: Fetch: to-do list, Fetch: search contacts, and Fetch: login and roles (67 exercises).
 ## 0.11.0 (2026120705), 2026-12-07
 
 - Media files: a teacher adds images (png, jpg, gif, webp), audio (mp3, ogg, wav) and video (mp4, webm) to an

@@ -77,7 +77,9 @@ Grupe „Veb dizajn II (plan 2024)“ i „Veb programiranje III“ postoje od 0
 - tekst stranica preseta preveden kroz lang stringove (komentari „Task:“ se prevode; stranice su na engleskom, jer
   provere mogu da zavise od teksta)
 
-### W7: Lažni REST API u preview-u (`0.12.0`, L) **[dizajn]**
+### W7: Lažni REST API u preview-u (`0.12.0`, L) **[urađeno u 0.12.0 osim qtype provera]**
+
+Urađeno: `api` u konfiguraciji, fetch i XHR, CRUD, filteri, login, uloge, panel „Mreža“, dijalog u tiny-ju, tri preseta. Ostaje: qtype `api_state` i `api_requests` (qtype 0.8.0), pravila po korisniku (vlasnik stavke), CORS/zaglavlja po izboru.
 
 Plan Veb programiranja: „nastavnik unapred pripremi API metode, aplikacije na času samo pozivaju REST API“. Danas je
 `fetch` blokiran (`connect-src` u `default-src 'none'`).

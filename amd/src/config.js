@@ -24,6 +24,7 @@
 import {getPreset} from './presets';
 import {isSite, siteFiles, LINK_MODES} from './engine/site';
 import {normaliseMedia} from './engine/media';
+import {normaliseApi} from './engine/api';
 
 export const SCHEMA = 'weblab-v1';
 export const FILES = ['html', 'css', 'js'];
@@ -32,14 +33,15 @@ export const TAB_MODES = ['editable', 'readonly', 'hidden'];
 export const VIEWPORTS = ['desktop', 'tablet', 'mobile'];
 
 /**
- * The media of a raw configuration as {media} when it has any, otherwise {}.
+ * The media and the api of a raw configuration as {media, api}, leaving out what it does not have.
  *
  * @param {Object} raw
  * @returns {Object}
  */
 const mediaOf = (raw) => {
     const media = normaliseMedia(raw.media);
-    return Object.keys(media).length ? {media} : {};
+    const api = normaliseApi(raw.api);
+    return Object.assign(Object.keys(media).length ? {media} : {}, api ? {api} : {});
 };
 
 /**
@@ -52,6 +54,8 @@ const mediaOf = (raw) => {
  * linkmode, and its tabs are keyed by path.
  *
  * "media" is an optional map path => {data, source} of images, audio and video (see engine/media).
+ *
+ * "api" is an optional fake REST API: {data: {name: [objects]}, delay, auth: {users, rules}} (see engine/api).
  *
  * @param {Object} [input] a partial or invalid configuration
  * @returns {{schema: string, files: Object, tabs: Object, viewport: string, libs: string[], assertions: Array,

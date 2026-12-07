@@ -246,6 +246,19 @@
     word-break: break-all;
 }
 
+.weblab-network-body {
+    margin: 0 0 0.5rem;
+    padding: 0.25rem 0.5rem;
+    max-height: 10rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.weblab-api-json {
+    font-family: monospace;
+}
+
 .weblab-table {
     margin-bottom: 0.5rem;
     word-break: break-word;

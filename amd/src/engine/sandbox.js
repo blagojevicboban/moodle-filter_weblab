@@ -31,6 +31,7 @@ import {toolsSource, A11Y_RULES, A11Y_MAX} from './tools';
 import {loadParser} from './parser';
 import {cleanElement} from './element';
 import {shimsSource, cleanStorage, cleanRequest, DIALOGS} from './shims';
+import {apiSource, cleanApiLog} from './api';
 import {isSite, composePage, siteOversize, HOME} from './site';
 import {inlineMedia, inlineCss, hostSources} from './media';
 
@@ -146,9 +147,11 @@ ${hash ? `document.addEventListener('DOMContentLoaded', function() { scrollToNam
  * @param {number} [maxNodes] largest number of elements the page may have
  * @param {{hash: string}|null} [links] handle the links of a site (null: leave them to the browser)
  * @param {{ok: string, cancel: string, seed: Object}|null} [shims] dialogs, cookies, storage and forms (see engine/shims)
+ * @param {Object|null} [api] the fake REST API of the exercise (normalised, see engine/api)
  * @returns {string} JavaScript source
  */
-export const bridgeSource = (token, loopLimitMs, maxNodes = DEFAULTS.maxNodes, links = null, shims = null) => `(function() {
+export const bridgeSource = (token, loopLimitMs, maxNodes = DEFAULTS.maxNodes, links = null, shims = null,
+    api = null) => `(function() {
 'use strict';
 var token = ${JSON.stringify(token)};
 var target = window.parent;
@@ -204,6 +207,7 @@ var checkNodes = function() {
 ${toolsSource()}
 ${links ? linkSource(links.hash) : ''}
 ${shims ? shimsSource(shims) : ''}
+${api ? apiSource(api) : ''}
 window.addEventListener('message', function(e) {
     if (e.source !== target || !e.data || e.data.weblab !== token) { return; }
     if (e.data.type === 'ping') {
@@ -262,6 +266,7 @@ export const styleElement = (file, css, media = null) => {
  * @param {{hash: string}} [options.links] handle the links of a site
  * @param {{ok: string, cancel: string, seed: Object}} [options.shims] dialogs, cookies, storage and forms
  * @param {string[]} [options.hosts] hosts allowed for images, media and frames
+ * @param {Object} [options.api] the fake REST API (normalised, see engine/api)
  * @param {string} [options.styleName] path of files.css in a site (default style.css); null leaves the style out
  * @returns {string} the srcdoc value
  */
@@ -278,7 +283,7 @@ export const buildSrcdoc = (files, options) => {
         `<meta http-equiv="Content-Security-Policy" content="${buildCsp(options.hosts)}">` +
         '<meta http-equiv="x-dns-prefetch-control" content="off">' +
         `<script>${escapeScript(bridgeSource(options.token, loopLimitMs, options.maxNodes ?? DEFAULTS.maxNodes,
-            options.links, options.shims))}</script>` +
+            options.links, options.shims, options.api))}</script>` +
         (options.beforeScript ? `<script>${escapeScript(options.beforeScript)}</script>` : '') +
         '<meta name="viewport" content="width=device-width, initial-scale=1">' +
         libStyles +
@@ -332,6 +337,10 @@ const PLAIN_EVENTS = {
     dialog: (payload) => ({kind: DIALOGS.includes(payload.kind) ? payload.kind : 'alert', text: String(payload.text).slice(0, 500),
         first: payload.first === true}),
     storage: (payload) => cleanStorage(payload),
+    api: (payload) => {
+        const entry = cleanApiLog(payload);
+        return entry ? {entry} : null;
+    },
     request: (payload) => {
         const request = cleanRequest(payload);
         return request ? {request} : null;
@@ -347,7 +356,8 @@ const PLAIN_EVENTS = {
  * {type: 'a11y', issues: [{rule, element, extra}]}, {type: 'canvas', count} (canvases under the grid),
  * {type: 'element', report} (the element picked by the inspector, see engine/element), {type: 'dialog', kind, text, first}
  * (alert, confirm or prompt; first is true for the first confirm or prompt of a run), {type: 'storage', cookies, local,
- * session} (the data of the page changed) and {type: 'request', request} (a form was submitted, see engine/shims).
+ * session} (the data of the page changed), {type: 'request', request} (a form was submitted, see engine/shims) and
+ * {type: 'api', entry} (a request to the fake REST API, see engine/api).
  *
  * A site (a map of paths, see engine/site) also gives {type: 'link', href} (a link was clicked), {type: 'nofile',
  * href} (a linked file does not exist), {type: 'external', href} (a file from the network is not loaded); 'syntax'
@@ -384,7 +394,8 @@ export class Sandbox {
      * @param {Object} [libs] {scripts: string[], styles: string[], before: string (script before everything else),
      *     after: string (script after the student JS), site: {page, hash, linkmode} (the page of a site to run),
      *     media: the media of the exercise (see engine/media), hosts: hosts allowed for images, media and frames,
-     *     shims: {ok, cancel, seed} (dialogs, cookies and storage inside the page, see engine/shims)}
+     *     shims: {ok, cancel, seed} (dialogs, cookies and storage inside the page, see engine/shims),
+     *     api: the fake REST API of the exercise (see engine/api)}
      * @returns {Promise<boolean>} false when the files were not run (too large, or a newer run started meanwhile)
      */
     async run(files, libs = {}) {
@@ -446,6 +457,7 @@ export class Sandbox {
             beforeScript: libs.before,
             afterScript: libs.after,
             shims: libs.shims,
+            api: libs.api,
             hosts: libs.hosts,
         });
         this.iframe = iframe;
