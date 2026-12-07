@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1 (2026120704), 2026-12-07
+
+- Three new exercises that are sites of several files: External style sheet, Site navigation and Portfolio (63 exercises).
+  Built-in exercises may now be a map of paths; their task comments are translated like those of the other exercises.
+
 ## 0.10.0 (2026120703), 2026-12-07
 
 - alert, confirm and prompt work: the page shows a dialog inside the preview. alert returns at once; confirm and prompt

@@ -7,7 +7,7 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Veb dizajn, II razred** (70 časova vežbi + 30 časova nastave u bloku; str. 34–37) i **Veb programiranje, III razred**
 (klijentski deo; str. 2384+ u tekstu plana). Deo plana koji nije za WebLab vodi se u TODO drugih plugin-a (vidi §6).
 
-Stanje (2026-12-07): `filter_weblab` 0.10.0, `tiny_weblab` 0.4.0, `qtype_weblab` 0.6.0. Urađeno: W5, W4, sajt od više fajlova,
+Stanje (2026-12-07): `filter_weblab` 0.10.1, `tiny_weblab` 0.4.0, `qtype_weblab` 0.6.0. Urađeno: W5, W4, sajt od više fajlova,
 ZIP izvoz (0.8.0), pregled časa / lična kopija / Prati nastavnika (0.7.0), paketi Tailwind i React+htm (0.9.0, 58 vežbi),
 rubrika za ručno ocenjivanje (qtype 0.6.0), W3: `alert`/`confirm`/`prompt`, kolačići i skladište, zahtev forme (0.10.0). Tagovi: filter do v0.6.0, tiny do v0.4.0, qtype do v0.5.0; ZIP-ovi u `dist`.
 Verzije do `0.10.0` su zauzete.
@@ -71,7 +71,6 @@ W3 je urađen u 0.10.0 (dijalozi, kolačići i skladište, zahtev forme). Ostaje
 
 Grupe „Veb dizajn II (plan 2024)“ i „Veb programiranje III“ postoje od 0.5.0. Ostaje ono što čeka druge faze:
 
-- `ui_external_style`, `ui_site_nav`, `ui_portfolio` (sajt od više fajlova; ne zavise od drugih faza, mogu odmah)
 - `ui_my_data` „Moji podaci“ sa avatarom, audio i video zapisom (W2)
 - slanje forme u `ui_quiz_form`, `js_cookies_prefs` (W3)
 - `js_fetch_todo`, `js_fetch_contacts`, `js_fetch_movies` (W7), `react_todo` (W8)

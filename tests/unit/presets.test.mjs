@@ -27,21 +27,29 @@ import {PACKS, PACK_IDS, selectPacks, loadPacks} from '../../amd/src/packs.js';
 import {normalise} from '../../amd/src/config.js';
 import {presetTasks, presetOnly, translateTasks} from '../../amd/src/presettasks.js';
 import {instrument} from '../../amd/src/engine/loopguard.js';
+import {isSite} from '../../amd/src/engine/site.js';
 
 const acorn = createRequire(import.meta.url)('../../thirdparty/acorn/acorn.js');
 const root = new URL('../../', import.meta.url);
 const langKeys = (lang) => new Set([...fs.readFileSync(new URL(`lang/${lang}/filter_weblab.php`, root), 'utf8')
     .matchAll(/\$string\['([^']+)'\]/g)].map((m) => m[1]));
 
-test('sixty presets with unique ids in known categories', () => {
-    assert.equal(PRESETS.length, 60);
+test('sixty-three presets with unique ids in known categories', () => {
+    assert.equal(PRESETS.length, 63);
     assert.equal(new Set(PRESETS.map((p) => p.id)).size, PRESETS.length);
     for (const p of PRESETS) {
         assert.ok(CATEGORIES.includes(p.category), p.id);
         assert.match(p.id, /^[a-z]+(_[a-z]+)+$/);
-        assert.equal(typeof p.files.html, 'string');
-        assert.equal(typeof p.files.css, 'string');
-        assert.equal(typeof p.files.js, 'string');
+        const names = Object.keys(p.files);
+        if (isSite(p.files)) {
+            // The order of a site is the order the widget shows, so that task comments keep their numbers.
+            assert.deepEqual(names, Object.keys(normalise({preset: p.id}).files), p.id);
+            assert.ok(names.every((name) => typeof p.files[name] === 'string'), p.id);
+        } else {
+            assert.equal(typeof p.files.html, 'string');
+            assert.equal(typeof p.files.css, 'string');
+            assert.equal(typeof p.files.js, 'string');
+        }
     }
     assert.equal(getPreset('nothing'), null);
 });
@@ -61,9 +69,11 @@ test('every preset and category has a name in every shipped language', () => {
 
 test('preset JavaScript parses and preset libraries exist', () => {
     for (const p of PRESETS) {
-        if (p.files.js.trim()) {
-            assert.equal(instrument(p.files.js, acorn).ok, true, p.id);
-        }
+        Object.keys(p.files).filter((name) => name === 'js' || name.endsWith('.js')).forEach((name) => {
+            if (p.files[name].trim()) {
+                assert.equal(instrument(p.files[name], acorn).ok, true, `${p.id} ${name}`);
+            }
+        });
         for (const lib of p.libs || []) {
             assert.ok(PACKS[lib], `${p.id}: ${lib}`);
         }
@@ -138,9 +148,11 @@ test('every task comment has a string in every language, the English one equal t
         const files = translateTasks(p.files, tasks.map((t) => lt[t.key]));
         assert.equal(Object.values(files).join('').split('Zadatak: ').length - 1, tasks.length, p.id);
         assert.ok(!Object.values(files).join('').includes('Task:'), p.id);
-        if (files.js.trim()) {
-            assert.equal(instrument(files.js, acorn).ok, true, p.id);
-        }
+        Object.keys(files).filter((name) => name === 'js' || name.endsWith('.js')).forEach((name) => {
+            if (files[name].trim()) {
+                assert.equal(instrument(files[name], acorn).ok, true, `${p.id} ${name}`);
+            }
+        });
     }
 });
 

@@ -28,6 +28,7 @@ import {svgData} from './presetutil';
 import {CANVAS_PRESETS} from './presets_canvas';
 import {DESIGN_PRESETS, LAYOUT_PRESETS} from './presets_design';
 import {PROG_PRESETS} from './presets_prog';
+import {SITE_PRESETS} from './presets_sites';
 
 /** Preset categories in display order. */
 export const CATEGORIES = ['html', 'css', 'js', 'libs', 'design2', 'prog3'];
@@ -1245,6 +1246,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(html\`<\${Counter} /
         },
     },
     ...DESIGN_PRESETS,
+    ...SITE_PRESETS,
     ...CANVAS_PRESETS,
     ...LAYOUT_PRESETS,
     ...PROG_PRESETS,

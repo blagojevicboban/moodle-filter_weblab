@@ -24,7 +24,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {FILES} from './config';
+import {FILES, normalise} from './config';
+import {isSite} from './engine/site';
 import {getPreset} from './presets';
 
 const COMMENT = /<!--\s*Task:[\s\S]*?-->|\/\*\s*Task:[\s\S]*?\*\/|\/\/ Task:.*/g;
@@ -51,7 +52,8 @@ export const presetTasks = (id) => {
     if (!preset) {
         return [];
     }
-    return FILES.flatMap((file) => preset.files[file].match(COMMENT) || [])
+    const files = normalise({preset: id}).files;
+    return Object.keys(files).flatMap((file) => files[file].match(COMMENT) || [])
         .map((comment, i) => ({key: `preset_${id}_task${i ? i + 1 : ''}`, text: textOf(comment)}));
 };
 
@@ -74,7 +76,7 @@ export const presetOnly = (raw) => (raw && typeof raw.preset === 'string' && get
 export const translateTasks = (files, texts) => {
     let i = 0;
     const result = Object.assign({}, files);
-    FILES.forEach((file) => {
+    (isSite(files) ? Object.keys(files) : FILES).forEach((file) => {
         result[file] = String(files[file] || '').replace(COMMENT, (comment) => {
             const text = texts[i++];
             if (!text || BREAKS.test(text) || text === textOf(comment)) {
