@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.1 (2026120707), 2026-12-07
+
+- For the checks of qtype_weblab: the page of an exercise with an API keeps the state, the log of requests and the number
+  of unanswered requests (read by the hidden pages that measure api_state and api_requests). runProbes normalises the
+  api of the question. API probes run in a page of their own and may take up to 12 seconds.
+
 ## 0.12.0 (2026120706), 2026-12-07
 
 - Fake REST API in the preview. An exercise may have an api in its configuration: resources with start data, an optional

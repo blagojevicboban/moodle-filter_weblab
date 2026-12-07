@@ -330,6 +330,9 @@ ${API_CORE}
     var MATCH = /^(?:https?:\\/\\/(?:localhost|127\\.0\\.0\\.1)(?::\\d+)?)?(?:\\.?\\/)?api((?:[\\/?#].*)?)$/;
     var BODY_MAX = ${API_LIMITS.body};
     var logged = 0;
+    // What the checks of qtype_weblab read: the state, the requests made and how many wait for their answer.
+    var hook = {pending: 0, log: [], state: function() { return server.state(); }};
+    Object.defineProperty(window, '__weblabApi', {value: hook});
     var pathOf = function(url) {
         var m = MATCH.exec(String(url));
         return m ? '/api' + m[1] : null;
@@ -348,6 +351,7 @@ ${API_CORE}
     var answer = function(method, path, headers, body, started) {
         var text = typeof body === 'string' ? body.slice(0, BODY_MAX) : (body === undefined || body === null ? '' : String(body));
         var result = server.handle(method, path, headers, text);
+        if (hook.log.length < 200) { hook.log.push({method: method, path: path, status: result.status}); }
         if (logged++ < 1000) {
             post('api', {method: method, url: path, status: result.status, statusText: result.statusText,
                 ms: Date.now() - started, reqHeaders: headers, reqBody: text, resHeaders: result.headers, resBody: result.body});
@@ -366,15 +370,18 @@ ${API_CORE}
         var headers = lower(init.headers || (asked && asked.headers));
         var started = Date.now();
         var signal = init.signal || (asked && asked.signal);
+        hook.pending++;
+        var done = function() { hook.pending--; };
         var body = init.body !== undefined ? Promise.resolve(init.body) :
             (asked && method !== 'GET' && method !== 'HEAD' ? asked.clone().text() : Promise.resolve(''));
-        return body.then(function(text) {
+        return body.catch(function(e) { done(); throw e; }).then(function(text) {
             return new Promise(function(resolve, reject) {
-                var abort = function() { reject(new DOMException('The operation was aborted.', 'AbortError')); };
+                var abort = function() { done(); reject(new DOMException('The operation was aborted.', 'AbortError')); };
                 if (signal && signal.aborted) { abort(); return; }
                 later(function() {
                     if (signal && signal.aborted) { abort(); return; }
                     var result = answer(method, path, headers, text, started);
+                    done();
                     var response = new Response(result.status === 204 ? null : result.body,
                         {status: result.status, statusText: result.statusText, headers: result.headers});
                     resolve(response);
@@ -425,7 +432,9 @@ ${API_CORE}
         if (!s) { return orig.send.apply(this, arguments); }
         var xhr = this;
         var started = Date.now();
+        hook.pending++;
         later(function() {
+            hook.pending--;
             if (s.done) { return; }
             var result = answer(s.method, s.path, s.headers, body, started);
             s.done = true;

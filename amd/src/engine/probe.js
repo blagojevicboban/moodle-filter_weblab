@@ -29,12 +29,22 @@
 import {isSite} from './site';
 import {Sandbox} from './sandbox';
 import {canvasRecorderSource} from './canvas';
+import {normaliseApi} from './api';
 
 /** Width of the hidden frame for each viewport. */
 export const WIDTHS = {desktop: 1200, tablet: 768, mobile: 375};
 
 /** Time one hidden page may take to report. */
 export const PROBE_TIMEOUT_MS = 5000;
+
+/** Probes that click and type first, so each runs in a page of its own. */
+export const INTERACTIVE = ['js_interaction', 'api_state', 'api_requests'];
+
+/** Probes that read the fake REST API of the exercise (see engine/api). */
+const API_TYPES = ['api_state', 'api_requests'];
+
+/** Time one hidden page may take when a probe waits for the answers of the API. */
+export const API_TIMEOUT_MS = 12000;
 
 const NAME = /^[A-Za-z_$][\w$]*$/;
 
@@ -55,7 +65,7 @@ export const groupProbes = (probes) => {
         const viewport = WIDTHS[probe.viewport] ? probe.viewport : 'desktop';
         const page = typeof probe.file === 'string' && probe.file ? {page: probe.file} : {};
         const key = `${viewport} ${page.page || ''}`;
-        if (probe.type === 'js_interaction') {
+        if (INTERACTIVE.includes(probe.type)) {
             groups.push(Object.assign({viewport, items: [{index, probe}]}, page));
         } else {
             if (!shared[key]) {
@@ -77,7 +87,7 @@ export const groupProbes = (probes) => {
 export const probeScript = (items) => {
     // The recorded calls are read first: reading a pixel is a call of the canvas too.
     const order = (probe) => (probe.type === 'canvas_calls' ? 0 : 1);
-    const direct = items.filter(({probe}) => probe.type !== 'js_interaction').sort((a, b) => order(a.probe) - order(b.probe));
+    const direct = items.filter(({probe}) => !INTERACTIVE.includes(probe.type)).sort((a, b) => order(a.probe) - order(b.probe));
     const calls = direct.map(({index, probe}) => {
         const key = JSON.stringify(String(index));
         if (probe.type === 'js_function') {
@@ -130,27 +140,54 @@ var measure = function(probe) {
         return {value: null, error: String(e && e.message || e)};
     }
 };
+var settle = function(then) {
+    var started = Date.now();
+    (function poll() {
+        var api = window.__weblabApi;
+        if (!api || api.pending === 0 || Date.now() - started > 4000) { setTimeout(then, 100); } else { setTimeout(poll, 50); }
+    })();
+};
+var readApi = function(probe) {
+    var api = window.__weblabApi;
+    if (!api) { return {value: null, error: 'the exercise has no API'}; }
+    if (probe.type === 'api_requests') { return {value: clean(api.log.slice(0, 200))}; }
+    var list = api.state()[probe.resource];
+    return Array.isArray(list) ? {value: clean(list.slice(0, 200))} : {value: null, error: 'no resource ' + probe.resource};
+};
 var interact = function(probe, done) {
-    try {
-        probe.actions.forEach(function(action) {
-            var el = document.querySelector(action.selector);
-            if (!el) { throw new Error('no element ' + action.selector); }
-            if (action.type === 'input') {
-                el.value = action.value;
-                el.dispatchEvent(new Event('input', {bubbles: true}));
-                el.dispatchEvent(new Event('change', {bubbles: true}));
-            } else {
-                el.click();
+    if (probe.type !== 'js_interaction') {
+        settle(function() {
+            try {
+                (probe.actions || []).forEach(act);
+            } catch (e) {
+                done({value: null, error: String(e && e.message || e)});
+                return;
             }
+            settle(function() { done(readApi(probe)); });
         });
+        return;
+    }
+    try {
+        probe.actions.forEach(act);
     } catch (e) {
         done({value: null, error: String(e && e.message || e)});
         return;
     }
     setTimeout(function() { done({value: document.querySelectorAll(probe.selector).length}); }, 150);
 };
+var act = function(action) {
+    var el = document.querySelector(action.selector);
+    if (!el) { throw new Error('no element ' + action.selector); }
+    if (action.type === 'input') {
+        el.value = action.value;
+        el.dispatchEvent(new Event('input', {bubbles: true}));
+        el.dispatchEvent(new Event('change', {bubbles: true}));
+    } else {
+        el.click();
+    }
+};
 var run = function() {
-    var items = ${JSON.stringify(items.filter(({probe}) => probe.type === 'js_interaction'))};
+    var items = ${JSON.stringify(items.filter(({probe}) => INTERACTIVE.includes(probe.type)))};
     ${calls}
     if (items.length) {
         interact(items[0].probe, function(result) { out[items[0].index] = result; report(out); });
@@ -176,8 +213,10 @@ if (document.readyState === 'complete') { later(); } else { window.addEventListe
  */
 export const runProbes = async(files, probes, libs = {}, options = {}) => {
     const results = {};
+    // The configuration of a question holds the raw "api"; the bridge needs the normalised one.
+    const run = Object.assign({}, libs, {api: normaliseApi(libs.api)});
     for (const group of groupProbes(probes)) {
-        const measured = await measureGroup(files, group, libs, options);
+        const measured = await measureGroup(files, group, run, options);
         Object.assign(results, measured);
     }
     return results;
@@ -222,7 +261,8 @@ const measureGroup = (files, group, libs, options) => new Promise((resolve) => {
             }
         },
     });
-    timer = setTimeout(() => finish(null, 'timeout'), options.timeoutMs || PROBE_TIMEOUT_MS);
+    const slow = group.items.some(({probe}) => API_TYPES.includes(probe.type));
+    timer = setTimeout(() => finish(null, 'timeout'), options.timeoutMs || (slow ? API_TIMEOUT_MS : PROBE_TIMEOUT_MS));
     const extra = {after: probeScript(group.items)};
     if (group.items.some(({probe}) => probe.type === 'canvas_calls')) {
         extra.before = canvasRecorderSource();

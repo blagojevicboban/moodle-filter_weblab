@@ -105,3 +105,9 @@ test('the script carries no expected values and quotes probe data', () => {
     assert.ok(script.includes(JSON.stringify('"]</script>')));
     assert.doesNotMatch(script, /expected/);
 });
+
+test('API probes run in a page of their own, like interactions', () => {
+    const groups = groupProbes({0: {type: 'dom'}, 1: {type: 'api_state', resource: 'todos'}, 2: {type: 'api_requests'}});
+    assert.equal(groups.length, 3);
+    assert.equal(groups.filter((g) => g.items.length === 1 && g.items[0].probe.type.startsWith('api_')).length, 2);
+});
