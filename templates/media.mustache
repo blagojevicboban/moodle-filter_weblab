@@ -1,0 +1,67 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+{{!
+    @template filter_weblab/media
+
+    The media files of an exercise: for the author a list with source fields, a remove button and a form to add a file;
+    for the student the list of sources.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * uid - unique id prefix of the widget
+    * canchange - the author can add, describe and remove files
+    * items - path, source, data, isimage, isaudio, isvideo, index
+    * hasitems - there is at least one item
+
+    Example context (json):
+    {
+        "uid": "weblab-1",
+        "canchange": true,
+        "hasitems": true,
+        "items": [{"path": "img/a.png", "source": "Own photo", "data": "data:image/png;base64,AAAA", "isimage": true,
+            "isaudio": false, "isvideo": false, "index": 0}]
+    }
+}}
+<details class="weblab-media" {{#canchange}}open{{/canchange}}>
+    <summary>{{#str}}media, filter_weblab{{/str}}</summary>
+    {{#canchange}}
+    <p class="small text-muted mb-1">{{#str}}mediahint, filter_weblab{{/str}}</p>
+    {{/canchange}}
+    <ul class="list-unstyled mb-1">
+        {{#items}}
+        <li class="weblab-media-item" data-media="{{path}}">
+            {{#isimage}}<img src="{{data}}" alt="" class="weblab-media-thumb">{{/isimage}}
+            {{#isaudio}}<audio src="{{data}}" controls class="weblab-media-thumb"></audio>{{/isaudio}}
+            {{#isvideo}}<video src="{{data}}" controls class="weblab-media-thumb"></video>{{/isvideo}}
+            <code>{{path}}</code>
+            {{#canchange}}
+            <label class="mb-0" for="{{uid}}-source-{{index}}">{{#str}}mediasource, filter_weblab{{/str}}</label>
+            <input type="text" class="form-control form-control-sm" id="{{uid}}-source-{{index}}" data-media-source="{{path}}"
+                value="{{source}}" maxlength="200">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-media-remove="{{path}}">{{#str}}mediaremove, filter_weblab{{/str}}</button>
+            {{/canchange}}
+            {{^canchange}}{{#source}}<span class="text-muted">{{source}}</span>{{/source}}{{/canchange}}
+        </li>
+        {{/items}}
+    </ul>
+    {{#canchange}}
+    <label class="btn btn-outline-secondary btn-sm mb-0" for="{{uid}}-mediafile">{{#str}}mediaadd, filter_weblab{{/str}}</label>
+    <input type="file" class="sr-only visually-hidden" id="{{uid}}-mediafile" data-media-file
+        accept=".png,.jpg,.jpeg,.gif,.webp,.mp3,.ogg,.wav,.mp4,.webm">
+    <span class="text-danger" data-region="mediaerror" role="alert"></span>
+    {{/canchange}}
+</details>

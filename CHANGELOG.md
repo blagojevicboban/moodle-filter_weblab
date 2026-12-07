@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.11.0 (2026120705), 2026-12-07
+
+- Media files: a teacher adds images (png, jpg, gif, webp), audio (mp3, ogg, wav) and video (mp4, webm) to an
+  exercise in the dialog of Insert WebLab exercise. Each file has a path (img/photo.png) used in src, poster and url();
+  the preview gets the file as a data URI, so nothing is loaded from the network. At most 12 files, 200 KB each and
+  700 KB together. SVG is not accepted (it can carry script).
+- Every media file has a field Source and licence; the student sees the sources under the exercise. Download .zip
+  writes the media as real files.
+- Setting Allowed hosts for images, media and frames (empty by default): the listed hosts (HTTPS only) are added to
+  img-src, media-src and frame-src of the preview, nothing else. This is the only way an exercise reaches the network;
+  every host lets the code of every exercise send requests to it.
+- New exercise My data (a portrait and a sound; 64 exercises). The configuration has an optional key media.
+- Dialog and class view of tiny_weblab 0.5.0 and qtype_weblab 0.7.0 pass the allowed hosts to the preview.
+
 ## 0.10.1 (2026120704), 2026-12-07
 
 - Three new exercises that are sites of several files: External style sheet, Site navigation and Portfolio (63 exercises).

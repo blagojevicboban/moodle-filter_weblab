@@ -54,6 +54,21 @@ class text_filter extends \core_filters\text_filter {
     }
 
     /**
+     * Hosts the preview may load images, audio, video and frames from (none until the admin lists them).
+     *
+     * @return string[]
+     */
+    public static function allowed_hosts(): array {
+        $hosts = [];
+        foreach (preg_split('/[\s,]+/', strtolower((string) get_config('filter_weblab', 'allowedhosts'))) as $host) {
+            if (preg_match('/^(?:\*\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/D', $host)) {
+                $hosts[$host] = $host;
+            }
+        }
+        return array_values($hosts);
+    }
+
+    /**
      * Load the WebLab viewer AMD module when the text contains an embedded exercise.
      *
      * @param string $text
@@ -73,7 +88,7 @@ class text_filter extends \core_filters\text_filter {
             $work['broadcast'] = has_capability('filter/weblab:broadcast', $context);
             $work['follow'] = !$work['broadcast'];
         }
-        $PAGE->requires->js_call_amd('filter_weblab/viewer', 'init', [self::allowed_libs(), $work]);
+        $PAGE->requires->js_call_amd('filter_weblab/viewer', 'init', [self::allowed_libs(), $work, self::allowed_hosts()]);
         return $text;
     }
 }

@@ -32,4 +32,13 @@ if ($ADMIN->fulltree) {
         array_fill_keys(array_keys(\filter_weblab\text_filter::LIBS), 1),
         \filter_weblab\text_filter::LIBS
     ));
+    $settings->add(new admin_setting_configtextarea(
+        'filter_weblab/allowedhosts',
+        new lang_string('allowedhosts', 'filter_weblab'),
+        new lang_string('allowedhosts_desc', 'filter_weblab'),
+        '',
+        PARAM_RAW,
+        '40',
+        '4'
+    ));
 }

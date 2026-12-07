@@ -9,6 +9,11 @@ grid help to find out why a page looks the way it does.
 **Status: 0.10.1 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
 filter also measures the browser checks of `qtype_weblab` (`engine/probe.js`).
 
+## What's New in v0.11.0
+
+- Media files in an exercise (images, audio, video as data URIs, each with a source), the exercise My data, and the
+  setting Allowed hosts for images, media and frames (empty by default). See the section Media below.
+
 ## What's New in v0.10.1
 
 - Three exercises that are sites of several files: external style sheet, site navigation and portfolio.
@@ -53,6 +58,17 @@ At most 30 files of the types `html`, `css` and `js`, 256 KB each and 1 MB toget
 `<link rel="stylesheet">` and `<script src>` that name a file of the site are written into the page before it runs,
 links between pages open the other page, and nothing is loaded from a URL. With `linkmode` `auto` (default)
 `style.css` and `script.js` are added to a page that does not link them.
+
+## Media
+
+The teacher adds files in the dialog (plugin tiny_weblab). A file gets a path such as `img/photo.png` and is used in
+the page as `<img src="img/photo.png">`, `<audio src="...">`, `<video poster="...">` or `url(...)` in a style sheet (the
+path is relative to the page or the style sheet that holds it). The preview receives the file as a data URI. Limits: 12
+files, 200 KB each, 700 KB together; types png, jpg, gif, webp, mp3, ogg, wav, mp4, webm. A path that JavaScript builds
+(`img.src = 'img/a.png'`) is not replaced yet. Write where each file comes from in the field Source and licence.
+
+The setting **Allowed hosts** lists hosts (one per line) the preview may load images, audio, video and frames from over
+HTTPS. It is empty by default; nothing else of the policy changes.
 
 ## Security of the preview
 

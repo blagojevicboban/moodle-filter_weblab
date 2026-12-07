@@ -23,12 +23,24 @@
 
 import {getPreset} from './presets';
 import {isSite, siteFiles, LINK_MODES} from './engine/site';
+import {normaliseMedia} from './engine/media';
 
 export const SCHEMA = 'weblab-v1';
 export const FILES = ['html', 'css', 'js'];
 export const FILE_NAMES = {html: 'index.html', css: 'style.css', js: 'script.js'};
 export const TAB_MODES = ['editable', 'readonly', 'hidden'];
 export const VIEWPORTS = ['desktop', 'tablet', 'mobile'];
+
+/**
+ * The media of a raw configuration as {media} when it has any, otherwise {}.
+ *
+ * @param {Object} raw
+ * @returns {Object}
+ */
+const mediaOf = (raw) => {
+    const media = normaliseMedia(raw.media);
+    return Object.keys(media).length ? {media} : {};
+};
 
 /**
  * A complete configuration with every field present.
@@ -39,9 +51,11 @@ export const VIEWPORTS = ['desktop', 'tablet', 'mobile'];
  * "files" is either the three files {html, css, js} or a site: a map of paths (see engine/site). Only a site has a
  * linkmode, and its tabs are keyed by path.
  *
+ * "media" is an optional map path => {data, source} of images, audio and video (see engine/media).
+ *
  * @param {Object} [input] a partial or invalid configuration
  * @returns {{schema: string, files: Object, tabs: Object, viewport: string, libs: string[], assertions: Array,
- *     autorun: boolean, linkmode: (string|undefined)}}
+ *     autorun: boolean, linkmode: (string|undefined), media: (Object|undefined)}}
  */
 export const normalise = (input) => {
     let raw = input && typeof input === 'object' ? input : {};
@@ -71,6 +85,7 @@ export const normalise = (input) => {
         assertions: Array.isArray(raw.assertions) ? raw.assertions : [],
         autorun: raw.autorun !== false,
     };
+    Object.assign(config, mediaOf(raw));
     if (site) {
         config.linkmode = LINK_MODES.includes(raw.linkmode) ? raw.linkmode : LINK_MODES[0];
     }

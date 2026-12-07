@@ -47,17 +47,17 @@ Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
 
 - Izvoz ZIP-a je urađen (0.8.0). Ostaje **uvoz** ZIP-a (`index.html` u korenu, najviše 30 fajlova).
 
-### W2: Mediji i ugrađeni sadržaj (`0.11.0`, M) **[dizajn]**
+### W2: Mediji (`0.11.0`) URAĐENO 2026-12-07
 
-- **Slike, audio, video kao fajlovi** sajta (W1): nastavnik i učenik dodaju fajl, u preview-u se služi kao `blob:` URL
-  (CSP to već dozvoljava za `img-src` i `media-src`). Granica veličine po fajlu i ukupno (podešavanje admina). Plan:
-  stranica „Moji podaci“ sa avatarom, audio i video zapisom.
-- **Sadržaj sa udaljenog sajta** (plan: „slike, audio i video … na istom ili udaljenom sajtu“, `iframe`): admin
-  podešavanje `allowedhosts` (prazno podrazumevano). Hostovi sa liste ulaze u `img-src`, `media-src` i `frame-src`
-  CSP-a preview-a; ostalo prikazuje zamenu „blokirano: host nije dozvoljen“. Predlog početne liste za školu:
-  `www.youtube-nocookie.com`, `upload.wikimedia.org`. Ovo menja bezbednosni model, zato dizajn i opcija isključena
-  podrazumevano.
-- **Autorska prava** (plan to naglašava): polje „izvor“ uz dodat fajl, prikazano u stablu fajlova.
+Urađeno: ključ `media` u konfiguraciji (data URI + izvor), dodavanje u dijalogu tiny_weblab, zamena `src`/`poster`/`url()`
+u preview-u, ZIP sa binarnim fajlovima, podešavanje `allowedhosts` (img-src, media-src, frame-src), preset `ui_my_data`.
+Ostaje:
+
+- Putanja koju gradi JavaScript (`img.src = 'img/a.png'`) se ne menja (treba shim na `src` setter).
+- Uređivanje medija u qtype formi (danas samo kroz JSON), qtype provere za medije.
+- Preset sa video fajlom (nema alata za generisanje malog mp4/webm).
+- Poruka „blokirano: host nije dozvoljen“ umesto prazne slike.
+- Prilog iz Moodle fajlova umesto data URI-ja (veće granice).
 
 ### W3 (ostatak)
 

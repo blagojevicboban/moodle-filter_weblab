@@ -34,6 +34,8 @@ import {selectPacks, loadPacks, PACKS} from './packs';
 import {presetOnly, presetTasks, translateTasks} from './presettasks';
 import {sitePane} from './ui/site';
 import {isSite, findFile, kindOf, HOME} from './engine/site';
+import {cleanHosts} from './engine/media';
+import {mediaPane} from './ui/media';
 import {fullscreenButton} from './fullscreen';
 import {attach} from './classlive';
 import {makeZip, exportFiles} from './engine/zip';
@@ -46,7 +48,7 @@ const MESSAGE_KEYS = ['msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'm
     'el_attribute', 'el_page', 'el_library', 'el_line', 'htmlcheck_none', 'htmlcheck_count',
     'readonly', 'confirmdelete', 'filename', 'badfilename', 'fileexists', 'msg_sitetoolarge', 'msg_syntaxfile',
     'msg_nofile', 'msg_extfile', 'msg_external', 'msg_linkloop', 'dialog_ok', 'dialog_cancel', 'msg_dialog', 'msg_dialog_async',
-    'storage_sessioncookie',
+    'storage_sessioncookie', 'mediatype', 'mediasize', 'mediatotal', 'mediaexists',
     ...HTML_RULES.map((rule) => `html_${rule}`)];
 /** A page may follow this many links of its own within LINK_WINDOW_MS, then they are ignored. */
 const LINK_LIMIT = 10;
@@ -56,6 +58,8 @@ const AUTORUN_MS = 800;
 let idCounter = 0;
 /** Pack ids the site allows (set by init() from the filter settings); null allows every pack. */
 let siteAllowedLibs = null;
+/** Hosts the site allows for images, media and frames (set by init() from the filter settings). */
+let siteAllowedHosts = [];
 
 /**
  * Load the strings used by the widget at run time.
@@ -169,6 +173,8 @@ const downloadZip = (files) => {
  * @param {boolean} [options.readOnly=false] no editing (review of a quiz attempt)
  * @param {Function} [options.onChange] called with the files after every edit
  * @param {Object} [options.startFiles] files that Reset goes back to (default: the files of the configuration)
+ * @param {boolean} [options.manageMedia=false] the author adds, describes and removes the media files
+ * @param {string[]} [options.allowedHosts] hosts allowed for images, media and frames (default: the filter setting)
  * @param {boolean} [options.manageModes=false] a site: the author sets who can change or see each file
  * @param {string[]|null} [options.allowedLibs] pack ids the site allows (default: the filter setting)
  * @returns {Promise<Object>} the widget: {getFiles(), getTabs() (the modes of the files), run(), destroy(), ready}
@@ -208,6 +214,7 @@ export const mount = async(element, config, options = {}) => {
 
     const allowed = options.allowedLibs !== undefined ? options.allowedLibs : siteAllowedLibs;
     const packs = selectPacks(cfg.libs, allowed);
+    const hosts = cleanHosts(options.allowedHosts !== undefined ? options.allowedHosts : siteAllowedHosts);
 
     let timer = null;
     /** Tools that stay on over new runs of the page. */
@@ -428,7 +435,8 @@ export const mount = async(element, config, options = {}) => {
             showAddress();
             libs = Object.assign({}, libs, {site: Object.assign({linkmode: cfg.linkmode}, current())});
         }
-        libs = Object.assign({}, libs, {shims: {ok: strings.dialog_ok, cancel: strings.dialog_cancel, seed: stored}});
+        const shims = {ok: strings.dialog_ok, cancel: strings.dialog_cancel, seed: stored};
+        libs = Object.assign({}, libs, {media: mediaBox.getMedia(), hosts, shims});
         await sandbox.run(getFiles(), libs);
     };
     const runSafely = (keepConsole = false) => {
@@ -497,6 +505,10 @@ export const mount = async(element, config, options = {}) => {
         pane = classicPane(root, cfg.files, changed);
     }
 
+    const mediaBox = mediaPane(root.querySelector('[data-region="media"]'), {
+        media: cfg.media, canChange: !!options.manageMedia, uid, strings, onChange: changed,
+    });
+
     root.addEventListener('click', (e) => {
         const button = e.target.closest('button[data-action]');
         if (!button) {
@@ -564,6 +576,7 @@ export const mount = async(element, config, options = {}) => {
             at = 0;
             runSafely();
         },
+        getMedia: () => mediaBox.getMedia(),
         getTabs: () => (site ? pane.getTabs() : Object.assign({}, cfg.tabs)),
         run: () => runSafely(),
         ready: pane.ready,
@@ -642,8 +655,12 @@ const withWork = async(element, config, work) => {
  *
  * @param {string[]|null} [allowedLibs] pack ids allowed by the filter settings (null or missing: all)
  * @param {Object} [work] the class view and follow the teacher: {contextid, share, view, broadcast, follow}
+ * @param {string[]|null} [allowedHosts] hosts allowed for images, media and frames in the preview (the filter setting)
  */
-export const init = (allowedLibs = null, work = {}) => {
+export const init = (allowedLibs = null, work = {}, allowedHosts = null) => {
+    if (Array.isArray(allowedHosts)) {
+        siteAllowedHosts = allowedHosts;
+    }
     if (Array.isArray(allowedLibs)) {
         siteAllowedLibs = allowedLibs;
     }

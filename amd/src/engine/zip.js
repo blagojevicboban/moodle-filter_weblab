@@ -24,6 +24,7 @@
 
 // The zip format is defined in bits: the CRC-32 and the DOS date and time need bitwise operators.
 /* eslint-disable no-bitwise */
+import {dataToBytes} from './media';
 import {isSite, fromClassic, HOME, AUTO_STYLE, AUTO_SCRIPT} from './site';
 
 let table = null;
@@ -55,7 +56,7 @@ export const crc32 = (bytes) => {
 /**
  * Pack text files into a zip archive.
  *
- * @param {Object} files path => text
+ * @param {Object} files path => text (or Uint8Array for a binary file)
  * @param {Date} [date] the modification time written for every file
  * @returns {Uint8Array}
  */
@@ -72,7 +73,7 @@ export const makeZip = (files, date = new Date()) => {
     };
     Object.keys(files).forEach((path) => {
         const name = encoder.encode(path);
-        const data = encoder.encode(String(files[path]));
+        const data = files[path] instanceof Uint8Array ? files[path] : encoder.encode(String(files[path]));
         const crc = crc32(data);
         const local = new DataView(new ArrayBuffer(30));
         const fields = [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, time, 2], [12, day, 2], [14, crc, 4],
@@ -109,11 +110,16 @@ export const makeZip = (files, date = new Date()) => {
  *
  * @param {Object} files {html, css, js} or a map of paths
  * @param {string} [title]
+ * @param {Object} [media] path => {data} of the media files, written as binary files
  * @returns {Object} path => text
  */
-export const exportFiles = (files, title = 'WebLab') => {
+export const exportFiles = (files, title = 'WebLab', media = {}) => {
+    const binary = {};
+    Object.keys(media).forEach((path) => {
+        binary[path] = dataToBytes(media[path].data);
+    });
     if (isSite(files)) {
-        return Object.assign({}, files);
+        return Object.assign({}, files, binary);
     }
     const plain = fromClassic(files);
     const escaped = String(title).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -121,5 +127,5 @@ export const exportFiles = (files, title = 'WebLab') => {
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
         `<title>${escaped}</title>\n<link rel="stylesheet" href="${AUTO_STYLE}">\n</head>\n<body>\n` +
         `${plain[HOME]}\n<script src="${AUTO_SCRIPT}"></script>\n</body>\n</html>\n`;
-    return {[HOME]: page, [AUTO_STYLE]: plain[AUTO_STYLE], [AUTO_SCRIPT]: plain[AUTO_SCRIPT]};
+    return Object.assign({[HOME]: page, [AUTO_STYLE]: plain[AUTO_STYLE], [AUTO_SCRIPT]: plain[AUTO_SCRIPT]}, binary);
 };

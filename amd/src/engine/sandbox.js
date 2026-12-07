@@ -32,10 +32,26 @@ import {loadParser} from './parser';
 import {cleanElement} from './element';
 import {shimsSource, cleanStorage, cleanRequest, DIALOGS} from './shims';
 import {isSite, composePage, siteOversize, HOME} from './site';
+import {inlineMedia, inlineCss, hostSources} from './media';
 
 /** The policy of every preview page. default-src 'none' also covers connect-src, frame-src, worker-src and object-src. */
 export const CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; " +
     "media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
+
+/**
+ * The policy with the hosts the admin allows for images, media and frames (none by default).
+ *
+ * @param {string[]} [hosts] clean hosts (see engine/media cleanHosts)
+ * @returns {string}
+ */
+export const buildCsp = (hosts = []) => {
+    if (!hosts.length) {
+        return CSP;
+    }
+    const list = hostSources(hosts);
+    return CSP.replace('img-src data: blob:', `img-src data: blob: ${list}`)
+        .replace('media-src data: blob:', `media-src data: blob: ${list}`) + `; frame-src ${list}`;
+};
 
 /**
  * Sandbox flags of the preview iframe: scripts, and forms (without allow-forms the browser never fires the submit event, so
@@ -245,6 +261,7 @@ export const styleElement = (file, css, media = null) => {
  * @param {string} [options.afterScript] script that runs after the student JS (measurements of the checks)
  * @param {{hash: string}} [options.links] handle the links of a site
  * @param {{ok: string, cancel: string, seed: Object}} [options.shims] dialogs, cookies, storage and forms
+ * @param {string[]} [options.hosts] hosts allowed for images, media and frames
  * @param {string} [options.styleName] path of files.css in a site (default style.css); null leaves the style out
  * @returns {string} the srcdoc value
  */
@@ -258,7 +275,7 @@ export const buildSrcdoc = (files, options) => {
     // The CSP meta element must be the first element: nothing the student writes can come before it. The bridge
     // follows at once, so it runs before any library or student script.
     return '<!DOCTYPE html><html><head>' +
-        `<meta http-equiv="Content-Security-Policy" content="${CSP}">` +
+        `<meta http-equiv="Content-Security-Policy" content="${buildCsp(options.hosts)}">` +
         '<meta http-equiv="x-dns-prefetch-control" content="off">' +
         `<script>${escapeScript(bridgeSource(options.token, loopLimitMs, options.maxNodes ?? DEFAULTS.maxNodes,
             options.links, options.shims))}</script>` +
@@ -366,16 +383,25 @@ export class Sandbox {
      * @param {Object} files {html, css, js} or the map of paths of a site
      * @param {Object} [libs] {scripts: string[], styles: string[], before: string (script before everything else),
      *     after: string (script after the student JS), site: {page, hash, linkmode} (the page of a site to run),
+     *     media: the media of the exercise (see engine/media), hosts: hosts allowed for images, media and frames,
      *     shims: {ok, cancel, seed} (dialogs, cookies and storage inside the page, see engine/shims)}
      * @returns {Promise<boolean>} false when the files were not run (too large, or a newer run started meanwhile)
      */
     async run(files, libs = {}) {
         this.stop();
         const id = ++this.runs;
-        const page = isSite(files) ? await this.preparePage(files, libs.site || {}, id) :
+        const media = libs.media || {};
+        const page = isSite(files) ? await this.preparePage(files, libs.site || {}, id, media) :
             await this.prepareFiles(files, id);
         if (!page) {
             return false;
+        }
+        if (!isSite(files)) {
+            page.files.html = inlineMedia(page.files.html, HOME, media);
+            page.files.css = inlineCss(page.files.css, 'style.css', media);
+        } else {
+            page.files.html = inlineMedia(page.files.html, (libs.site || {}).page || HOME, media);
+            page.files.css = inlineCss(page.files.css, page.styleName || 'style.css', media);
         }
         this.token = newToken();
         const iframe = document.createElement('iframe');
@@ -420,6 +446,7 @@ export class Sandbox {
             beforeScript: libs.before,
             afterScript: libs.after,
             shims: libs.shims,
+            hosts: libs.hosts,
         });
         this.iframe = iframe;
         this.container.appendChild(iframe);
@@ -475,9 +502,10 @@ export class Sandbox {
      * @param {Object} files the site
      * @param {{page: string, hash: string, linkmode: string}} site
      * @param {number} id
+     * @param {Object} [media] the media of the exercise
      * @returns {Promise<Object|null>} {files, links, styleName}, or null when the page is not run
      */
-    async preparePage(files, site, id) {
+    async preparePage(files, site, id, media = {}) {
         const big = siteOversize(files);
         if (big) {
             this.emit({type: 'toolarge', file: big.file});
@@ -488,7 +516,7 @@ export class Sandbox {
         // The page is composed with placeholders first: adding loop protection has to wait for the parser.
         const mark = `weblab-script-${newToken()}-`;
         const composed = composePage(files, page, site.linkmode, {
-            style: styleElement,
+            style: (path, css, query) => styleElement(path, inlineCss(css, path, media), query),
             script: (path) => `${mark}${scripts.push(path) - 1};`,
         });
         let html = composed.html;
