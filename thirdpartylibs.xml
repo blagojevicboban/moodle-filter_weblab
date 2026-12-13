@@ -73,6 +73,18 @@
     </copyrights>
   </library>
   <library>
+    <location>thirdparty/packs/vue</location>
+    <name>Vue</name>
+    <description>Library pack (Vue 3.5.47, global production build with the template compiler) that exercises can load into the preview.</description>
+    <version>3.5.47</version>
+    <license>MIT</license>
+    <licenseversion></licenseversion>
+    <repository>https://github.com/vuejs/core</repository>
+    <copyrights>
+      <copyright>Yuxi (Evan) You and Vue contributors</copyright>
+    </copyrights>
+  </library>
+  <library>
     <location>thirdparty/sucrase</location>
     <name>Sucrase</name>
     <description>Turns JSX into React.createElement calls in the browser, for exercises that use the React pack.</description>

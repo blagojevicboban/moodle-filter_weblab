@@ -38,6 +38,7 @@ class text_filter extends \core_filters\text_filter {
         'bootstrap' => 'Bootstrap 5.3.9',
         'tailwind' => 'Tailwind CSS 4.3.5',
         'react' => 'React with htm 18.3.1',
+        'vue' => 'Vue 3.5.47',
     ];
 
     /**

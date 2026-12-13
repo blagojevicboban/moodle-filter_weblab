@@ -34,6 +34,13 @@ export const PACKS = {
         scripts: ['bootstrap/bootstrap.bundle.min.js'],
     },
     tailwind: {name: 'Tailwind CSS', version: '4.3.5', styles: [], scripts: ['tailwind/tailwind.min.js']},
+    vue: {
+        name: 'Vue',
+        eval: true,
+        version: '3.5.47',
+        styles: [],
+        scripts: ['vue/vue.global.prod.js'],
+    },
     react: {
         name: 'React with htm',
         jsx: true,
@@ -92,20 +99,22 @@ const readFile = (path, fetchText) => {
  *
  * @param {string[]} ids pack ids (already selected)
  * @param {Function} [fetchText]
- * @returns {Promise<{styles: string[], scripts: string[], jsx: boolean}>}
+ * @returns {Promise<{styles: string[], scripts: string[], jsx: boolean, eval: boolean}>}
  */
 export const loadPacks = async(ids, fetchText) => {
     const styles = [];
     const scripts = [];
     let jsx = false;
+    let needsEval = false;
     for (const id of ids) {
         const pack = PACKS[id];
         if (!pack) {
             continue;
         }
         jsx = jsx || Boolean(pack.jsx);
+        needsEval = needsEval || Boolean(pack.eval);
         styles.push(...await Promise.all(pack.styles.map((p) => readFile(p, fetchText))));
         scripts.push(...await Promise.all(pack.scripts.map((p) => readFile(p, fetchText))));
     }
-    return {styles, scripts, jsx};
+    return {styles, scripts, jsx, eval: needsEval};
 };

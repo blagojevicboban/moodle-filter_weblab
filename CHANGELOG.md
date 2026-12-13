@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 (2026120716), 2026-12-13
+
+- New library pack Vue 3.5.47 (the global build with the template compiler, offline) and three exercises: Vue: counter, Vue: to-do list, Vue: movies from an API. A page that loads the pack gets `'unsafe-eval'` in its `script-src`, because Vue compiles the templates of the HTML with `new Function`; the preview has no network and an opaque origin, and a page without the pack keeps the strict policy. 74 exercises.
+
 ## 0.16.0 (2026120715), 2026-12-13
 
 - Fake REST API: the rule `owner` (a user sees and changes only the items with their name in `owner`; `["admin", "owner"]` gives an admin everything), and `headers` that are added to every response (for example `Access-Control-Allow-Origin`).

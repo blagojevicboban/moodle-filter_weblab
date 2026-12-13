@@ -3,7 +3,7 @@
 WebLab turns an embedded exercise into a live web programming sandbox: HTML, CSS and JavaScript files in a CodeMirror
 editor with tabs, a preview that updates as you type (Auto-run) or on Run, a Desktop / Tablet / Mobile width switch, a
 Flexbox/Grid layout inspector, a live accessibility checker (seven rules including WCAG contrast), a console, offline
-jQuery, Bootstrap, Tailwind CSS and React packs and 71 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
+jQuery, Bootstrap, Tailwind CSS, React and Vue packs and 74 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
 grid help to find out why a page looks the way it does.
 
 **Status: 0.14.3 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
@@ -129,6 +129,8 @@ Requests to any other address stay blocked by the policy of the page. The teache
 
 ## Security of the preview
 
+- A page that loads the Vue pack also gets `'unsafe-eval'` in `script-src`: Vue compiles the templates of the HTML with
+  `new Function`. The page still has no network and an opaque origin; a page without that pack keeps the strict policy.
 - The preview is an iframe with `sandbox="allow-scripts allow-forms"` only: an opaque origin, so student code cannot
   reach Moodle cookies, the Moodle page or its storage, and cannot open popups. `allow-forms` is there so that the
   `submit` event fires; a form still reaches nothing (`form-action 'none'`, and the bridge cancels the event and shows

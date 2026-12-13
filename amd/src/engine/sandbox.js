@@ -41,17 +41,21 @@ export const CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'u
     "media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'";
 
 /**
- * The policy with the hosts the admin allows for images, media and frames (none by default).
+ * The policy with the hosts the admin allows for images, media and frames (none by default). A pack that compiles templates
+ * in the page (Vue) also gets 'unsafe-eval' for scripts: the page has no network and an opaque origin, so this adds nothing
+ * the student code cannot already do with inline scripts.
  *
  * @param {string[]} [hosts] clean hosts (see engine/media cleanHosts)
+ * @param {boolean} [allowEval] allow new Function() in the page
  * @returns {string}
  */
-export const buildCsp = (hosts = []) => {
+export const buildCsp = (hosts = [], allowEval = false) => {
+    const base = allowEval ? CSP.replace("script-src 'unsafe-inline'", "script-src 'unsafe-inline' 'unsafe-eval'") : CSP;
     if (!hosts.length) {
-        return CSP;
+        return base;
     }
     const list = hostSources(hosts);
-    return CSP.replace('img-src data: blob:', `img-src data: blob: ${list}`)
+    return base.replace('img-src data: blob:', `img-src data: blob: ${list}`)
         .replace('media-src data: blob:', `media-src data: blob: ${list}`) + `; frame-src ${list}`;
 };
 
@@ -296,6 +300,7 @@ export const styleElement = (file, css, media = null) => {
  * @param {{hash: string}} [options.links] handle the links of a site
  * @param {{ok: string, cancel: string, seed: Object}} [options.shims] dialogs, cookies, storage and forms
  * @param {string[]} [options.hosts] hosts allowed for images, media and frames
+ * @param {boolean} [options.allowEval] the page may compile templates (a pack with eval: true)
  * @param {string} [options.mediaShim] script that swaps the media paths written by the JavaScript (engine/media)
  * @param {Object} [options.api] the fake REST API (normalised, see engine/api)
  * @param {string} [options.styleName] path of files.css in a site (default style.css); null leaves the style out
@@ -311,7 +316,7 @@ export const buildSrcdoc = (files, options) => {
     // The CSP meta element must be the first element: nothing the student writes can come before it. The bridge
     // follows at once, so it runs before any library or student script.
     return '<!DOCTYPE html><html><head>' +
-        `<meta http-equiv="Content-Security-Policy" content="${buildCsp(options.hosts)}">` +
+        `<meta http-equiv="Content-Security-Policy" content="${buildCsp(options.hosts, options.allowEval)}">` +
         '<meta http-equiv="x-dns-prefetch-control" content="off">' +
         `<script>${escapeScript(bridgeSource(options.token, loopLimitMs, options.maxNodes ?? DEFAULTS.maxNodes,
             options.links, options.shims, options.api))}</script>` +
@@ -492,6 +497,7 @@ export class Sandbox {
             shims: libs.shims,
             api: libs.api,
             hosts: libs.hosts,
+            allowEval: Boolean(libs.eval),
             mediaShim: mediaShimSource(media, isSite(files) ? (libs.site || {}).page || HOME : HOME),
         });
         this.iframe = iframe;
