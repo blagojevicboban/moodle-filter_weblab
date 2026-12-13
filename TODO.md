@@ -16,6 +16,8 @@ Pravilo: preview ostaje izolovan (`sandbox="allow-scripts"`, CSP bez mreže). Sv
 **[dizajn]** i traži odobrenje maintainera pre koda. Kod, README i CHANGELOG na engleskom; novi stringovi idu u `en`,
 `sr_lt`, `sr_cr`.
 
+
+**Odluka (2026-12-13): podela sa CodeLab-om.** WebLab je glavni plugin za ozbiljnu nastavu veba (sajt od više fajlova, DOM, React, Tailwind, REST, rubrika); CodeLab Web Lab ostaje uvodni nivo (jedan zadatak, jsdom na runner-u) bez novih veb funkcija. Preostalo: rečenica o podeli u Marketplace opisu.
 ---
 
 ## 1. Pokrivenost plana Veb dizajna
