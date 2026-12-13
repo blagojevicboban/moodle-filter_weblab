@@ -40,10 +40,15 @@ export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
 const NAME = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
 
+/** Response headers the teacher may not set: the server decides the type and the cookies. */
+const FORBIDDEN_HEADERS = ['content-type', 'content-length', 'set-cookie', 'location', 'x-total-count'];
+const HEADER_NAME = /^[A-Za-z][A-Za-z0-9-]{0,39}$/;
+
 const word = (value, max = 40) => String(value === undefined || value === null ? '' : value).slice(0, max);
 
 /**
- * The rules of a resource: method => "public", "auth" (anyone logged in) or a role (or a list of roles).
+ * The rules of a resource: method => "public", "auth" (anyone logged in), a role (or a list of roles) or "owner" (the
+ * item has the field "owner" with the name of the user; "owner" may be listed with roles: ["admin", "owner"]).
  *
  * @param {*} raw
  * @returns {Object}
@@ -68,10 +73,30 @@ const cleanRules = (raw) => {
 };
 
 /**
+ * The response headers the teacher sets: a few plain text headers, lower-case names.
+ *
+ * @param {*} raw {name: value}
+ * @returns {Object}
+ */
+const cleanHeaders = (raw) => {
+    const headers = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        return headers;
+    }
+    for (const name of Object.keys(raw).filter((key) => HEADER_NAME.test(key) && !FORBIDDEN_HEADERS.includes(key.toLowerCase()) &&
+            typeof raw[key] === 'string').slice(0, 10)) {
+        headers[name.toLowerCase()] = word(raw[name], 200).replace(/[\r\n]/g, ' ');
+    }
+    return headers;
+};
+
+/**
  * The "api" of a configuration, reduced to what the fake server understands.
  *
- * @param {*} raw {data: {name: [objects]}, delay: ms, auth: {users: [{username, password, role}], rules: {name: {GET: ...}}}}
- * @returns {{data: Object, delay: number, auth: {users: Array, rules: Object}}|null} null when there is no resource
+ * @param {*} raw {data: {name: [objects]}, delay: ms, headers: {name: value},
+ *     auth: {users: [{username, password, role}], rules: {name: {GET: ...}}}}
+ * @returns {{data: Object, delay: number, headers: Object, auth: {users: Array, rules: Object}}|null} null when there is no
+ *     resource; headers are added to every response (for example Access-Control-Allow-Origin)
  */
 export const normaliseApi = (raw) => {
     if (!raw || typeof raw !== 'object' || !raw.data || typeof raw.data !== 'object' || Array.isArray(raw.data)) {
@@ -102,7 +127,7 @@ export const normaliseApi = (raw) => {
         }
     }
     const delay = Math.max(0, Math.min(API_LIMITS.delay, Math.round(Number(raw.delay)) || 0));
-    return {data, delay, auth: {users, rules}};
+    return {data, delay, headers: cleanHeaders(raw.headers), auth: {users, rules}};
 };
 
 /**
@@ -140,6 +165,7 @@ export const API_CORE = `function createApi(spec) {
     });
     var reply = function(status, body, extra) {
         var headers = {};
+        Object.keys(spec.headers || {}).forEach(function(k) { headers[k] = spec.headers[k]; });
         if (body !== undefined) { headers['content-type'] = 'application/json; charset=utf-8'; }
         Object.keys(extra || {}).forEach(function(k) { headers[k] = extra[k]; });
         return {status: status, statusText: TEXTS[status] || '', headers: headers,
@@ -156,7 +182,9 @@ export const API_CORE = `function createApi(spec) {
         if (rule === undefined) { return null; }
         var user = userOf(headers);
         if (!user) { return fail(401, 'Authentication required'); }
-        if (rule === 'auth' || [].concat(rule).indexOf(user.role) >= 0) { return null; }
+        var allowed = [].concat(rule);
+        if (allowed.indexOf('auth') >= 0 || allowed.indexOf(user.role) >= 0) { return null; }
+        if (allowed.indexOf('owner') >= 0) { return {owner: user.username}; }
         return fail(403, 'The role ' + user.role + ' may not use ' + method + ' on /api/' + name);
     };
     var decode = function(text) {
@@ -255,14 +283,19 @@ export const API_CORE = `function createApi(spec) {
             return fail(404, 'Not found: ' + path);
         }
         var denied = check(name, method, headers);
-        if (denied) { return denied; }
+        if (denied && denied.status) { return denied; }
+        var only = denied ? denied.owner : null;
         var id = segments[1];
         if (id === undefined) {
-            if (method === 'GET') { return list(name, pairs); }
+            if (method === 'GET') {
+                if (only !== null) { pairs = pairs.filter(function(p) { return p[0] !== 'owner'; }).concat([['owner', only]]); }
+                return list(name, pairs);
+            }
             if (method !== 'POST') { return fail(405); }
             var created = parse(text);
             if (!created) { return fail(400, 'The body must be a JSON object'); }
             if (data[name].length >= LIMIT_GROWN) { return fail(400, 'Too many items'); }
+            if (only !== null) { created.owner = only; }
             if (created.id === undefined) { created.id = nextId(name); }
             else if (find(name, String(created.id)) >= 0) { return fail(409, 'The id ' + created.id + ' exists'); }
             data[name].push(created);
@@ -271,6 +304,9 @@ export const API_CORE = `function createApi(spec) {
         var at = find(name, id);
         if (method === 'POST') { return fail(405); }
         if (at < 0) { return fail(404, 'Not found: ' + path); }
+        if (only !== null && data[name][at].owner !== only) {
+            return fail(403, 'Only the owner may use ' + method + ' on this item');
+        }
         if (method === 'GET') { return reply(200, data[name][at]); }
         if (method === 'DELETE') { data[name].splice(at, 1); return reply(204); }
         var body = parse(text);
@@ -279,6 +315,7 @@ export const API_CORE = `function createApi(spec) {
         var next = method === 'PUT' ? {} : old;
         Object.keys(body).forEach(function(k) { next[k] = body[k]; });
         next.id = old.id;
+        if (only !== null) { next.owner = only; }
         data[name][at] = next;
         return reply(200, next);
     };

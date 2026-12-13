@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.0 (2026120715), 2026-12-13
+
+- Fake REST API: the rule `owner` (a user sees and changes only the items with their name in `owner`; `["admin", "owner"]` gives an admin everything), and `headers` that are added to every response (for example `Access-Control-Allow-Origin`).
+
 ## 0.15.0 (2026120714), 2026-12-13
 
 - Import .zip also reads the picture, sound and video files of the archive when the author edits the exercise (the dialog of tiny_weblab): they become media files within the usual limits (12 files, 200 KB each, 700 KB together); files over a limit are listed as not imported. Students still cannot add media.

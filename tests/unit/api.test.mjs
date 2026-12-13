@@ -172,3 +172,39 @@ test('the api is part of the bridge only when the exercise has one', () => {
     assert.equal(doc.split('</script>').length - 1, 1);
     assert.ok(doc.includes('<\/script>'));
 });
+
+const OWN = {
+    data: {notes: [{id: 1, text: 'ana 1', owner: 'ana'}, {id: 2, text: 'ivo 1', owner: 'ivo'}]},
+    headers: {'Access-Control-Allow-Origin': 'https://school.test', 'X-Total-Count': 'no', 'Set-Cookie': 'a=b', 'bad name': 'x'},
+    auth: {
+        users: [{username: 'ana', password: 'a', role: 'user'}, {username: 'ivo', password: 'i', role: 'user'},
+            {username: 'root', password: 'r', role: 'admin'}],
+        rules: {notes: {'*': ['admin', 'owner']}},
+    },
+};
+
+test('the rule owner: a user sees and changes only the items that carry the name', () => {
+    const {call} = make(OWN);
+    const token = (name, pass) => ({authorization: `Bearer ${call('POST', '/api/login', {username: name, password: pass}).json.token}`});
+    const ana = token('ana', 'a');
+    assert.equal(call('GET', '/api/notes').status, 401);
+    assert.deepEqual(call('GET', '/api/notes', undefined, ana).json.map((n) => n.id), [1]);
+    assert.deepEqual(call('GET', '/api/notes?owner=ivo', undefined, ana).json.map((n) => n.id), [1]);
+    assert.equal(call('GET', '/api/notes/2', undefined, ana).status, 403);
+    assert.equal(call('DELETE', '/api/notes/2', undefined, ana).status, 403);
+    assert.equal(call('PATCH', '/api/notes/1', {text: 'x', owner: 'ivo'}, ana).json.owner, 'ana');
+    assert.equal(call('PUT', '/api/notes/1', {text: 'y'}, ana).json.owner, 'ana');
+    const made = call('POST', '/api/notes', {text: 'new', owner: 'ivo'}, ana);
+    assert.equal(made.status, 201);
+    assert.equal(made.json.owner, 'ana');
+    assert.equal(call('DELETE', '/api/notes/1', undefined, ana).status, 204);
+    assert.equal(call('GET', '/api/notes', undefined, token('root', 'r')).json.length, 2);
+    assert.equal(call('DELETE', '/api/notes/2', undefined, token('root', 'r')).status, 204);
+});
+
+test('response headers set by the teacher are added, the reserved ones are not', () => {
+    const {call} = make(OWN);
+    const answer = call('GET', '/api/notes');
+    assert.equal(answer.headers['access-control-allow-origin'], 'https://school.test');
+    assert.equal(Object.keys(answer.headers).filter((k) => !['access-control-allow-origin', 'content-type'].includes(k)).length, 0);
+});

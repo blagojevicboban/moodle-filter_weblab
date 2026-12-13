@@ -120,7 +120,11 @@ The configuration of an exercise may have an `api`:
 `POST`, `PUT`, `PATCH`, `DELETE`, filters `?done=true`, `_gte`, `_lte`, `_ne`, `q`, `_sort`, `_order`, `_limit`, `_page`.
 Statuses: 200, 201, 204, 400, 401, 403, 404, 405, 409. `POST /api/login` with `{username, password}` gives a token for the
 header `Authorization: Bearer ...`; `GET /api/me` says who it is. A rule is `auth` (any logged-in user) or a role (or a
-list of roles) for a method (`*` for all). Limits: 10 resources, 200 items each, 100 KB. The data start again on every run.
+list of roles) for a method (`*` for all). The rule `owner` (alone or with roles, `["admin", "owner"]`) lets a logged-in
+user use only the items whose field `owner` is their name: the list shows only those, other items answer 403, `POST` writes
+the name into `owner`, `PUT` and `PATCH` cannot change it. `headers` (for example
+`{"Access-Control-Allow-Origin": "https://school.test"}`) are added to every response and show in the Network panel (not
+`Content-Type`, `Content-Length`, `Set-Cookie`, `Location`, `X-Total-Count`). Limits: 10 resources, 200 items each, 100 KB. The data start again on every run.
 Requests to any other address stay blocked by the policy of the page. The teacher writes the JSON in the dialog.
 
 ## Security of the preview
