@@ -47,7 +47,7 @@ const langKeys = (lang) => new Set([...fs.readFileSync(new URL(`lang/${lang}/fil
     .matchAll(/\$string\['([^']+)'\]/g)].map((m) => m[1]));
 
 test('seventy presets with unique ids in known categories', () => {
-    assert.equal(PRESETS.length, 70);
+    assert.equal(PRESETS.length, 71);
     assert.equal(new Set(PRESETS.map((p) => p.id)).size, PRESETS.length);
     for (const p of PRESETS) {
         assert.ok(CATEGORIES.includes(p.category), p.id);

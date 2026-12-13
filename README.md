@@ -3,7 +3,7 @@
 WebLab turns an embedded exercise into a live web programming sandbox: HTML, CSS and JavaScript files in a CodeMirror
 editor with tabs, a preview that updates as you type (Auto-run) or on Run, a Desktop / Tablet / Mobile width switch, a
 Flexbox/Grid layout inspector, a live accessibility checker (seven rules including WCAG contrast), a console, offline
-jQuery, Bootstrap, Tailwind CSS and React packs and 70 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
+jQuery, Bootstrap, Tailwind CSS and React packs and 71 built-in exercises. An element inspector, an HTML check that underlines the problems in the editor and a canvas coordinate
 grid help to find out why a page looks the way it does.
 
 **Status: 0.14.3 alpha.** The tools run in the preview (`engine/tools.js`, `engine/element.js`, `engine/canvas.js`); the
@@ -91,10 +91,14 @@ The teacher adds files in the dialog (plugin tiny_weblab). A file gets a path su
 the page as `<img src="img/photo.png">`, `<audio src="...">`, `<video poster="...">` or `url(...)` in a style sheet (the
 path is relative to the page or the style sheet that holds it). The preview receives the file as a data URI. Limits: 12
 files, 200 KB each, 700 KB together; types png, jpg, gif, webp, mp3, ogg, wav, mp4, webm. A path that JavaScript builds
-(`img.src = 'img/a.png'`) is not replaced yet. Write where each file comes from in the field Source and licence.
+(`img.src = 'img/a.png'`) is replaced too. Write where each file comes from in the field Source and licence.
 
 The setting **Allowed hosts** lists hosts (one per line) the preview may load images, audio, video and frames from over
 HTTPS. It is empty by default; nothing else of the policy changes.
+
+To check media in a question (qtype_weblab) use the existing checks on the code the student wrote, which keeps the
+original paths: `dom_exists` with `img[src="img/photo.png"]`, `dom_attr` for `alt`, or `a11y_check`. There is no separate
+media check.
 
 ## REST API
 
