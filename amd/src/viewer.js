@@ -250,8 +250,9 @@ export const mount = async(element, config, options = {}) => {
         if (!site) {
             return;
         }
-        const {page, hash} = current();
-        root.querySelector('[data-region="address"]').textContent = hash ? `${page}#${hash}` : page;
+        const {page, hash, search} = current();
+        const query = search || '';
+        root.querySelector('[data-region="address"]').textContent = hash ? `${page}${query}#${hash}` : `${page}${query}`;
         root.querySelector('[data-action="back"]').disabled = at === 0;
         root.querySelector('[data-action="forward"]').disabled = at === visited.length - 1;
     };
@@ -428,6 +429,11 @@ export const mount = async(element, config, options = {}) => {
             showStorage();
         } else if (event.type === 'request') {
             requestPanel.show(requestContext(event.request));
+            if (site) {
+                // A form goes to the page its action names (no action: the same page) with its fields as the query.
+                follow(event.request.action.replace(/[?#].*$/, '') || current().page,
+                    event.request.method === 'GET' ? event.request.query : '');
+            }
         } else if (event.type === 'api') {
             requests = requests.concat(event.entry).slice(-API_LOG_MAX);
             showNetwork();
@@ -487,8 +493,9 @@ export const mount = async(element, config, options = {}) => {
      * A link of the page was clicked. The address comes from the preview, so it is only looked up among the files.
      *
      * @param {string} href
+     * @param {?string} [query] the query a form sent to the page (null: a link)
      */
-    const follow = (href) => {
+    const follow = (href, query = null) => {
         if (!site) {
             return;
         }
@@ -510,11 +517,11 @@ export const mount = async(element, config, options = {}) => {
         }
         followed.push(now);
         visited.splice(at + 1);
-        if (target.path !== from.page || target.hash !== from.hash) {
-            visited.push({page: target.path, hash: target.hash});
+        if (query !== null || target.path !== from.page || target.hash !== from.hash) {
+            visited.push({page: target.path, hash: target.hash, search: query ? `?${query}` : ''});
             at = visited.length - 1;
         }
-        line('info', `→ ${target.path}`);
+        line('info', `→ ${target.path}${query ? '?' + query : ''}`);
         runSafely(true);
     };
 

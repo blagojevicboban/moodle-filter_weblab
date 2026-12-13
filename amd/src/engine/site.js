@@ -184,10 +184,36 @@ export const findFile = (files, from, href) => {
     return Object.assign(target, {found: target.path !== null && has(files, target.path)});
 };
 
+/** The type attribute of a script that holds JavaScript (none, or a JavaScript media type). */
+const SCRIPT_TYPE = /^(|(text|application)\/(x-)?(java|ecma)script)$/i;
+
+/**
+ * The edit that replaces the code of an inline script, when the page asks for it.
+ *
+ * @param {Object[]} list tokens of the page
+ * @param {number} i index of the start tag of the script
+ * @param {string} source the page
+ * @param {Object} build see composePage()
+ * @returns {{from: number, to: number, text: string}|null}
+ */
+const inlineEdit = (list, i, source, build) => {
+    const token = list[i];
+    if (!build.inline || !SCRIPT_TYPE.test((attribute(token, 'type') || '').trim())) {
+        return null;
+    }
+    const end = list.findIndex((other, j) => j > i && other.type === 'end' && other.name === 'script');
+    if (end <= i || list[end].from <= token.to) {
+        return null;
+    }
+    return {from: token.to, to: list[end].from, text: build.inline(source.slice(token.to, list[end].from))};
+};
+
 const attribute = (token, name) => {
     const found = token.attributes.find((a) => a.name === name);
     return found ? found.value : null;
 };
+
+const isDeferred = (token) => attribute(token, 'defer') !== null || (attribute(token, 'type') || '').toLowerCase() === 'module';
 
 /**
  * One page of a site with its linked files written into it.
@@ -198,6 +224,7 @@ const attribute = (token, name) => {
  * @param {Object} build
  * @param {Function} build.style (path, css, media) returns the element that replaces a style sheet link
  * @param {Function} build.script (path) returns the element that replaces a script
+ * @param {Function} [build.inline] (code) returns the text that replaces the code of an inline script
  * @returns {{html: string, autoStyle: string|null, autoScript: string|null, missing: string[], external: string[]}}
  *     autoStyle and autoScript are the paths linkmode adds; missing and external hold the addresses as written
  */
@@ -233,6 +260,11 @@ export const composePage = (files, page, linkmode, build) => {
                 const text = path ? build.style(path, String(files[path]), attribute(token, 'media')) : '';
                 edits.push({from: token.from, to: token.to, text});
             }
+        } else if (token.name === 'script' && !attribute(token, 'src')) {
+            const edit = inlineEdit(list, i, source, build);
+            if (edit) {
+                edits.push(edit);
+            }
         } else if (token.name === 'script' && attribute(token, 'src')) {
             const path = target(attribute(token, 'src'), 'js');
             if (path === null) {
@@ -242,7 +274,7 @@ export const composePage = (files, page, linkmode, build) => {
             const to = next && next.type === 'end' && next.name === 'script' ? next.to : token.to;
             let text = path ? build.script(path) : '';
             // An inline script cannot wait for the page: a deferred one moves to its end.
-            if (attribute(token, 'defer') !== null || (attribute(token, 'type') || '').toLowerCase() === 'module') {
+            if (isDeferred(token)) {
                 deferred.push(text);
                 text = '';
             }

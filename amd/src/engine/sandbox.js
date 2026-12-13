@@ -167,7 +167,8 @@ const HASH_LINKS = `window.addEventListener('click', function(e) {
  * @param {string} token one-time token of this run
  * @param {number} loopLimitMs time a single loop may run
  * @param {number} [maxNodes] largest number of elements the page may have
- * @param {{hash: string}|null} [links] handle the links of a site (null: leave them to the browser)
+ * @param {{hash: string, search: string}|null} [links] handle the links of a site (null: leave them to the browser);
+ *     search is the query a form of another page sent, what the student code reads as location.search
  * @param {{ok: string, cancel: string, seed: Object}|null} [shims] dialogs, cookies, storage and forms (see engine/shims)
  * @param {Object|null} [api] the fake REST API of the exercise (normalised, see engine/api)
  * @returns {string} JavaScript source
@@ -177,6 +178,7 @@ export const bridgeSource = (token, loopLimitMs, maxNodes = DEFAULTS.maxNodes, l
 'use strict';
 var token = ${JSON.stringify(token)};
 var target = window.parent;
+window.__weblabSearch = ${JSON.stringify(links && links.search ? String(links.search) : '').replace(/</g, '\\u003c')};
 var post = function(type, data) {
     try { target.postMessage({weblab: token, type: type, data: data}, '*'); } catch (e) { /* closed */ }
 };
@@ -576,15 +578,17 @@ export class Sandbox {
         const mark = `weblab-script-${newToken()}-`;
         const composed = composePage(files, page, site.linkmode, {
             style: (path, css, query) => styleElement(path, inlineCss(css, path, media), query),
-            script: (path) => `${mark}${scripts.push(path) - 1};`,
+            script: (path) => `${mark}${scripts.push({path}) - 1};`,
+            inline: (code) => `${mark}${scripts.push({code}) - 1};`,
         });
         let html = composed.html;
         for (let i = 0; i < scripts.length; i++) {
-            const js = await this.guard(String(files[scripts[i]]), id, scripts[i]);
+            const entry = scripts[i];
+            const js = await this.guard(entry.path ? String(files[entry.path]) : entry.code, id, entry.path);
             if (js === null) {
                 return null;
             }
-            html = html.replace(`${mark}${i};`, () => `<script>${escapeScript(js)}</script>`);
+            html = html.replace(`${mark}${i};`, () => entry.path ? `<script>${escapeScript(js)}</script>` : escapeScript(js));
         }
         let js = '';
         if (composed.autoScript) {
@@ -597,7 +601,7 @@ export class Sandbox {
         composed.external.forEach((href) => this.emit({type: 'external', href}));
         return {
             files: {html, css: composed.autoStyle ? String(files[composed.autoStyle]) : '', js},
-            links: {hash: site.hash || ''},
+            links: {hash: site.hash || '', search: site.search || ''},
             styleName: composed.autoStyle,
         };
     }

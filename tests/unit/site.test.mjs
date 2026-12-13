@@ -140,7 +140,7 @@ test('a run of a site composes the page, guards its scripts and keeps sandbox an
     assert.match(page.files.html, /<\/script><script><\/script><img/);
     assert.match(page.files.js, /__weblabLoop/);
     assert.equal(page.styleName, null);
-    assert.deepEqual(page.links, {hash: 'x'});
+    assert.deepEqual(page.links, {hash: 'x', search: ''});
     assert.deepEqual(events.map((e) => [e.type, e.file || e.href]), [['syntax', 'bad.js'], ['nofile', 'n.css']]);
     const doc = buildSrcdoc(page.files, {token: 't', links: page.links, styleName: page.styleName});
     assert.ok(doc.startsWith(`<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="${CSP}">`));

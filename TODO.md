@@ -62,8 +62,7 @@ Ostaje:
 
 W3 je urađen u 0.10.0 (dijalozi, kolačići i skladište, zahtev forme). Ostaje:
 
-- Forma sa `action` na stranicu sajta (W1): danas se prikazuje samo zahtev; stranica se ne otvara. Za otvaranje treba
-  da `location.search` u srcdoc-u vidi podatke (shim), što još nije dizajnirano.
+- Forma sa `action` na stranicu sajta je urađena u 0.14.4 (GET: stranica se otvara, `location.search` vraća upit). Ostaje POST (telo se ne čita u stranici).
 - (qtype provere `cookie_set`, `storage_item`, `form_request` su urađene: qtype 0.9.0, filter 0.14.1.)
 
 ### W6: Preostali preseti po planu (S)

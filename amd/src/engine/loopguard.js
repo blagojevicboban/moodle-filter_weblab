@@ -30,6 +30,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+const LOCATIONS = new Set(['window', 'self', 'document', 'top', 'parent']);
 const LOOPS = new Set(['ForStatement', 'ForInStatement', 'ForOfStatement', 'WhileStatement', 'DoWhileStatement']);
 
 /**
@@ -57,6 +58,27 @@ const walk = (node, visit, ancestors = []) => {
             walk(value, visit, next);
         }
     }
+};
+
+/**
+ * Whether a node reads location.search (also window.location.search, document.location.search and so on).
+ *
+ * @param {Object} node
+ * @param {Object[]} ancestors
+ * @returns {boolean}
+ */
+const isSearchRead = (node, ancestors) => {
+    if (node.type !== 'MemberExpression' || node.computed || node.property.name !== 'search') {
+        return false;
+    }
+    const object = node.object;
+    const isLocation = (object.type === 'Identifier' && object.name === 'location') ||
+        (object.type === 'MemberExpression' && !object.computed && object.property.name === 'location' &&
+            object.object.type === 'Identifier' && LOCATIONS.has(object.object.name));
+    const parent = ancestors[ancestors.length - 1];
+    const written = parent && ((parent.type === 'AssignmentExpression' && parent.left === node) ||
+        (parent.type === 'UpdateExpression'));
+    return isLocation && !written;
 };
 
 /**
@@ -99,6 +121,11 @@ export const instrument = (code, acorn) => {
     const inserts = [];
     let count = 0;
     walk(program, (node, ancestors) => {
+        // The read of location.search in a site page: a srcdoc has no query, so the bridge keeps it in a variable.
+        if (isSearchRead(node, ancestors) && node.loc.start.line === node.loc.end.line) {
+            inserts.push({pos: node.start, open: true, depth: Infinity, text: 'window.__weblabSearch', skipTo: node.end});
+            return;
+        }
         if (!LOOPS.has(node.type)) {
             return;
         }
@@ -134,7 +161,7 @@ export const instrument = (code, acorn) => {
     let last = 0;
     for (const insert of inserts) {
         out += code.slice(last, insert.pos) + insert.text;
-        last = insert.pos;
+        last = insert.skipTo || insert.pos;
     }
     out += code.slice(last);
     return {ok: true, code: out, loops: count};

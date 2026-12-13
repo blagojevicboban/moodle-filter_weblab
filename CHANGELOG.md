@@ -1,9 +1,13 @@
 # Changelog
 
+## 0.15.0 (2026120714), 2026-12-13
+
+- Import .zip also reads the picture, sound and video files of the archive when the author edits the exercise (the dialog of tiny_weblab): they become media files within the usual limits (12 files, 200 KB each, 700 KB together); files over a limit are listed as not imported. Students still cannot add media.
+- In a site, a form that the page does not handle opens the page its `action` names (no action: the same page). The fields reach that page as the query: `location.search`, `window.location.search` and `document.location.search` read what the form sent (GET; a POST form shows the request and opens the page without a query). The address bar shows the query. The inline scripts of a site page (without `src`) now get the loop guard and this shim like linked scripts.
+
 ## 0.14.4 (2026120713), 2026-12-13
 
 - New exercise Video player (`ui_my_video`): a `video` with controls, a poster and a 3 second WebM clip (25 KB) stored as media files. 71 exercises.
-- Import .zip also reads the picture, sound and video files of the archive when the author edits the exercise (the dialog of tiny_weblab): they become media files within the usual limits (12 files, 200 KB each, 700 KB together); files over a limit are listed as not imported. Students still cannot add media.
 - README: how to check media in a question (the existing `dom_exists`, `dom_attr` and `a11y_check` checks work on the original paths).
 
 ## 0.14.3 (2026120712), 2026-12-07

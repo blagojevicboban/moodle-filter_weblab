@@ -48,7 +48,8 @@ textbook code works as it is. Three new exercises: React to-do list, React with 
 
 - **Dialogs, cookies and storage, form requests:** `alert`, `confirm` and `prompt` show a dialog inside the preview;
   `document.cookie`, `localStorage` and `sessionStorage` work and are listed in a panel; a submitted form shows the
-  request a browser would make. Two new exercises.
+  request a browser would make. Two new exercises. In a site the form also opens the page named by its `action`, and
+  that page reads the fields from `location.search` (GET forms).
 
 ## What's New in v0.6.0
 

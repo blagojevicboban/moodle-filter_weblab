@@ -131,3 +131,28 @@ test('code without loops is unchanged', () => {
     assert.equal(r.code, code);
     assert.equal(r.loops, 0);
 });
+
+test('a read of location.search becomes the query the bridge keeps', () => {
+    const code = 'const a = location.search;\nconst b = window.location.search;\nconst c = document.location.search;\n' +
+        'const d = new URLSearchParams(location.search).get("q");\nfor (let i = 0; i < 2; i++) { location.search; }';
+    const result = instrument(code);
+    assert.equal(result.ok, true);
+    assert.equal(result.code.match(/window\.__weblabSearch/g).length, 5);
+    assert.ok(!/\blocation\.search/.test(result.code));
+    assert.equal(result.loops, 1);
+    assert.equal(result.code.split('\n').length, code.split('\n').length);
+});
+
+test('a write to location.search and other properties are left alone', () => {
+    const result = instrument('location.search = "?a=1"; const x = obj.search; const y = other.location.search; const z = location.href;');
+    assert.equal(result.ok, true);
+    assert.ok(!result.code.includes('__weblabSearch'));
+});
+
+test('the query of a form runs in the page code', () => {
+    const result = instrument('out = new URLSearchParams(location.search).get("name");');
+    const context = vm.createContext({window: {}, out: null, URLSearchParams});
+    context.window.__weblabSearch = '?name=Ana';
+    vm.runInContext(result.code, context);
+    assert.equal(context.out, 'Ana');
+});
