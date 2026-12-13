@@ -121,3 +121,16 @@ test('at most 30 files', async() => {
     assert.equal(Object.keys(got.files).length, 30);
     assert.equal(got.skipped.length, 11);
 });
+
+test('media files are read only when asked, within the media limits', async() => {
+    const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+    const zip = makeZip({'index.html': 'a', 'img/dot.png': png, 'clip.webm': new Uint8Array(300 * 1024), 'x.exe': png});
+    const plain = await readSite(zip);
+    assert.deepEqual(plain.media, {});
+    assert.ok(plain.skipped.includes('img/dot.png'));
+    const got = await readSite(zip, {media: true});
+    assert.deepEqual(Object.keys(got.media), ['img/dot.png']);
+    assert.equal(got.media['img/dot.png'].data, 'data:image/png;base64,' + Buffer.from(png).toString('base64'));
+    assert.equal(got.media['img/dot.png'].source, '');
+    assert.deepEqual(got.skipped.sort(), ['clip.webm', 'x.exe']);
+});

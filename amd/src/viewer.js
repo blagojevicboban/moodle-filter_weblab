@@ -622,7 +622,8 @@ export const mount = async(element, config, options = {}) => {
             if (!file) {
                 return;
             }
-            const got = file.size > MAX_ZIP_BYTES ? {error: 'toolarge'} : await readSite(new Uint8Array(await file.arrayBuffer()));
+            const got = file.size > MAX_ZIP_BYTES ? {error: 'toolarge'} :
+                await readSite(new Uint8Array(await file.arrayBuffer()), {media: !!options.manageMedia});
             if (got.error) {
                 line('error', strings[`importzip_${got.error}`]);
                 return;
@@ -632,6 +633,9 @@ export const mount = async(element, config, options = {}) => {
             underlineOff();
             output.textContent = '';
             pane.setFiles(got.files, {});
+            if (options.manageMedia && Object.keys(got.media).length) {
+                await mediaBox.setMedia(Object.assign({}, mediaBox.getMedia(), got.media));
+            }
             visited.splice(0, visited.length, {page: HOME, hash: ''});
             at = 0;
             line('info', fill(strings.importzip_done, Object.keys(got.files).length));

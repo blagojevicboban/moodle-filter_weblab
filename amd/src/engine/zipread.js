@@ -24,6 +24,7 @@
  */
 
 import {HOME, MAX_SITE_FILES, MAX_SITE_FILE_BYTES, MAX_SITE_BYTES, validPath} from './site';
+import {mediaType, MAX_MEDIA_FILES, MAX_MEDIA_BYTES, MAX_MEDIA_TOTAL} from './media';
 
 /** An archive larger than this is not read. */
 export const MAX_ZIP_BYTES = 4 * 1024 * 1024;
@@ -146,14 +147,33 @@ const commonRoot = (names) => {
 };
 
 /**
+ * A data URI of some bytes.
+ *
+ * @param {string} type media type
+ * @param {Uint8Array} data
+ * @returns {string}
+ */
+const toDataUri = (type, data) => {
+    let binary = '';
+    for (let i = 0; i < data.length; i += 8192) {
+        binary += String.fromCharCode.apply(null, data.subarray(i, i + 8192));
+    }
+    return `data:${type};base64,${btoa(binary)}`;
+};
+
+/**
  * Read a zip file as a site.
  *
  * @param {Uint8Array} bytes
- * @returns {Promise<{files: Object, skipped: string[], error: string}>} error is '' or 'notzip', 'toolarge', 'nohome';
- *     files is a map path => text of the html, css and js files that fit a site, skipped lists the other entries
+ * @param {Object} [options]
+ * @param {boolean} [options.media=false] also read the picture, sound and video files (the author's media files)
+ * @returns {Promise<{files: Object, media: Object, skipped: string[], error: string}>} error is '' or 'notzip', 'toolarge',
+ *     'nohome'; files is a map path => text of the html, css and js files that fit a site, media is a map
+ *     path => {data, source} (only with options.media, within the limits of the media files), skipped lists the other entries
  */
-export const readSite = async(bytes) => {
-    const result = {files: {}, skipped: [], error: ''};
+export const readSite = async(bytes, options = {}) => {
+    const result = {files: {}, media: {}, skipped: [], error: ''};
+    let mediaTotal = 0;
     if (bytes.length > MAX_ZIP_BYTES) {
         result.error = 'toolarge';
         return result;
@@ -168,7 +188,22 @@ export const readSite = async(bytes) => {
     let total = 0;
     for (const entry of wanted) {
         const path = entry.name.slice(root.length);
-        if (entry.flags % 2 === 1 || !validPath(path) || path.split('/').includes('..')) {
+        if (entry.flags % 2 === 1 || path.split('/').includes('..')) {
+            result.skipped.push(entry.name);
+            continue;
+        }
+        if (options.media && mediaType(path)) {
+            const data = entry.size <= MAX_MEDIA_BYTES && Object.keys(result.media).length < MAX_MEDIA_FILES &&
+                mediaTotal + entry.size <= MAX_MEDIA_TOTAL ? await read(bytes, entry, MAX_MEDIA_BYTES) : null;
+            if (data) {
+                mediaTotal += data.length;
+                result.media[path] = {data: toDataUri(mediaType(path), data), source: ''};
+            } else {
+                result.skipped.push(entry.name);
+            }
+            continue;
+        }
+        if (!validPath(path)) {
             result.skipped.push(entry.name);
             continue;
         }

@@ -47,7 +47,7 @@ Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
 
 ### W1: ZIP uvoz sajta URAĐENO 2026-12-07 (0.14.0)
 
-Ostaje: uvoz medija iz ZIP-a (slike idu u `media` samo za autora) i uvoz u vežbu od tri fajla (html/css/js).
+Ostaje: uvoz u vežbu od tri fajla (html/css/js) nije potreban: ZIP sa više fajlova se uvozi kao sajt (uvoz medija je urađen u 0.14.4).
 
 ### W2: Mediji (`0.11.0`) URAĐENO 2026-12-07
 
