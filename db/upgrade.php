@@ -80,5 +80,16 @@ function xmldb_filter_weblab_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026121400, 'filter', 'weblab');
     }
+
+    if ($oldversion < 2026121500) {
+        // Tailwind was missing from the same saved lists (book and demo sites had it unticked): add it once.
+        $saved = get_config('filter_weblab', 'allowedlibs');
+        if ($saved !== false) {
+            $ids = array_filter(explode(',', (string) $saved), 'strlen');
+            $ids = array_unique(array_merge($ids, ['tailwind']));
+            set_config('allowedlibs', implode(',', $ids), 'filter_weblab');
+        }
+        upgrade_plugin_savepoint(true, 2026121500, 'filter', 'weblab');
+    }
     return true;
 }

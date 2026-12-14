@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.2 (2026121500), 2026-12-15
+
+- Fixed: the Tailwind exercises were refused on sites where the saved list of allowed libraries did not contain Tailwind (the demo and book sites). The upgrade adds Tailwind once to a saved list. An administrator can still untick it in the settings of the filter.
+
 ## 0.17.1 (2026121400), 2026-12-14
 
 - Fixed: on a site where the list of allowed libraries had been saved before React and Vue existed, those packs were refused ("library react is not available", then `htm is not defined`). The upgrade adds `react` and `vue` to a saved list once; an admin can still untick them.
