@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.1 (2026121400), 2026-12-14
+
+- Fixed: on a site where the list of allowed libraries had been saved before React and Vue existed, those packs were refused ("library react is not available", then `htm is not defined`). The upgrade adds `react` and `vue` to a saved list once; an admin can still untick them.
+
 ## 0.17.0 (2026120716), 2026-12-13
 
 - New library pack Vue 3.5.47 (the global build with the template compiler, offline) and three exercises: Vue: counter, Vue: to-do list, Vue: movies from an API. A page that loads the pack gets `'unsafe-eval'` in its `script-src`, because Vue compiles the templates of the HTML with `new Function`; the preview has no network and an opaque origin, and a page without the pack keeps the strict policy. 74 exercises.

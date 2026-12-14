@@ -69,5 +69,16 @@ function xmldb_filter_weblab_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026120700, 'filter', 'weblab');
     }
+
+    if ($oldversion < 2026121400) {
+        // A saved list of allowed libraries never contained the packs added later (React, Vue): add them once.
+        $saved = get_config('filter_weblab', 'allowedlibs');
+        if ($saved !== false) {
+            $ids = array_filter(explode(',', (string) $saved), 'strlen');
+            $ids = array_unique(array_merge($ids, ['react', 'vue']));
+            set_config('allowedlibs', implode(',', $ids), 'filter_weblab');
+        }
+        upgrade_plugin_savepoint(true, 2026121400, 'filter', 'weblab');
+    }
     return true;
 }
