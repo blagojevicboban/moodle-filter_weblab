@@ -23,7 +23,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {createRequire} from 'node:module';
-import {instrument as instrumentWith} from '../../amd/src/engine/loopguard.js';
+import {instrument as instrumentWith} from '../../amd/src/engine/loopguard-lazy.js';
 
 const acorn = createRequire(import.meta.url)('../../thirdparty/acorn/acorn.js');
 const instrument = (code) => instrumentWith(code, acorn);

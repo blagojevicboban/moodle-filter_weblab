@@ -24,15 +24,15 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {svgData} from './presetutil';
-import {CANVAS_PRESETS} from './presets_canvas';
-import {DESIGN_PRESETS, LAYOUT_PRESETS} from './presets_design';
-import {PROG_PRESETS} from './presets_prog';
-import {SITE_PRESETS} from './presets_sites';
-import {MEDIA_PRESETS} from './presets_media';
-import {API_PRESETS} from './presets_api';
-import {REACT_PRESETS} from './presets_react';
-import {VUE_PRESETS} from './presets_vue';
+import {svgData} from './presetutil-lazy';
+import {CANVAS_PRESETS} from './presets_canvas-lazy';
+import {DESIGN_PRESETS, LAYOUT_PRESETS} from './presets_design-lazy';
+import {PROG_PRESETS} from './presets_prog-lazy';
+import {SITE_PRESETS} from './presets_sites-lazy';
+import {MEDIA_PRESETS} from './presets_media-lazy';
+import {API_PRESETS} from './presets_api-lazy';
+import {REACT_PRESETS} from './presets_react-lazy';
+import {VUE_PRESETS} from './presets_vue-lazy';
 
 /** Preset categories in display order. */
 export const CATEGORIES = ['html', 'css', 'js', 'libs', 'design2', 'prog3'];

@@ -21,8 +21,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {elementSource, cleanElement, ruleLine, MAX_RULES} from '../../amd/src/engine/element.js';
-import {buildSrcdoc} from '../../amd/src/engine/sandbox.js';
+import {elementSource, cleanElement, ruleLine, MAX_RULES} from '../../amd/src/engine/element-lazy.js';
+import {buildSrcdoc} from '../../amd/src/engine/sandbox-lazy.js';
 
 test('the page source is ES5', () => {
     assert.ok(!/=>|\bconst\b|\blet\b|`/.test(elementSource()));

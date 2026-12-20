@@ -23,8 +23,8 @@
 
 import {getPreset} from './presets';
 import {isSite, siteFiles, LINK_MODES} from './engine/site';
-import {normaliseMedia} from './engine/media';
-import {normaliseApi} from './engine/api';
+import {normaliseMedia} from './engine/media-lazy';
+import {normaliseApi} from './engine/api-lazy';
 
 export const SCHEMA = 'weblab-v1';
 export const FILES = ['html', 'css', 'js'];

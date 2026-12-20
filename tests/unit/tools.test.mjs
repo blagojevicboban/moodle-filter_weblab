@@ -22,8 +22,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {contrastRatio, toolsSource, A11Y_RULES} from '../../amd/src/engine/tools.js';
-import {bridgeSource} from '../../amd/src/engine/sandbox.js';
+import {contrastRatio, toolsSource, A11Y_RULES} from '../../amd/src/engine/tools-lazy.js';
+import {bridgeSource} from '../../amd/src/engine/sandbox-lazy.js';
 
 test('contrast ratio follows WCAG 2', () => {
     assert.equal(Math.round(contrastRatio([0, 0, 0], [255, 255, 255]) * 100) / 100, 21);
@@ -55,7 +55,7 @@ test('every accessibility rule has a message in every language', () => {
 });
 
 test('reported problems are reduced to known rules and plain values', async() => {
-    const {cleanIssues} = await import('../../amd/src/engine/sandbox.js');
+    const {cleanIssues} = await import('../../amd/src/engine/sandbox-lazy.js');
     assert.deepEqual(cleanIssues([{rule: 'contrast', element: 'p', extra: {ratio: '2.5', min: 4.5, evil: 1}},
         {rule: 'eval', element: 'x'}, null]), [{rule: 'contrast', element: 'p', extra: {ratio: 2.5, min: 4.5, from: 0, to: 0}}]);
     assert.deepEqual(cleanIssues('nope'), []);

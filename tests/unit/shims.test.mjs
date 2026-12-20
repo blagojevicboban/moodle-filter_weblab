@@ -21,8 +21,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cleanStorage, cleanRequest, cleanSeed, shimsSource, LIMITS} from '../../amd/src/engine/shims.js';
-import {bridgeSource, buildSrcdoc} from '../../amd/src/engine/sandbox.js';
+import {cleanStorage, cleanRequest, cleanSeed, shimsSource, LIMITS} from '../../amd/src/engine/shims-lazy.js';
+import {bridgeSource, buildSrcdoc} from '../../amd/src/engine/sandbox-lazy.js';
 
 test('the shims are valid JavaScript and only part of the bridge when asked for', () => {
     const shims = {ok: 'OK', cancel: 'Cancel', seed: {}};

@@ -27,9 +27,9 @@
  */
 
 import {isSite} from './site';
-import {Sandbox} from './sandbox';
-import {canvasRecorderSource} from './canvas';
-import {normaliseApi} from './api';
+import {Sandbox} from './sandbox-lazy';
+import {canvasRecorderSource} from './canvas-lazy';
+import {normaliseApi} from './api-lazy';
 
 /** Width of the hidden frame for each viewport. */
 export const WIDTHS = {desktop: 1200, tablet: 768, mobile: 375};

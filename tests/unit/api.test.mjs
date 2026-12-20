@@ -22,8 +22,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normaliseApi, apiEndpoints, cleanApiLog, API_CORE, apiSource, API_LIMITS} from '../../amd/src/engine/api.js';
-import {bridgeSource, buildSrcdoc} from '../../amd/src/engine/sandbox.js';
+import {normaliseApi, apiEndpoints, cleanApiLog, API_CORE, apiSource, API_LIMITS} from '../../amd/src/engine/api-lazy.js';
+import {bridgeSource, buildSrcdoc} from '../../amd/src/engine/sandbox-lazy.js';
 import {normalise} from '../../amd/src/config.js';
 
 const SPEC = {

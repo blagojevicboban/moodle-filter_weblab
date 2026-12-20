@@ -21,9 +21,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {gridStep, canvasGridSource, canvasRecorderSource} from '../../amd/src/engine/canvas.js';
+import {gridStep, canvasGridSource, canvasRecorderSource} from '../../amd/src/engine/canvas-lazy.js';
 import {probeScript} from '../../amd/src/engine/probe.js';
-import {buildSrcdoc} from '../../amd/src/engine/sandbox.js';
+import {buildSrcdoc} from '../../amd/src/engine/sandbox-lazy.js';
 
 test('the grid has about eight lines along the longer side', () => {
     assert.equal(gridStep(100), 10);

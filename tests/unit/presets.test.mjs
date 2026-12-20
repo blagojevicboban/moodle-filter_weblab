@@ -26,9 +26,9 @@ import {PRESETS, CATEGORIES, getPreset} from '../../amd/src/presets.js';
 import {PACKS, PACK_IDS, selectPacks, loadPacks} from '../../amd/src/packs.js';
 import {normalise} from '../../amd/src/config.js';
 import {presetTasks, presetOnly, translateTasks} from '../../amd/src/presettasks.js';
-import {instrument} from '../../amd/src/engine/loopguard.js';
+import {instrument} from '../../amd/src/engine/loopguard-lazy.js';
 import {isSite} from '../../amd/src/engine/site.js';
-import {transformJsx} from '../../amd/src/engine/jsx.js';
+import {transformJsx} from '../../amd/src/engine/jsx-lazy.js';
 
 const acorn = createRequire(import.meta.url)('../../thirdparty/acorn/acorn.js');
 // The React pack turns JSX into plain JavaScript before the script runs; so do the tests.

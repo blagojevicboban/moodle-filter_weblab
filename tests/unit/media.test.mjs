@@ -24,10 +24,10 @@ import assert from 'node:assert/strict';
 import {
     mediaType, normaliseMedia, inlineMedia, inlineCss, cleanHosts, hostSources, dataBytes, dataToBytes, MAX_MEDIA_FILES,
     MAX_MEDIA_BYTES, mediaShimSource,
-} from '../../amd/src/engine/media.js';
+} from '../../amd/src/engine/media-lazy.js';
 import {normalise} from '../../amd/src/config.js';
-import {buildCsp, CSP} from '../../amd/src/engine/sandbox.js';
-import {exportFiles, makeZip} from '../../amd/src/engine/zip.js';
+import {buildCsp, CSP} from '../../amd/src/engine/sandbox-lazy.js';
+import {exportFiles, makeZip} from '../../amd/src/engine/zip-lazy.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 const WAV = 'data:audio/wav;base64,UklGRg==';

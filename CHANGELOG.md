@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.3 - 2026-12-20
+
+- Faster pages on the whole site: the internal modules are no longer part of the JavaScript that Moodle loads on every page (first.js). They are loaded only on pages that use the plugin.
+
 ## 0.17.2 (2026121500), 2026-12-15
 
 - Fixed: the Tailwind exercises were refused on sites where the saved list of allowed libraries did not contain Tailwind (the demo and book sites). The upgrade adds Tailwind once to a saved list. An administrator can still untick it in the settings of the filter.

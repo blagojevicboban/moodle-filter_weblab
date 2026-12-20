@@ -22,8 +22,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {deflateRawSync} from 'node:zlib';
-import {makeZip, crc32} from '../../amd/src/engine/zip.js';
-import {readSite} from '../../amd/src/engine/zipread.js';
+import {makeZip, crc32} from '../../amd/src/engine/zip-lazy.js';
+import {readSite} from '../../amd/src/engine/zipread-lazy.js';
 
 const enc = new TextEncoder();
 

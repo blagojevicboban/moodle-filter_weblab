@@ -24,23 +24,23 @@
 import Templates from 'core/templates';
 import Notification from 'core/notification';
 import {getStrings} from 'core/str';
-import {Sandbox} from './engine/sandbox';
+import {Sandbox} from './engine/sandbox-lazy';
 import {FILES, FILE_NAMES, VIEWPORTS, normalise, parseConfig} from './config';
-import {createEditor} from './ui/editor';
-import {elementPanel, elementContext} from './ui/element';
-import {panel as simplePanel, requestContext, storageContext} from './ui/panels';
+import {createEditor} from './ui/editor-lazy';
+import {elementPanel, elementContext} from './ui/element-lazy';
+import {panel as simplePanel, requestContext, storageContext} from './ui/panels-lazy';
 import {checkHtml, problemRange, HTML_RULES} from './engine/htmlcheck';
 import {selectPacks, loadPacks, PACKS} from './packs';
 import {presetOnly, presetTasks, translateTasks} from './presettasks';
-import {sitePane} from './ui/site';
+import {sitePane} from './ui/site-lazy';
 import {isSite, findFile, kindOf, HOME} from './engine/site';
-import {cleanHosts} from './engine/media';
-import {mediaPane} from './ui/media';
-import {apiPane} from './ui/api';
-import {fullscreenButton} from './fullscreen';
-import {attach} from './classlive';
-import {makeZip, exportFiles} from './engine/zip';
-import {readSite, MAX_ZIP_BYTES} from './engine/zipread';
+import {cleanHosts} from './engine/media-lazy';
+import {mediaPane} from './ui/media-lazy';
+import {apiPane} from './ui/api-lazy';
+import {fullscreenButton} from './fullscreen-lazy';
+import {attach} from './classlive-lazy';
+import {makeZip, exportFiles} from './engine/zip-lazy';
+import {readSite, MAX_ZIP_BYTES} from './engine/zipread-lazy';
 
 const COMPONENT = 'filter_weblab';
 const MESSAGE_KEYS = ['msg_blocked', 'msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'msg_error', 'msg_toolarge',

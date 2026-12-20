@@ -24,7 +24,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {transformJsx} from '../../amd/src/engine/jsx.js';
+import {transformJsx} from '../../amd/src/engine/jsx-lazy.js';
 import {loadPacks} from '../../amd/src/packs.js';
 
 const sucrase = (() => {

@@ -21,7 +21,7 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {crc32, makeZip, exportFiles} from '../../amd/src/engine/zip.js';
+import {crc32, makeZip, exportFiles} from '../../amd/src/engine/zip-lazy.js';
 
 test('crc32 of the standard check string', () => {
     assert.equal(crc32(new TextEncoder().encode('123456789')), 0xCBF43926);

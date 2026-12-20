@@ -22,8 +22,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildSrcdoc, escapeScript, escapeStyle, oversizedFile, newToken, CSP, SANDBOX_FLAGS, MAX_FILE_BYTES,
-    bridgeSource} from '../../amd/src/engine/sandbox.js';
-import {parse as parseWith} from '../../amd/src/engine/loopguard.js';
+    bridgeSource} from '../../amd/src/engine/sandbox-lazy.js';
+import {parse as parseWith} from '../../amd/src/engine/loopguard-lazy.js';
 import {createRequire} from 'node:module';
 
 const acorn = createRequire(import.meta.url)('../../thirdparty/acorn/acorn.js');

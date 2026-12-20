@@ -24,9 +24,9 @@ import {createRequire} from 'node:module';
 import {isSite, validPath, siteFiles, fromClassic, siteOversize, resolvePath, findFile, composePage,
     MAX_SITE_FILES, MAX_SITE_FILE_BYTES} from '../../amd/src/engine/site.js';
 import {normalise} from '../../amd/src/config.js';
-import {Sandbox, bridgeSource, buildSrcdoc, styleElement, CSP, SANDBOX_FLAGS} from '../../amd/src/engine/sandbox.js';
+import {Sandbox, bridgeSource, buildSrcdoc, styleElement, CSP, SANDBOX_FLAGS} from '../../amd/src/engine/sandbox-lazy.js';
 import {groupProbes} from '../../amd/src/engine/probe.js';
-import {cleanElement} from '../../amd/src/engine/element.js';
+import {cleanElement} from '../../amd/src/engine/element-lazy.js';
 
 const acorn = createRequire(import.meta.url)('../../thirdparty/acorn/acorn.js');
 const build = {style: (path, css, media) => styleElement(path, css, media), script: (path) => `[${path}]`};
