@@ -1,5 +1,7 @@
 # WebLab filter for Moodle (filter_weblab)
 
+**Website:** [WebLab on CodeLab Edu](https://codelabedu.com/html-css-javascript-sandbox-moodle) · [playground](https://codelabedu.com/play-weblab) · [free question packs](https://codelabedu.com/packs)
+
 WebLab turns an embedded exercise into a live web programming sandbox: HTML, CSS and JavaScript files in a CodeMirror
 editor with tabs, a preview that updates as you type (Auto-run) or on Run, a Desktop / Tablet / Mobile width switch, a
 Flexbox/Grid layout inspector, a live accessibility checker (seven rules including WCAG contrast), a console, offline
