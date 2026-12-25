@@ -1,20 +1,23 @@
 <div>
   <p><strong>WebLab (HTML, CSS and JavaScript sandbox)</strong></p>
-  <p><em>An interactive, offline HTML, CSS and JavaScript sandbox with live preview, element and layout inspectors, HTML and accessibility checks and 56 built-in exercises inside any Moodle text.</em></p>
+  <p><em>An interactive, offline HTML, CSS and JavaScript sandbox with live preview, element and layout inspectors, HTML and accessibility checks and 74 built-in exercises inside any Moodle text.</em></p>
   <div>
-    <a href="https://github.com/blagojevicboban/moodle-filter_weblab/actions/workflows/ci.yml" target="_blank" rel="noreferrer noopener"><img src="https://github.com/blagojevicboban/moodle-filter_weblab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
-    <a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
-    <a href="https://github.com/blagojevicboban/moodle-filter_weblab" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License GPL v3"></a>
+    <a href="https://github.com/blagojevicboban/moodle-filter_weblab/actions/workflows/ci.yml"><img src="https://github.com/blagojevicboban/moodle-filter_weblab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
+    <a href="https://moodle.org"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
+    <a href="https://github.com/blagojevicboban/moodle-filter_weblab"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License GPL v3"></a>
   </div>
 
-  <p><strong>Live demo:</strong> try the plugins on <a href="https://demo.codelabedu.com" target="_blank" rel="noreferrer noopener">demo.codelabedu.com</a>. Log in as a guest, or use the demo accounts <strong>teacher</strong> and <strong>student</strong>, password <strong>Demo-2026</strong>. Everything is reset every night.</p>
+  <p><strong>Live demo:</strong> try the plugins on <a href="https://demo.codelabedu.com">demo.codelabedu.com</a>. Log in as a guest, or use the demo accounts <strong>teacher</strong> and <strong>student</strong>, password <strong>Demo-2026</strong>. Everything is reset every night.</p>
 
   <p><strong>CodeLab or WebLab?</strong> WebLab is for serious web teaching: multi-file sites, DOM and events, React, Tailwind and a mock REST API, graded in the browser with a rubric. For an introductory HTML, CSS and JavaScript exercise inside a programming course, the Web Lab in the CodeLab plugins is enough.</p>
 
   <hr>
-  <p><strong>What's new in 0.14.3</strong></p>
+  <p><strong>What's new in 0.17.0</strong></p>
   <ul>
-    <li><strong>Media paths in JavaScript:</strong> img.src = 'img/a.png' and setAttribute now find the media files of the exercise, like the paths in the HTML.</li>
+    <li><strong>Vue 3 (offline):</strong> a new library pack and three exercises (counter, to-do list, movies from an API). Administrators who saved the setting Allowed libraries must tick Vue.</li>
+    <li><strong>Forms in sites:</strong> a form opens the page named by its action, and that page reads the fields from location.search.</li>
+    <li><strong>Media files:</strong> Import .zip now also reads pictures, sounds and videos, and a new exercise Video player is included.</li>
+    <li><strong>Fake REST API:</strong> a rule owner (a user sees and changes only their own items) and response headers such as Access-Control-Allow-Origin.</li>
   </ul>
 
 
@@ -27,7 +30,7 @@
     <li><strong>Layout inspector and accessibility checker:</strong> visualise Flexbox and CSS Grid tracks on the live page and run seven accessibility checks with element paths.</li>
     <li><strong>Built-in JavaScript console:</strong> captures <code>console.log</code>, warnings and runtime or syntax errors with line numbers.</li>
     <li><strong>74 built-in exercises:</strong> 36 of the curriculum groups, 6 HTML (semantic article, tables, forms, accessible gallery, nested lists, FAQ), 9 CSS (box model, Flexbox nav and cards, Grid cards and dashboard, mobile-first media query, CSS variables and dark mode, sticky/absolute badges, transitions and keyframes), 13 JavaScript (counter, VAT calculator, to-do list, live table filter, form validation, modal, tabs, accordion, lightbox, offline JSON filter) and 4 library presets (jQuery, Bootstrap, Tailwind CSS, React) and 3 React exercises with JSX (to-do list, router, fetch) and 3 Vue exercises (counter, to-do list, fetch).</li>
-    <li><strong>Offline library packs:</strong> bundled jQuery 3.8.0, Bootstrap 5.3.9, Tailwind CSS 4.3.5 and React 18.3.1 with htm served locally with an administrator whitelist and zero external CDN requests.</li>
+    <li><strong>Offline library packs:</strong> bundled jQuery 3.8.0, Bootstrap 5.3.9, Tailwind CSS 4.3.5, React 18.3.1 with htm and Vue 3 served locally with an administrator whitelist and zero external CDN requests.</li>
     <li><strong>Isolated, exam-safe preview:</strong> runs inside an iframe with <code>sandbox="allow-scripts allow-forms"</code> only and a strict <code>default-src 'none'</code> Content-Security-Policy, loop instrumentation to stop infinite loops after one second, navigation detection and a 50,000-element DOM guard.</li>
     <li><strong>Translatable:</strong> ships with English and Serbian (Latin and Cyrillic) strings, ready for AMOS.</li>
   </ul>
@@ -35,9 +38,9 @@
   <hr>
   <p><strong>The WebLab plugins</strong></p>
   <ul>
-    <li><strong><a href="https://marketplace.moodle.com/plugins/filter_weblab" target="_blank" rel="noreferrer noopener">WebLab (HTML, CSS and JavaScript sandbox)</a></strong> (this plugin): core editor, sandboxed preview, tools and presets in any Moodle text.</li>
-    <li><strong><a href="https://marketplace.moodle.com/plugins/tiny_weblab" target="_blank" rel="noreferrer noopener">WebLab for TinyMCE</a></strong> (tiny_weblab): inserts and edits WebLab exercises directly in the TinyMCE editor.</li>
-    <li><strong><a href="https://marketplace.moodle.com/plugins/qtype_weblab" target="_blank" rel="noreferrer noopener">WebLab question type</a></strong> (qtype_weblab): web programming quiz questions with automatic server and browser grading.</li>
+    <li><strong><a href="https://marketplace.moodle.com/plugins/filter_weblab">WebLab (HTML, CSS and JavaScript sandbox)</a></strong> (this plugin): core editor, sandboxed preview, tools and presets in any Moodle text.</li>
+    <li><strong><a href="https://marketplace.moodle.com/plugins/tiny_weblab">WebLab for TinyMCE</a></strong> (tiny_weblab): inserts and edits WebLab exercises directly in the TinyMCE editor.</li>
+    <li><strong><a href="https://marketplace.moodle.com/plugins/qtype_weblab">WebLab question type</a></strong> (qtype_weblab): web programming quiz questions with automatic server and browser grading.</li>
   </ul>
 
   <hr>
@@ -53,7 +56,7 @@
 
   <hr>
   <p><strong>About</strong></p>
-  <p>Includes English and Serbian (Latin and Cyrillic) translations. Source code, issues and changelog are in the <a href="https://github.com/blagojevicboban/moodle-filter_weblab" target="_blank" rel="noreferrer noopener">GitHub repository</a>. Released under the GNU GPL v3 or later.</p>
-<p><strong>Learn more:</strong> <a href="https://codelabedu.com/html-css-javascript-sandbox-moodle" target="_blank" rel="noreferrer noopener">WebLab for Moodle</a>, <a href="https://codelabedu.com/play-weblab" target="_blank" rel="noreferrer noopener">WebLab playground, no account needed</a>, <a href="https://codelabedu.com/packs" target="_blank" rel="noreferrer noopener">free question packs</a>.</p>
-<p><strong>Video</strong></p><p><a href="https://youtu.be/iguipLI2cT0" target="_blank" rel="noreferrer noopener"><img src="https://i.ytimg.com/vi/iguipLI2cT0/hqdefault.jpg" alt="WebLab for Moodle: HTML, CSS and JavaScript in the Browser, Live Preview, React, Auto-Grading" width="480" height="360"></a></p><p><a href="https://youtu.be/iguipLI2cT0" target="_blank" rel="noreferrer noopener">WebLab for Moodle: HTML, CSS and JavaScript in the Browser, Live Preview, React, Auto-Grading</a></p>
+  <p>Includes English and Serbian (Latin and Cyrillic) translations. Source code, issues and changelog are in the <a href="https://github.com/blagojevicboban/moodle-filter_weblab">GitHub repository</a>. Released under the GNU GPL v3 or later.</p>
+<p><strong>Learn more:</strong> <a href="https://codelabedu.com/html-css-javascript-sandbox-moodle">WebLab for Moodle</a>, <a href="https://codelabedu.com/play-weblab">WebLab playground, no account needed</a>, <a href="https://codelabedu.com/packs">free question packs</a>.</p>
+<p><strong>Video</strong></p><p><a href="https://youtu.be/iguipLI2cT0"><img src="https://i.ytimg.com/vi/iguipLI2cT0/hqdefault.jpg" alt="WebLab for Moodle: HTML, CSS and JavaScript in the Browser, Live Preview, React, Auto-Grading" width="480" height="360"></a></p><p><a href="https://youtu.be/iguipLI2cT0">WebLab for Moodle: HTML, CSS and JavaScript in the Browser, Live Preview, React, Auto-Grading</a></p>
 </div>
