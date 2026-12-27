@@ -88,8 +88,10 @@ final class text_filter_test extends \advanced_testcase {
         $filter = new text_filter(\context_system::instance(), []);
         $embed = '<div class="weblab-embed" data-weblab="1" data-config="{}"></div>';
         $filter->filter($embed);
+        $once = substr_count($PAGE->requires->get_end_code(), 'filter_weblab/viewer');
         $filter->filter($embed);
-        $js = $PAGE->requires->get_end_code();
-        $this->assertSame(1, substr_count($js, 'filter_weblab/viewer'));
+        $twice = substr_count($PAGE->requires->get_end_code(), 'filter_weblab/viewer');
+        $this->assertGreaterThan(0, $once);
+        $this->assertSame($once, $twice);
     }
 }

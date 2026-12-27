@@ -263,7 +263,6 @@ const bindResizer = (root) => {
     const setSplit = (pct) => {
         split = Math.max(25, Math.min(75, Math.round(pct)));
         body.style.setProperty('--weblab-split', `${split}%`);
-        resizer.setAttribute('aria-valuenow', String(split));
     };
     resizer.addEventListener('pointerdown', (e) => {
         e.preventDefault();
