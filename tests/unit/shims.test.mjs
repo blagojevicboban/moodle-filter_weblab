@@ -85,3 +85,11 @@ test('a request without an action or fields is still shown', () => {
     assert.equal(cleanRequest(null), null);
     assert.equal(cleanRequest({fields: [['a'.repeat(500), 'b'.repeat(5000)]]}).fields[0][1].length, LIMITS.valueChars);
 });
+
+test('POST form data is exposed safely on the target site page via __weblabPost', () => {
+    const post = {body: 'name=Ana', fields: [['name', '</script>Ana']]};
+    const bridge = bridgeSource('t', 1000, 50000, {hash: '', search: '', post});
+    assert.doesNotThrow(() => new Function(bridge));
+    assert.ok(bridge.includes('window.__weblabPost = {"body":"name=Ana"'));
+    assert.ok(!bridge.includes('</script>Ana'));
+});

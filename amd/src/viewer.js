@@ -640,9 +640,11 @@ export const mount = async(element, config, options = {}) => {
         } else if (event.type === 'request') {
             requestPanel.show(requestContext(event.request));
             if (site) {
-                // A form goes to the page its action names (no action: the same page) with its fields as the query.
+                // A form goes to the page its action names (no action: the same page) with GET query or POST data.
+                const isPost = event.request.method === 'POST';
+                const post = isPost ? {body: event.request.body || '', fields: event.request.fields || []} : null;
                 follow(event.request.action.replace(/[?#].*$/, '') || current().page,
-                    event.request.method === 'GET' ? event.request.query : '');
+                    isPost ? '' : event.request.query, post);
             }
         } else if (event.type === 'api') {
             requests = requests.concat(event.entry).slice(-API_LOG_MAX);
@@ -705,8 +707,9 @@ export const mount = async(element, config, options = {}) => {
      *
      * @param {string} href
      * @param {?string} [query] the query a form sent to the page (null: a link)
+     * @param {?Object} [post] body and fields a POST form sent to the page (null: none)
      */
-    const follow = (href, query = null) => {
+    const follow = (href, query = null, post = null) => {
         if (!site) {
             return;
         }
@@ -728,8 +731,8 @@ export const mount = async(element, config, options = {}) => {
         }
         followed.push(now);
         visited.splice(at + 1);
-        if (query !== null || target.path !== from.page || target.hash !== from.hash) {
-            visited.push({page: target.path, hash: target.hash, search: query ? `?${query}` : ''});
+        if (query !== null || post !== null || target.path !== from.page || target.hash !== from.hash) {
+            visited.push({page: target.path, hash: target.hash, search: query ? `?${query}` : '', post});
             at = visited.length - 1;
         }
         line('info', `→ ${target.path}${query ? '?' + query : ''}`);

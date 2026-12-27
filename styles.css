@@ -41,6 +41,7 @@
     flex-direction: column;
     gap: 0.25rem;
     min-width: 12rem;
+    max-width: calc(100vw - 2rem);
     padding: 0.35rem;
     border: 1px solid var(--bs-border-color, #dee2e6);
     border-radius: 0.375rem;
@@ -500,6 +501,10 @@
 
     .weblab-resizer {
         display: none;
+    }
+
+    .weblab-viewport-label {
+        margin-left: 0;
     }
 }
 

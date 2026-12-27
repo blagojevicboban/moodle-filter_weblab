@@ -171,8 +171,8 @@ const HASH_LINKS = `window.addEventListener('click', function(e) {
  * @param {string} token one-time token of this run
  * @param {number} loopLimitMs time a single loop may run
  * @param {number} [maxNodes] largest number of elements the page may have
- * @param {{hash: string, search: string}|null} [links] handle the links of a site (null: leave them to the browser);
- *     search is the query a form of another page sent, what the student code reads as location.search
+ * @param {{hash: string, search: string, post: ?Object}|null} [links] handle the links of a site (null: leave them to the browser);
+ *     search is the query a GET form sent, post is the body and fields a POST form sent
  * @param {{ok: string, cancel: string, seed: Object}|null} [shims] dialogs, cookies, storage and forms (see engine/shims)
  * @param {Object|null} [api] the fake REST API of the exercise (normalised, see engine/api)
  * @returns {string} JavaScript source
@@ -183,6 +183,7 @@ export const bridgeSource = (token, loopLimitMs, maxNodes = DEFAULTS.maxNodes, l
 var token = ${JSON.stringify(token)};
 var target = window.parent;
 window.__weblabSearch = ${JSON.stringify(links && links.search ? String(links.search) : '').replace(/</g, '\\u003c')};
+window.__weblabPost = ${JSON.stringify(links && links.post ? links.post : null).replace(/</g, '\\u003c')};
 var post = function(type, data) {
     try { target.postMessage({weblab: token, type: type, data: data}, '*'); } catch (e) { /* closed */ }
 };
@@ -607,7 +608,7 @@ export class Sandbox {
         composed.external.forEach((href) => this.emit({type: 'external', href}));
         return {
             files: {html, css: composed.autoStyle ? String(files[composed.autoStyle]) : '', js},
-            links: {hash: site.hash || '', search: site.search || ''},
+            links: Object.assign({hash: site.hash || '', search: site.search || ''}, site.post ? {post: site.post} : {}),
             styleName: composed.autoStyle,
         };
     }
