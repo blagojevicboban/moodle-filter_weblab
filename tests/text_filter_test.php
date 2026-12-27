@@ -75,4 +75,21 @@ final class text_filter_test extends \advanced_testcase {
         [, $js] = $this->filter_text('<div data-weblab="1"></div>');
         $this->assertStringContainsString('["jquery"]', $js);
     }
+
+    /**
+     * Multiple WebLab embeds on the same page schedule viewer::init only once.
+     */
+    public function test_multiple_embeds_load_viewer_once(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $PAGE = new \moodle_page();
+        $PAGE->set_url('/');
+        $PAGE->set_context(\context_system::instance());
+        $filter = new text_filter(\context_system::instance(), []);
+        $embed = '<div class="weblab-embed" data-weblab="1" data-config="{}"></div>';
+        $filter->filter($embed);
+        $filter->filter($embed);
+        $js = $PAGE->requires->get_end_code();
+        $this->assertSame(1, substr_count($js, 'filter_weblab/viewer'));
+    }
 }

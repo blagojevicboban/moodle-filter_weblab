@@ -56,23 +56,36 @@
             <label class="form-check-label" for="{{uid}}-autorun">{{#str}}autorun, filter_weblab{{/str}}</label>
         </div>
         {{/showautorun}}
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="inspect" aria-pressed="false"
-            >{{#str}}inspect, filter_weblab{{/str}}</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="element" aria-pressed="false"
-            >{{#str}}inspectelement, filter_weblab{{/str}}</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="htmlcheck"
-            >{{#str}}htmlcheck, filter_weblab{{/str}}</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="grid" aria-pressed="false"
-            >{{#str}}canvasgrid, filter_weblab{{/str}}</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="a11y"
-            >{{#str}}a11ycheck, filter_weblab{{/str}}</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="export"
-            >{{#str}}exportzip, filter_weblab{{/str}}</button>
+        <details class="weblab-tools" data-region="tools">
+            <summary class="btn btn-outline-secondary btn-sm">{{#str}}tools, filter_weblab{{/str}}</summary>
+            <div class="weblab-tools-menu">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action="inspect" aria-pressed="false"
+                    >{{#str}}inspect, filter_weblab{{/str}}</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action="element" aria-pressed="false"
+                    >{{#str}}inspectelement, filter_weblab{{/str}}</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action="htmlcheck"
+                    >{{#str}}htmlcheck, filter_weblab{{/str}}</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action="grid" aria-pressed="false"
+                    >{{#str}}canvasgrid, filter_weblab{{/str}}</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action="a11y"
+                    >{{#str}}a11ycheck, filter_weblab{{/str}}</button>
+                {{#showautorun}}
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action="format"
+                    >{{#str}}formatcode, filter_weblab{{/str}}</button>
+                {{/showautorun}}
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action="export"
+                    >{{#str}}exportzip, filter_weblab{{/str}}</button>
+                {{#canimport}}
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-action="importzip"
+                    >{{#str}}importzip, filter_weblab{{/str}}</button>
+                {{/canimport}}
+            </div>
+        </details>
         {{#canimport}}
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="importzip"
-            >{{#str}}importzip, filter_weblab{{/str}}</button>
         <input type="file" accept=".zip,application/zip" class="d-none" data-region="zipfile" tabindex="-1" aria-hidden="true">
         {{/canimport}}
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="darkmode" aria-pressed="false"
+            >{{#str}}darkmode, filter_weblab{{/str}}</button>
         <label class="weblab-viewport-label mb-0" for="{{uid}}-viewport">{{#str}}viewport, filter_weblab{{/str}}</label>
         <select class="custom-select form-select form-select-sm weblab-viewport" id="{{uid}}-viewport" data-action="viewport">
             {{#viewports}}
@@ -103,6 +116,9 @@
             {{/files}}
             {{/site}}
         </div>
+        <div class="weblab-resizer" role="separator" aria-orientation="vertical"
+            aria-label="{{#str}}resizepanes, filter_weblab{{/str}}" aria-valuenow="50"
+            aria-valuemin="25" aria-valuemax="75" tabindex="0" data-region="resizer"></div>
         <div class="weblab-output">
             <div class="alert alert-warning weblab-notice" data-region="notice" role="alert" hidden>
                 <span data-region="notice-text"></span>

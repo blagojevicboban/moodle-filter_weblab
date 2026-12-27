@@ -69,6 +69,9 @@ class text_filter extends \core_filters\text_filter {
         return array_values($hosts);
     }
 
+    /** @var array<int, bool> Tracks pages that already queued the WebLab viewer AMD module. */
+    private static array $initialised = [];
+
     /**
      * Load the WebLab viewer AMD module when the text contains an embedded exercise.
      *
@@ -81,6 +84,11 @@ class text_filter extends \core_filters\text_filter {
         if (!is_string($text) || strpos($text, 'data-weblab') === false) {
             return $text;
         }
+        $pageid = spl_object_id($PAGE);
+        if (!empty(self::$initialised[$pageid])) {
+            return $text;
+        }
+        self::$initialised[$pageid] = true;
         $context = $PAGE->context;
         $work = ['contextid' => $context->id, 'share' => false, 'view' => false, 'broadcast' => false, 'follow' => false];
         if (isloggedin() && !isguestuser() && $context->get_course_context(false)) {

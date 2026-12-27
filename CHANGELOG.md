@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.18.0 (2026122700), 2026-12-27
+
+- Compact toolbar: secondary inspectors and ZIP tools are grouped under a Tools menu, freeing horizontal space on smaller screens and in graders.
+- Resizable split pane: drag the separator (or use arrow keys) between the editor and preview panes (25% to 75%).
+- Dark mode toggle (persisted in localStorage, following the page theme by default) with Bootstrap 5 CSS variables and dark CodeMirror styling.
+- Keyboard shortcuts (Ctrl/Cmd+Enter to run, Ctrl/Cmd+Shift+F to format) and a zero-dependency HTML/CSS/JS code formatter.
+- Clickable JavaScript syntax, runtime and loop error lines in the console that jump to the line and underline it in the editor.
+- Deduplicated AMD viewer initialisation when multiple WebLab embeds appear on the same page.
+- Raised maturity to beta; updated Privacy description and plugin family links.
+
 ## 0.17.3 - 2026-12-20
 
 - Faster pages on the whole site: the internal modules are no longer part of the JavaScript that Moodle loads on every page (first.js). They are loaded only on pages that use the plugin.

@@ -41,6 +41,7 @@ import {fullscreenButton} from './fullscreen-lazy';
 import {attach} from './classlive-lazy';
 import {makeZip, exportFiles} from './engine/zip-lazy';
 import {readSite, MAX_ZIP_BYTES} from './engine/zipread-lazy';
+import {formatCode} from './engine/format-lazy';
 
 const COMPONENT = 'filter_weblab';
 const MESSAGE_KEYS = ['msg_blocked', 'msg_loop', 'msg_hang', 'msg_navigation', 'msg_syntax', 'msg_error', 'msg_toolarge',
@@ -147,6 +148,10 @@ const classicPane = (root, files, onChange) => {
         },
         setFiles: (next) => Object.keys(editors).forEach((name) => editors[name].setValue(next[name])),
         show: showTab,
+        active: () => {
+            const selected = root.querySelector('[role="tab"][aria-selected="true"][data-tab]');
+            return selected ? selected.dataset.tab : Object.keys(editors)[0] || null;
+        },
         editor: (name) => editors[name] || null,
         ready: Promise.all(Object.values(editors).map((editor) => editor.ready)),
         destroy: () => Object.values(editors).forEach((editor) => editor.destroy()),
@@ -167,6 +172,152 @@ const downloadZip = (files) => {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+};
+
+/**
+ * Bind dark mode toggle and restore saved or page preference.
+ *
+ * @param {HTMLElement} root
+ */
+const bindDarkMode = (root) => {
+    const widget = root.querySelector('.weblab');
+    const darkBtn = root.querySelector('[data-action="darkmode"]');
+    const applyDark = (on) => {
+        if (!widget) {
+            return;
+        }
+        widget.classList.toggle('weblab-dark', on);
+        if (darkBtn) {
+            darkBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            darkBtn.classList.toggle('active', on);
+        }
+    };
+    let saved = null;
+    try {
+        saved = window.localStorage.getItem('weblab-dark');
+    } catch (e) {
+        saved = null;
+    }
+    const pageDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+    applyDark(saved !== null ? saved === '1' : pageDark);
+    if (darkBtn && widget) {
+        darkBtn.addEventListener('click', () => {
+            const next = !widget.classList.contains('weblab-dark');
+            applyDark(next);
+            try {
+                window.localStorage.setItem('weblab-dark', next ? '1' : '0');
+            } catch (e) {
+                // Storage unavailable.
+            }
+        });
+    }
+};
+
+/**
+ * Bind auto-close behaviour for the compact Tools dropdown menu.
+ *
+ * @param {HTMLElement} root
+ * @returns {Function} cleanup callback
+ */
+const bindToolsMenu = (root) => {
+    const tools = root.querySelector('[data-region="tools"]');
+    if (!tools) {
+        return null;
+    }
+    const closeTools = (e) => {
+        if (tools.open && !tools.contains(e.target)) {
+            tools.open = false;
+        }
+    };
+    const onKeyClose = (e) => {
+        if (e.key === 'Escape' && tools.open) {
+            tools.open = false;
+        }
+    };
+    document.addEventListener('click', closeTools);
+    document.addEventListener('keydown', onKeyClose);
+    tools.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (btn && ['htmlcheck', 'a11y', 'format', 'export', 'importzip'].includes(btn.dataset.action)) {
+            tools.open = false;
+        }
+    });
+    return () => {
+        document.removeEventListener('click', closeTools);
+        document.removeEventListener('keydown', onKeyClose);
+    };
+};
+
+/**
+ * Bind pointer and keyboard resizing between editor and preview panes.
+ *
+ * @param {HTMLElement} root
+ */
+const bindResizer = (root) => {
+    const body = root.querySelector('.weblab-body');
+    const resizer = root.querySelector('[data-region="resizer"]');
+    if (!resizer || !body) {
+        return;
+    }
+    let split = 50;
+    const setSplit = (pct) => {
+        split = Math.max(25, Math.min(75, Math.round(pct)));
+        body.style.setProperty('--weblab-split', `${split}%`);
+        resizer.setAttribute('aria-valuenow', String(split));
+    };
+    resizer.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        resizer.setPointerCapture(e.pointerId);
+        const onMove = (ev) => {
+            const rect = body.getBoundingClientRect();
+            if (rect.width > 0) {
+                setSplit(((ev.clientX - rect.left) / rect.width) * 100);
+            }
+        };
+        const onUp = () => {
+            resizer.removeEventListener('pointermove', onMove);
+            resizer.removeEventListener('pointerup', onUp);
+            resizer.removeEventListener('pointercancel', onUp);
+        };
+        resizer.addEventListener('pointermove', onMove);
+        resizer.addEventListener('pointerup', onUp);
+        resizer.addEventListener('pointercancel', onUp);
+    });
+    resizer.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 10 : 5;
+        const deltas = {ArrowLeft: -step, ArrowRight: step};
+        if (e.key in deltas) {
+            e.preventDefault();
+            setSplit(split + deltas[e.key]);
+        } else if (e.key === 'Home' || e.key === 'End') {
+            e.preventDefault();
+            setSplit(e.key === 'Home' ? 25 : 75);
+        }
+    });
+};
+
+/**
+ * Compute {from, to} character offsets for a 1-based line number in text.
+ *
+ * @param {string} text
+ * @param {number} lineNumber
+ * @returns {{from: number, to: number}|null}
+ */
+const lineRange = (text, lineNumber) => {
+    const n = Number(lineNumber);
+    if (!text || !Number.isFinite(n) || n < 1) {
+        return null;
+    }
+    const lines = String(text).split('\n');
+    if (n > lines.length) {
+        return null;
+    }
+    let from = 0;
+    for (let i = 0; i < n - 1; i++) {
+        from += lines[i].length + 1;
+    }
+    const to = Math.min(text.length, from + Math.max(1, lines[n - 1].length));
+    return {from, to};
 };
 
 /**
@@ -281,6 +432,14 @@ export const mount = async(element, config, options = {}) => {
 
     /** The checked file keeps its problems underlined, following the edits, from Check HTML until Clear or Reset. */
     let underlined = null;
+    /** File currently holding a JS syntax/runtime error mark. */
+    let errorMarked = null;
+    const clearErrorMark = () => {
+        if (errorMarked !== null && pane.editor(errorMarked)) {
+            pane.editor(errorMarked).mark([]);
+        }
+        errorMarked = null;
+    };
     const markHtml = () => {
         const html = underlined === null ? undefined : getFiles()[underlined];
         const problems = html === undefined ? [] : checkHtml(html);
@@ -295,6 +454,54 @@ export const mount = async(element, config, options = {}) => {
         underlined = null;
         if (name !== null && pane.editor(name)) {
             pane.editor(name).mark([]);
+        }
+        clearErrorMark();
+    };
+
+    const errorLine = (level, text, file, lineNumber) => {
+        let target = file || (site ? null : 'js');
+        if (!target && site && pane.active() && kindOf(pane.active()) === 'js') {
+            target = pane.active();
+        }
+        const source = target ? getFiles()[target] : undefined;
+        const editor = target ? pane.editor(target) : null;
+        const range = source !== undefined && editor ? lineRange(source, lineNumber) : null;
+        if (!range) {
+            return line(level, text);
+        }
+        clearErrorMark();
+        errorMarked = target;
+        editor.mark([range]);
+        const item = line(level, '');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'weblab-goto';
+        button.textContent = text;
+        button.addEventListener('click', () => {
+            pane.show(target);
+            editor.select(range.from, range.to);
+        });
+        item.appendChild(button);
+        return item;
+    };
+
+    const formatActive = () => {
+        if (options.readOnly) {
+            return;
+        }
+        const name = pane.active();
+        if (!name || cfg.tabs[name] === 'readonly') {
+            return;
+        }
+        const editor = pane.editor(name);
+        if (!editor) {
+            return;
+        }
+        const kind = site ? kindOf(name) : name;
+        const currentText = editor.getValue();
+        const formatted = formatCode(currentText, kind);
+        if (formatted !== currentText) {
+            editor.setValue(formatted);
         }
     };
 
@@ -350,7 +557,7 @@ export const mount = async(element, config, options = {}) => {
         } else if (event.type === 'external') {
             line('warn', fill(strings.msg_extfile, event.href));
         } else if (event.type === 'syntax') {
-            line('error', fill(event.file ? strings.msg_syntaxfile : strings.msg_syntax, event));
+            errorLine('error', fill(event.file ? strings.msg_syntaxfile : strings.msg_syntax, event), event.file, event.line);
         } else if (event.type === 'toolarge') {
             line('error', event.file === null ? strings.msg_sitetoolarge :
                 fill(strings.msg_toolarge, FILE_NAMES[event.file] || event.file));
@@ -363,10 +570,14 @@ export const mount = async(element, config, options = {}) => {
                 line(event.level, event.text);
                 break;
             case 'error':
-                line('error', event.line ? fill(strings.msg_error, event) : event.message);
+                if (event.line) {
+                    errorLine('error', fill(strings.msg_error, event), event.file, event.line);
+                } else {
+                    line('error', event.message);
+                }
                 break;
             case 'loop':
-                line('warn', fill(strings.msg_loop, event.line));
+                errorLine('warn', fill(strings.msg_loop, event.line), event.file, event.line);
                 break;
             case 'hang':
                 // The next frame may reuse the hung renderer process: offer a reload of the whole page.
@@ -465,6 +676,7 @@ export const mount = async(element, config, options = {}) => {
         clearTimeout(timer);
         if (!keepConsole) {
             output.textContent = '';
+            clearErrorMark();
         }
         notice.hidden = true;
         requestPanel.hide();
@@ -570,20 +782,35 @@ export const mount = async(element, config, options = {}) => {
         }
     });
 
+    const simpleActions = {
+        run: () => runSafely(),
+        htmlcheck: () => htmlCheck(),
+        'export': () => downloadZip(getFiles()),
+        importzip: () => root.querySelector('[data-region="zipfile"]').click(),
+        a11y: () => sandbox.tool('a11y'),
+        format: () => formatActive(),
+        clear: () => {
+            output.textContent = '';
+            underlineOff();
+        },
+        reloadpage: () => window.location.reload(),
+    };
+
     root.addEventListener('click', (e) => {
         const button = e.target.closest('button[data-action]');
         if (!button) {
             return;
         }
-        if (button.dataset.action === 'run') {
+        const action = button.dataset.action;
+        if (action in simpleActions) {
+            simpleActions[action]();
+        } else if (action === 'back' || action === 'forward') {
+            at = Math.max(0, Math.min(visited.length - 1, at + (action === 'back' ? -1 : 1)));
             runSafely();
-        } else if (button.dataset.action === 'back' || button.dataset.action === 'forward') {
-            at = Math.max(0, Math.min(visited.length - 1, at + (button.dataset.action === 'back' ? -1 : 1)));
-            runSafely();
-        } else if (button.dataset.action === 'reset' || button.dataset.action === 'clearstorage') {
+        } else if (action === 'reset' || action === 'clearstorage') {
             stored = emptyData();
             showStorage();
-            if (button.dataset.action === 'clearstorage') {
+            if (action === 'clearstorage') {
                 runSafely();
                 return;
             }
@@ -595,30 +822,16 @@ export const mount = async(element, config, options = {}) => {
                 options.onChange(getFiles());
             }
             runSafely();
-        } else if (button.dataset.action in toggles) {
-            const name = button.dataset.action;
-            toggles[name] = !toggles[name];
-            button.setAttribute('aria-pressed', toggles[name] ? 'true' : 'false');
-            button.classList.toggle('active', toggles[name]);
-            sandbox.tool(name, {on: toggles[name]});
+        } else if (action in toggles) {
+            toggles[action] = !toggles[action];
+            button.setAttribute('aria-pressed', toggles[action] ? 'true' : 'false');
+            button.classList.toggle('active', toggles[action]);
+            sandbox.tool(action, {on: toggles[action]});
             if (!toggles.element) {
                 panel.hide();
             }
-        } else if (button.dataset.action === 'move') {
+        } else if (action === 'move') {
             sandbox.tool('element', {on: true, move: button.dataset.move});
-        } else if (button.dataset.action === 'htmlcheck') {
-            htmlCheck();
-        } else if (button.dataset.action === 'export') {
-            downloadZip(getFiles());
-        } else if (button.dataset.action === 'importzip') {
-            root.querySelector('[data-region="zipfile"]').click();
-        } else if (button.dataset.action === 'a11y') {
-            sandbox.tool('a11y');
-        } else if (button.dataset.action === 'clear') {
-            output.textContent = '';
-            underlineOff();
-        } else if (button.dataset.action === 'reloadpage') {
-            window.location.reload();
         }
     });
     const zipInput = root.querySelector('[data-region="zipfile"]');
@@ -658,6 +871,21 @@ export const mount = async(element, config, options = {}) => {
     viewport.addEventListener('change', () => {
         preview.dataset.viewport = viewport.value;
     });
+    root.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey)) {
+            return;
+        }
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            runSafely();
+        } else if (e.shiftKey && e.key.toLowerCase() === 'f') {
+            e.preventDefault();
+            formatActive();
+        }
+    });
+    bindDarkMode(root);
+    bindResizer(root);
+    const cleanupTools = bindToolsMenu(root);
     runSafely();
     return {
         root,
@@ -678,6 +906,9 @@ export const mount = async(element, config, options = {}) => {
         ready: pane.ready,
         destroy: () => {
             clearTimeout(timer);
+            if (cleanupTools) {
+                cleanupTools();
+            }
             sandbox.destroy();
             pane.destroy();
         },
