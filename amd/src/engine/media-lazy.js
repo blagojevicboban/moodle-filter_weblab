@@ -31,6 +31,7 @@ import {resolvePath} from './site';
 export const MAX_MEDIA_FILES = 12;
 export const MAX_MEDIA_BYTES = 200 * 1024;
 export const MAX_MEDIA_TOTAL = 700 * 1024;
+export const MAX_PLUGINFILE_BYTES = 10 * 1024 * 1024;
 export const MAX_SOURCE = 200;
 
 /** Extensions and their types. SVG is left out: it can carry script. */
@@ -75,28 +76,108 @@ const validEntry = (path, entry) => {
 };
 
 /**
- * The media of a configuration reduced to what is valid: the path has a media extension, the data URI is base64 of the
- * type of the extension, the file and the total are within the limits.
+ * Whether a URL points to a Moodle File API endpoint (pluginfile.php) on the same site.
  *
- * @param {*} raw {path: {data, source}}
+ * @param {*} url
+ * @param {string} [wwwroot] optional Moodle wwwroot override (for tests)
+ * @returns {boolean}
+ */
+export const isPluginFileUrl = (url, wwwroot = null) => {
+    if (typeof url !== 'string' || !url || url.length > 2000 || /\s/.test(url)) {
+        return false;
+    }
+    if (/^\/(?:[A-Za-z0-9_.-]+\/)*pluginfile\.php\/[^\s"'<>]+$/.test(url)) {
+        return true;
+    }
+    const base = wwwroot || (typeof M !== 'undefined' && M.cfg && M.cfg.wwwroot ? String(M.cfg.wwwroot) : '');
+    if (base && url.startsWith(base.replace(/\/+$/, '') + '/pluginfile.php/')) {
+        return true;
+    }
+    return false;
+};
+
+/**
+ * The media of a configuration reduced to what is valid: the path has a media extension, and either a base64 data URI
+ * within the inline limits or a same-site Moodle pluginfile.php URL.
+ *
+ * @param {*} raw {path: {data|url, source}}
+ * @param {string} [wwwroot] optional Moodle wwwroot override (for tests)
  * @returns {Object} a new map
  */
-export const normaliseMedia = (raw) => {
+export const normaliseMedia = (raw, wwwroot = null) => {
     const result = {};
     let total = 0;
     if (!raw || typeof raw !== 'object') {
         return result;
     }
     for (const path of Object.keys(raw).sort()) {
-        const entry = raw[path];
-        const size = validEntry(path, entry) ? dataBytes(entry.data) : Infinity;
-        if (size > MAX_MEDIA_BYTES || total + size > MAX_MEDIA_TOTAL || Object.keys(result).length >= MAX_MEDIA_FILES) {
-            continue;
+        if (Object.keys(result).length >= MAX_MEDIA_FILES) {
+            break;
         }
-        total += size;
-        result[path] = {data: entry.data, source: typeof entry.source === 'string' ? entry.source.slice(0, MAX_SOURCE) : ''};
+        const entry = raw[path];
+        const source = entry && typeof entry.source === 'string' ? entry.source.slice(0, MAX_SOURCE) : '';
+        if (validEntry(path, entry)) {
+            const size = dataBytes(entry.data);
+            if (size <= MAX_MEDIA_BYTES && total + size <= MAX_MEDIA_TOTAL) {
+                total += size;
+                result[path] = {data: entry.data, source};
+            }
+        } else if (mediaType(path) && entry && isPluginFileUrl(entry.url, wwwroot)) {
+            result[path] = {url: entry.url, source};
+        }
     }
     return result;
+};
+
+const loadBlobUrl = async(url, cache, loader) => {
+    if (cache.has(url)) {
+        return cache.get(url);
+    }
+    try {
+        const blob = await loader(url);
+        if (blob && blob.size <= MAX_PLUGINFILE_BYTES) {
+            const blobUrl = URL.createObjectURL(blob);
+            cache.set(url, blobUrl);
+            return blobUrl;
+        }
+    } catch (e) {
+        return null;
+    }
+    return null;
+};
+
+/**
+ * Resolve any Moodle pluginfile.php media entries to blob: URLs (allowed by sandbox CSP) using a per-widget cache.
+ *
+ * @param {Object} media normalised media map
+ * @param {Map<string, string>} cache url -> blob: URL cache
+ * @param {Function} [fetchBlob] optional (url) => Promise<Blob> for tests
+ * @returns {Promise<Object>} media map where every usable entry has a data (data: or blob:) URI
+ */
+export const resolveMediaBlobs = async(media, cache, fetchBlob = null) => {
+    const resolved = {};
+    const loader = fetchBlob || (async(url) => {
+        const res = await fetch(url, {credentials: 'same-origin'});
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+        return res.blob();
+    });
+    for (const path of Object.keys(media || {})) {
+        const entry = media[path];
+        if (!entry) {
+            continue;
+        }
+        if (entry.data) {
+            resolved[path] = entry;
+        } else if (entry.url) {
+            const blobUrl = await loadBlobUrl(entry.url, cache, loader);
+            if (blobUrl) {
+                resolved[path] = {data: blobUrl, source: entry.source || ''};
+            }
+        }
+    }
+    return resolved;
 };
 
 /**

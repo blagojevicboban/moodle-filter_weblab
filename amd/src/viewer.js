@@ -34,7 +34,7 @@ import {selectPacks, loadPacks, PACKS} from './packs';
 import {presetOnly, presetTasks, translateTasks} from './presettasks';
 import {sitePane} from './ui/site-lazy';
 import {isSite, findFile, kindOf, HOME} from './engine/site';
-import {cleanHosts} from './engine/media-lazy';
+import {cleanHosts, resolveMediaBlobs} from './engine/media-lazy';
 import {mediaPane} from './ui/media-lazy';
 import {apiPane} from './ui/api-lazy';
 import {fullscreenButton} from './fullscreen-lazy';
@@ -672,6 +672,7 @@ export const mount = async(element, config, options = {}) => {
         }
     };
 
+    const blobCache = new Map();
     const sandbox = new Sandbox(preview, {onEvent, title: strings.previewtitle});
     const run = async(keepConsole = false) => {
         clearTimeout(timer);
@@ -695,7 +696,8 @@ export const mount = async(element, config, options = {}) => {
             libs = Object.assign({}, libs, {site: Object.assign({linkmode: cfg.linkmode}, current())});
         }
         const shims = {ok: strings.dialog_ok, cancel: strings.dialog_cancel, seed: stored};
-        libs = Object.assign({}, libs, {media: mediaBox.getMedia(), hosts, shims, api: apiBox.getApi()});
+        const media = await resolveMediaBlobs(mediaBox.getMedia(), blobCache);
+        libs = Object.assign({}, libs, {media, hosts, shims, api: apiBox.getApi()});
         await sandbox.run(getFiles(), libs);
     };
     const runSafely = (keepConsole = false) => {
@@ -911,6 +913,8 @@ export const mount = async(element, config, options = {}) => {
             if (cleanupTools) {
                 cleanupTools();
             }
+            blobCache.forEach((blobUrl) => URL.revokeObjectURL(blobUrl));
+            blobCache.clear();
             sandbox.destroy();
             pane.destroy();
         },

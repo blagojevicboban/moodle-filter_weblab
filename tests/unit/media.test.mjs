@@ -23,7 +23,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {
     mediaType, normaliseMedia, inlineMedia, inlineCss, cleanHosts, hostSources, dataBytes, dataToBytes, MAX_MEDIA_FILES,
-    MAX_MEDIA_BYTES, mediaShimSource,
+    MAX_MEDIA_BYTES, mediaShimSource, isPluginFileUrl, resolveMediaBlobs,
 } from '../../amd/src/engine/media-lazy.js';
 import {normalise} from '../../amd/src/config.js';
 import {buildCsp, CSP} from '../../amd/src/engine/sandbox-lazy.js';
@@ -121,4 +121,23 @@ test('the media shim is empty without media and valid JavaScript with them', () 
     assert.doesNotThrow(() => new Function(source));
     assert.ok(source.includes('"img/a.png"') && source.includes('"pages"'));
     assert.ok(!source.includes('</script'));
+});
+
+test('Moodle pluginfile.php media URLs are accepted, external URLs rejected, and resolved to blob: URIs', async() => {
+    const root = 'https://moodle.example.com';
+    assert.equal(isPluginFileUrl('/pluginfile.php/12/mod_page/content/1/demo.mp4'), true);
+    assert.equal(isPluginFileUrl(`${root}/pluginfile.php/12/mod_page/content/1/demo.mp4`, root), true);
+    assert.equal(isPluginFileUrl('https://evil.example.org/pluginfile.php/1/a.mp4', root), false);
+    assert.equal(isPluginFileUrl('https://moodle.example.com/other.mp4', root), false);
+
+    const media = normaliseMedia({
+        'video/demo.mp4': {url: `${root}/pluginfile.php/12/mod_page/content/1/demo.mp4`, source: 'Course'},
+        'video/bad.mp4': {url: 'https://evil.example.org/demo.mp4', source: ''},
+    }, root);
+    assert.deepEqual(Object.keys(media), ['video/demo.mp4']);
+
+    const cache = new Map();
+    const resolved = await resolveMediaBlobs(media, cache, async() => new Blob(['abc'], {type: 'video/mp4'}));
+    assert.ok(resolved['video/demo.mp4'].data.startsWith('blob:'));
+    cache.forEach((u) => URL.revokeObjectURL(u));
 });
