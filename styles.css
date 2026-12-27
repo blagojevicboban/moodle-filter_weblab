@@ -506,6 +506,11 @@
     .weblab-viewport-label {
         margin-left: 0;
     }
+
+    .weblab-tools-menu {
+        left: auto;
+        right: 0;
+    }
 }
 
 .weblab-dark {
