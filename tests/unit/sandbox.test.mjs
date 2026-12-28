@@ -101,3 +101,22 @@ test('the bridge reports a page with too many elements', () => {
     assert.ok(bridgeSource('tok', 1000).includes('count > 50000'));
     parse(source);
 });
+
+test('console.table prints rows and columns', () => {
+    const source = bridgeSource('tok', 1000);
+    const part = source.slice(source.indexOf('var describe ='), source.indexOf("window.addEventListener('error'"));
+    const lines = [];
+    const quiet = {log: () => null, table: () => null};
+    // eslint-disable-next-line no-new-func
+    new Function('console', 'post', part)(quiet, (type, data) => lines.push(data.text));
+    quiet.table([{name: 'Ana', age: 12}, {name: 'Marko'}]);
+    assert.equal(lines.pop(), '(index) | name    | age\n0       | "Ana"   | 12\n1       | "Marko" |');
+    quiet.table([{a: 1, b: 2}], ['b']);
+    assert.equal(lines.pop(), '(index) | b\n0       | 2');
+    quiet.table({x: 5, y: [1, 2]});
+    assert.equal(lines.pop(), '(index) | 0 | 1 | Values\nx       |   |   | 5\ny       | 1 | 2 |');
+    quiet.table('text');
+    assert.equal(lines.pop(), 'text');
+    quiet.table([]);
+    assert.equal(lines.pop(), '(index)');
+});

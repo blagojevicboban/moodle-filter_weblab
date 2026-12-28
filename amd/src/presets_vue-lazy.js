@@ -64,7 +64,7 @@ createApp({
             html: `<div id="app">
     <h1>To do</h1>
     <form @submit.prevent="add">
-        <input v-model.trim="title" required>
+        <label>New task <input v-model.trim="title" required></label>
         <button>Add</button>
     </form>
     <ul>

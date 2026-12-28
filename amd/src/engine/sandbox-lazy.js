@@ -221,6 +221,46 @@ var describe = function(value, depth) {
         if (original) { original.apply(console, arguments); }
     };
 });
+// console.table: rows and columns as text; the console of the exercise has a monospace font.
+var tableText = function(data, only) {
+    var columns = [];
+    var hasValue = false;
+    var isRow = function(row) { return !!row && typeof row === 'object'; };
+    var cell = function(value) { return describe(value, 1).slice(0, 40); };
+    var keys = Object.keys(data).slice(0, 100);
+    keys.forEach(function(key) {
+        if (!isRow(data[key])) { hasValue = true; return; }
+        Object.keys(data[key]).forEach(function(name) {
+            if (columns.indexOf(name) < 0 && columns.length < 20) { columns.push(name); }
+        });
+    });
+    if (Array.isArray(only)) { columns = only.map(String); hasValue = false; }
+    var lines = [['(index)'].concat(columns, hasValue ? ['Values'] : [])].concat(keys.map(function(key) {
+        var row = data[key];
+        return [key].concat(columns.map(function(name) {
+            return isRow(row) && name in row ? cell(row[name]) : '';
+        }), hasValue ? [isRow(row) ? '' : cell(row)] : []);
+    }));
+    var widths = lines[0].map(function(name, i) {
+        return Math.max.apply(null, lines.map(function(line) { return line[i].length; }));
+    });
+    return lines.map(function(line) {
+        return line.map(function(text, i) {
+            return text + new Array(widths[i] - text.length + 1).join(' ');
+        }).join(' | ').replace(/ +$/, '');
+    }).join('\\n');
+};
+var originalTable = console.table;
+console.table = function(data, only) {
+    var text;
+    try {
+        text = data && typeof data === 'object' ? tableText(data, only) : describe(data, 0);
+    } catch (e) {
+        text = describe(data, 0);
+    }
+    post('console', {level: 'log', text: text.slice(0, 10000)});
+    if (originalTable) { originalTable.apply(console, arguments); }
+};
 window.addEventListener('error', function(e) {
     post('error', {message: String(e.message || 'Error'), line: e.lineno || 0, column: e.colno || 0});
 });

@@ -486,7 +486,7 @@ header {
 .gallery div {
     display: grid;
     place-items: center;
-    background: #4c6ef5;
+    background: #4263eb;
     color: #fff;
 }
 

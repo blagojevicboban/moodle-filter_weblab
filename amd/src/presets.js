@@ -726,7 +726,8 @@ update();
         files: {
             html: `<h1>To-do</h1>
 <form id="add">
-    <input id="text" placeholder="New task" required>
+    <label for="text">New task</label>
+    <input id="text" required>
     <button>Add</button>
 </form>
 <ul id="list"></ul>
@@ -762,7 +763,8 @@ document.getElementById('add').addEventListener('submit', function(event) {
         id: 'js_filter_table',
         category: 'js',
         files: {
-            html: `<input id="search" placeholder="Search by name">
+            html: `<label for="search">Search by name</label>
+<input id="search">
 <table>
     <thead><tr><th>Name</th><th>City</th></tr></thead>
     <tbody id="rows">

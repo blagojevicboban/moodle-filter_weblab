@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.2 (2026122801), 2026-12-28
+
+- Added: `console.table()` prints a table in the console of the exercise.
+- Fixed: the input fields of the exercises To-do list, Live table filter, React to-do and Vue to-do have a label, and the text of Gallery with CSS Grid has enough contrast, so these exercises pass their own accessibility check.
+
 ## 0.18.1 (2026122800), 2026-12-28
 
 - Fixed: on the pages of an assignment (submission, grader, description, and the TinyMCE dialog there) the preview was only a few pixels wide, because the style sheet of the assignment module also matched the separator between the panes.

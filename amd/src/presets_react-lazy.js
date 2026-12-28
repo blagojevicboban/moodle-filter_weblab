@@ -72,7 +72,7 @@ function App() {
         <main>
             <h1>To do</h1>
             <form onSubmit={add}>
-                <input value={title} onChange={(e) => setTitle(e.target.value)} required />
+                <label>New task <input value={title} onChange={(e) => setTitle(e.target.value)} required /></label>
                 <button>Add</button>
             </form>
             <ul>
