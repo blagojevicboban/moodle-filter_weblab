@@ -69,6 +69,9 @@ export const SANDBOX_FLAGS = 'allow-scripts allow-forms';
 /** Largest accepted size of one file (HTML, CSS or JS) in bytes. */
 export const MAX_FILE_BYTES = 256 * 1024;
 
+/** A tick of the watchdog that comes later than this many intervals was held back by the browser. */
+const LATE_TICKS = 3;
+
 /** Default limits: a single loop may run this long, the page must answer a watchdog ping this fast. */
 export const DEFAULTS = {loopLimitMs: 1000, hangMs: 2000, pingMs: 400, maxNodes: 50000};
 
@@ -287,6 +290,27 @@ export const styleElement = (file, css, media = null) => {
 };
 
 /**
+ * Number of line breaks in a text.
+ *
+ * @param {string} text
+ * @returns {number}
+ */
+const breaks = (text) => String(text).split('\n').length - 1;
+
+/**
+ * Find the student's line for a line of the preview document (the browser counts the bridge and the packs too).
+ *
+ * @param {Array<{from: number, count: number, line: number, file: (string|undefined)}>} map places of the student code:
+ *     first line in the document, number of lines, the line of the file it stands for, the file
+ * @param {number} line line of the document
+ * @returns {{line: number, file: (string|undefined)}} line 0 when the line is not student code
+ */
+export const locateLine = (map, line) => {
+    const place = map.find((p) => line >= p.from && line < p.from + p.count);
+    return place ? {line: line - place.from + place.line, file: place.file} : {line: 0, file: undefined};
+};
+
+/**
  * Assemble the preview document.
  *
  * @param {{html: string, css: string, js: string}} files student files; js must already be instrumented
@@ -307,16 +331,26 @@ export const styleElement = (file, css, media = null) => {
  * @param {string} [options.styleName] path of files.css in a site (default style.css); null leaves the style out
  * @returns {string} the srcdoc value
  */
-export const buildSrcdoc = (files, options) => {
+export const buildSrcdoc = (files, options) => buildPreview(files, options).srcdoc;
+
+/**
+ * The preview document and where the student code is in it. The options are those of buildSrcdoc().
+ *
+ * @param {{html: string, css: string, js: string}} files
+ * @param {Object} options
+ * @returns {{srcdoc: string, htmlLine: number, jsLine: number}} the lines are 1-based lines of the document
+ */
+export const buildPreview = (files, options) => {
     const loopLimitMs = options.loopLimitMs ?? DEFAULTS.loopLimitMs;
     const style = styleElement;
     const styleName = options.styleName === undefined ? 'style.css' : options.styleName;
     const libStyles = (options.libStyles || []).map((css) => style('library', css)).join('');
-    const libScripts = (options.libScripts || []).map((js) => `<script>${escapeScript(js)}</script>`).join('');
-    const js = files.js ? `<script>${escapeScript(files.js)}</script>` : '';
+    // Every script starts on a line of its own, so that a line of the document belongs to one of them only.
+    const libScripts = (options.libScripts || []).map((js) => `<script>\n${escapeScript(js)}</script>`).join('');
+    const js = files.js ? `<script>\n${escapeScript(files.js)}</script>` : '';
     // The CSP meta element must be the first element: nothing the student writes can come before it. The bridge
     // follows at once, so it runs before any library or student script.
-    return '<!DOCTYPE html><html><head>' +
+    const head = '<!DOCTYPE html><html><head>' +
         `<meta http-equiv="Content-Security-Policy" content="${buildCsp(options.hosts, options.allowEval)}">` +
         '<meta http-equiv="x-dns-prefetch-control" content="off">' +
         `<script>${escapeScript(bridgeSource(options.token, loopLimitMs, options.maxNodes ?? DEFAULTS.maxNodes,
@@ -326,12 +360,13 @@ export const buildSrcdoc = (files, options) => {
         '<meta name="viewport" content="width=device-width, initial-scale=1">' +
         libStyles +
         (styleName === null ? '' : style(styleName, files.css || '')) +
-        '</head><body>' +
-        (files.html || '') +
-        libScripts +
-        js +
+        '</head><body>';
+    const body = (files.html || '') + libScripts;
+    const htmlLine = breaks(head) + 1;
+    const srcdoc = head + body + js +
         (options.afterScript ? `<script>${escapeScript(options.afterScript)}</script>` : '') +
         '</body></html>';
+    return {srcdoc, htmlLine, jsLine: htmlLine + breaks(body) + 1};
 };
 
 /**
@@ -386,10 +421,27 @@ const PLAIN_EVENTS = {
 };
 
 /**
+ * What the first line of a script of a site page is in the files of the student.
+ *
+ * @param {{path: (string|undefined), code: (string|undefined)}} entry a linked script, or the code of an inline one
+ * @param {string} page path of the page
+ * @param {string} source the HTML of the page
+ * @returns {{file: string, line: number}}
+ */
+const sourceOf = (entry, page, source) => {
+    if (entry.path) {
+        return {file: entry.path, line: 1};
+    }
+    const at = source.indexOf(entry.code);
+    return {file: page, line: breaks(source.slice(0, Math.max(at, 0))) + 1};
+};
+
+/**
  * One preview frame inside a container. Every run replaces the iframe with a new one and a new token.
  *
- * Events passed to onEvent: {type: 'console', level, text}, {type: 'error', message, line, column},
- * {type: 'syntax', message, line, column}, {type: 'loop', line}, {type: 'hang'}, {type: 'navigation'},
+ * Events passed to onEvent: {type: 'console', level, text}, {type: 'error', message, line, column, file}
+ * (the line in the file of the student, 0 when it is not in their code; no file for script.js), {type: 'syntax', message,
+ * line, column}, {type: 'loop', line}, {type: 'hang'}, {type: 'navigation'},
  * {type: 'toolarge', file}, {type: 'domlimit', count}, {type: 'report', data}, {type: 'ready'},
  * {type: 'a11y', issues: [{rule, element, extra}]}, {type: 'canvas', count} (canvases under the grid),
  * {type: 'element', report} (the element picked by the inspector, see engine/element), {type: 'dialog', kind, text, first}
@@ -421,6 +473,7 @@ export class Sandbox {
         this.iframe = null;
         this.token = null;
         this.timer = null;
+        this.lines = [];
         this.listener = (e) => this.receive(e);
         window.addEventListener('message', this.listener);
     }
@@ -485,7 +538,7 @@ export class Sandbox {
                 }, 300);
             }
         });
-        iframe.srcdoc = buildSrcdoc(page.files, {
+        const built = buildPreview(page.files, {
             links: page.links,
             styleName: page.styleName,
             token: this.token,
@@ -501,6 +554,15 @@ export class Sandbox {
             allowEval: Boolean(libs.eval),
             mediaShim: mediaShimSource(media, isSite(files) ? (libs.site || {}).page || HOME : HOME),
         });
+        iframe.srcdoc = built.srcdoc;
+        // The scripts inside the HTML come first: they lie within its lines.
+        this.lines = (page.places || []).map((place) => Object.assign({}, place, {from: built.htmlLine + place.from}));
+        if (page.files.js) {
+            this.lines.push({from: built.jsLine, count: breaks(page.files.js) + 1, line: 1, file: page.jsFile});
+        }
+        if (!isSite(files)) {
+            this.lines.push({from: built.htmlLine, count: breaks(page.files.html) + 1, line: 1, file: 'html'});
+        }
         this.iframe = iframe;
         this.container.appendChild(iframe);
         this.watch();
@@ -589,11 +651,21 @@ export class Sandbox {
             inline: (code) => `${mark}${scripts.push({code}) - 1};`,
         });
         let html = composed.html;
+        const places = [];
         for (let i = 0; i < scripts.length; i++) {
             const entry = scripts[i];
             const js = await this.guard(entry.path ? String(files[entry.path]) : entry.code, id, entry.path);
             if (js === null) {
                 return null;
+            }
+            const start = html.indexOf(`${mark}${i};`);
+            if (start >= 0) {
+                const from = breaks(html.slice(0, start));
+                // A script put in front of others moves them down.
+                places.filter((place) => place.from > from).forEach((place) => {
+                    place.from += breaks(js);
+                });
+                places.push(Object.assign({from, count: breaks(js) + 1}, sourceOf(entry, page, String(files[page] ?? ''))));
             }
             html = html.replace(`${mark}${i};`, () => entry.path ? `<script>${escapeScript(js)}</script>` : escapeScript(js));
         }
@@ -610,6 +682,8 @@ export class Sandbox {
             files: {html, css: composed.autoStyle ? String(files[composed.autoStyle]) : '', js},
             links: Object.assign({hash: site.hash || '', search: site.search || ''}, site.post ? {post: site.post} : {}),
             styleName: composed.autoStyle,
+            places,
+            jsFile: composed.autoScript || undefined,
         };
     }
 
@@ -620,6 +694,7 @@ export class Sandbox {
     watch() {
         let n = 0;
         let lastPong = Date.now();
+        let lastTick = Date.now();
         this.lastPong = () => {
             lastPong = Date.now();
         };
@@ -627,7 +702,15 @@ export class Sandbox {
             if (!this.iframe) {
                 return;
             }
-            if (Date.now() - lastPong > this.options.hangMs) {
+            // The browser slows down or stops the timers of a tab in the background and of a sleeping computer. The page
+            // then had no ping to answer, so its silence says nothing: start counting again.
+            const now = Date.now();
+            const late = now - lastTick > this.options.pingMs * LATE_TICKS;
+            lastTick = now;
+            if (late || document.hidden) {
+                lastPong = now;
+            }
+            if (now - lastPong > this.options.hangMs) {
                 this.stop();
                 this.emit({type: 'hang'});
                 return;
@@ -673,8 +756,8 @@ export class Sandbox {
                 this.emit({type: 'console', level: String(payload.level), text: String(payload.text)});
                 break;
             case 'error':
-                this.emit({type: 'error', message: String(payload.message), line: count(payload.line),
-                    column: count(payload.column)});
+                this.emit(Object.assign({type: 'error', message: String(payload.message), column: count(payload.column)},
+                    locateLine(this.lines, count(payload.line))));
                 break;
             case 'loop':
                 this.emit({type: 'loop', line: Number(payload.line) || 0});

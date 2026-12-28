@@ -149,6 +149,7 @@ $string['msg_dialog'] = '{$a->kind}(): {$a->text}';
 $string['msg_dialog_async'] = 'Pregled ne može da sačeka odgovor: confirm() i prompt() vraćaju Promise. U async funkciji napiši await confirm(...) ili await prompt(...).';
 $string['msg_domlimit'] = 'Stranica je napravila {$a} elemenata (ograničenje je 50.000), pa je pregled zaustavljen.';
 $string['msg_error'] = 'Greška u liniji {$a->line}: {$a->message}';
+$string['msg_errorfile'] = '{$a->file}: greška u liniji {$a->line}: {$a->message}';
 $string['msg_external'] = 'Spoljni link: {$a}. Pregled nema pristup mreži.';
 $string['msg_extfile'] = '{$a} nije učitan: pregled nema pristup mreži.';
 $string['msg_hang'] = 'Pregled je prestao da odgovara i uklonjen je. Ako se sledeće pokretanje ne pokrene, ponovo učitaj stranicu.';

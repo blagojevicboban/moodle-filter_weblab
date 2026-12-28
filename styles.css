@@ -576,6 +576,20 @@
     border-left-color: #e6edf3;
 }
 
+/* The colours of the code are made for a light background: turn dark into light and keep the hue (CodeMirror classes). */
+.weblab-dark .weblab-cm .cm-line [class*="\37c "] {
+    filter: invert(1) hue-rotate(180deg);
+}
+
+.weblab-dark .btn-link {
+    color: #8ab4f8;
+}
+
+.weblab-dark .btn-outline-secondary:not(:hover, :active, [aria-pressed="true"]) {
+    color: #c3ccd8;
+    border-color: #6b7685;
+}
+
 /* Full screen of the workspace (filter_weblab/fullscreen), when the browser cannot do it itself. */
 html.weblab-noscroll,
 html.weblab-noscroll body {

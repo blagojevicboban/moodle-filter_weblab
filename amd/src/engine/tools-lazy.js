@@ -172,9 +172,34 @@ var tools = (function() {
         window.addEventListener('scroll', draw, true);
         window.addEventListener('resize', draw);
     };
+    // Colours such as oklch() and color-mix() stay as written in the computed style: a canvas turns them into RGB.
+    var pen = null;
+    var drawnColor = function(value) {
+        try {
+            if (!pen) {
+                var canvas = document.createElement('canvas');
+                canvas.width = 1;
+                canvas.height = 1;
+                pen = canvas.getContext('2d', {willReadFrequently: true});
+            }
+            // A value the canvas does not know leaves the old fillStyle: then the two results differ.
+            pen.fillStyle = '#000';
+            pen.fillStyle = value;
+            var first = pen.fillStyle;
+            pen.fillStyle = '#fff';
+            pen.fillStyle = value;
+            if (pen.fillStyle !== first) { return null; }
+            pen.clearRect(0, 0, 1, 1);
+            pen.fillRect(0, 0, 1, 1);
+            var d = pen.getImageData(0, 0, 1, 1).data;
+            return {rgb: [d[0], d[1], d[2]], alpha: d[3] / 255};
+        } catch (e) {
+            return null;
+        }
+    };
     var parseColor = function(value) {
-        var m = /rgba?\\(([^)]+)\\)/.exec(value || '');
-        if (!m) { return null; }
+        var m = /^rgba?\\(([^)]+)\\)/.exec(value || '');
+        if (!m) { return value ? drawnColor(value) : null; }
         var p = m[1].split(/[\\s,\\/]+/).filter(Boolean).map(parseFloat);
         return {rgb: [p[0], p[1], p[2]], alpha: p.length > 3 ? p[3] : 1};
     };
@@ -183,8 +208,10 @@ var tools = (function() {
             var cs = getComputedStyle(node);
             if (cs.backgroundImage && cs.backgroundImage !== 'none') { return null; }
             var c = parseColor(cs.backgroundColor);
-            if (c && c.alpha >= 0.99) { return c.rgb; }
-            if (c && c.alpha > 0) { return null; }
+            // An unknown or a translucent background: the contrast cannot be told.
+            if (!c) { return null; }
+            if (c.alpha >= 0.99) { return c.rgb; }
+            if (c.alpha > 0) { return null; }
         }
         return [255, 255, 255];
     };

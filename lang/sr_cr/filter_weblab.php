@@ -149,6 +149,7 @@ $string['msg_dialog'] = '{$a->kind}(): {$a->text}';
 $string['msg_dialog_async'] = 'Преглед не може да сачека одговор: confirm() и prompt() враћају Promise. У async функцији напиши await confirm(...) или await prompt(...).';
 $string['msg_domlimit'] = 'Страница је направила {$a} елемената (ограничење је 50.000), па је преглед заустављен.';
 $string['msg_error'] = 'Грешка у линији {$a->line}: {$a->message}';
+$string['msg_errorfile'] = '{$a->file}: грешка у линији {$a->line}: {$a->message}';
 $string['msg_external'] = 'Спољни линк: {$a}. Преглед нема приступ мрежи.';
 $string['msg_extfile'] = '{$a} није учитан: преглед нема приступ мрежи.';
 $string['msg_hang'] = 'Преглед је престао да одговара и уклоњен је. Ако се следеће покретање не покрене, поново учитај страницу.';

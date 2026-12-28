@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.18.1 (2026122800), 2026-12-28
+
+- Fixed: on the pages of an assignment (submission, grader, description, and the TinyMCE dialog there) the preview was only a few pixels wide, because the style sheet of the assignment module also matched the separator between the panes.
+- Fixed: Class view always showed "The copies could not be loaded". It now also lists the students who have not started, and with separate groups the limit of copies counts only the students of the teacher's groups.
+- Fixed: the preview was removed with "The preview stopped responding" after the browser tab had been in the background.
+- Fixed: the Dark mode button did nothing, and the dark theme of the page was not followed.
+- Fixed: an error while the page runs shows the line of the student's file (also in scripts of a site and inside the HTML), not the line of the whole preview document.
+- Fixed: the accessibility check reported a contrast of 1:1 for colours written as `oklch()`, such as those of Tailwind.
+
 ## 0.18.0 (2026122700), 2026-12-27
 
 - Compact toolbar: secondary inspectors and ZIP tools are grouped under a Tools menu, freeing horizontal space on smaller screens and in graders.

@@ -149,6 +149,7 @@ $string['msg_dialog'] = '{$a->kind}(): {$a->text}';
 $string['msg_dialog_async'] = 'The preview cannot wait for an answer: confirm() and prompt() return a Promise. Inside an async function write await confirm(...) or await prompt(...).';
 $string['msg_domlimit'] = 'The page created {$a} elements (the limit is 50,000), so the preview was stopped.';
 $string['msg_error'] = 'Error on line {$a->line}: {$a->message}';
+$string['msg_errorfile'] = '{$a->file}: error on line {$a->line}: {$a->message}';
 $string['msg_external'] = 'External link: {$a}. The preview has no network.';
 $string['msg_extfile'] = '{$a} was not loaded: the preview has no network.';
 $string['msg_hang'] = 'The preview stopped responding and was removed. If the next run does not start, reload the page.';

@@ -49,7 +49,7 @@ const MESSAGE_KEYS = ['msg_blocked', 'msg_loop', 'msg_hang', 'msg_navigation', '
     'msg_libfailed', 'a11y_none', 'a11y_count', 'a11y_img_alt', 'a11y_input_label', 'a11y_button_name', 'a11y_link_name',
     'a11y_heading_order', 'a11y_table_headers', 'a11y_contrast', 'fullscreen', 'exitfullscreen', 'msg_nocanvas',
     'el_attribute', 'el_page', 'el_library', 'el_line', 'htmlcheck_none', 'htmlcheck_count',
-    'readonly', 'confirmdelete', 'filename', 'badfilename', 'fileexists', 'msg_sitetoolarge', 'msg_syntaxfile',
+    'readonly', 'confirmdelete', 'filename', 'badfilename', 'fileexists', 'msg_sitetoolarge', 'msg_syntaxfile', 'msg_errorfile',
     'importzip_done', 'importzip_skipped', 'importzip_notzip', 'importzip_toolarge', 'importzip_nohome',
     'msg_nofile', 'msg_extfile', 'msg_external', 'msg_linkloop', 'dialog_ok', 'dialog_cancel', 'msg_dialog', 'msg_dialog_async',
     'storage_sessioncookie', 'mediatype', 'mediasize', 'mediatotal', 'mediaexists', 'apiinvalid',
@@ -177,16 +177,12 @@ const downloadZip = (files) => {
 /**
  * Bind dark mode toggle and restore saved or page preference.
  *
- * @param {HTMLElement} root
+ * @param {HTMLElement} root the .weblab element of the widget
  */
 const bindDarkMode = (root) => {
-    const widget = root.querySelector('.weblab');
     const darkBtn = root.querySelector('[data-action="darkmode"]');
     const applyDark = (on) => {
-        if (!widget) {
-            return;
-        }
-        widget.classList.toggle('weblab-dark', on);
+        root.classList.toggle('weblab-dark', on);
         if (darkBtn) {
             darkBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
             darkBtn.classList.toggle('active', on);
@@ -200,9 +196,9 @@ const bindDarkMode = (root) => {
     }
     const pageDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
     applyDark(saved !== null ? saved === '1' : pageDark);
-    if (darkBtn && widget) {
+    if (darkBtn) {
         darkBtn.addEventListener('click', () => {
-            const next = !widget.classList.contains('weblab-dark');
+            const next = !root.classList.contains('weblab-dark');
             applyDark(next);
             try {
                 window.localStorage.setItem('weblab-dark', next ? '1' : '0');
@@ -255,7 +251,7 @@ const bindToolsMenu = (root) => {
  */
 const bindResizer = (root) => {
     const body = root.querySelector('.weblab-body');
-    const resizer = root.querySelector('[data-region="resizer"]');
+    const resizer = root.querySelector('[data-region="weblab-resizer"]');
     if (!resizer || !body) {
         return;
     }
@@ -563,17 +559,27 @@ export const mount = async(element, config, options = {}) => {
         }
     };
 
+    /**
+     * An error while the page runs.
+     *
+     * @param {Object} event line is 0 when the error is not in the code of the student
+     */
+    const runtimeError = (event) => {
+        if (event.line) {
+            errorLine('error', fill(event.file ? strings.msg_errorfile : strings.msg_error,
+                Object.assign({}, event, {file: FILE_NAMES[event.file] || event.file})), event.file, event.line);
+        } else {
+            line('error', event.message);
+        }
+    };
+
     const onEvent = (event) => {
         switch (event.type) {
             case 'console':
                 line(event.level, event.text);
                 break;
             case 'error':
-                if (event.line) {
-                    errorLine('error', fill(strings.msg_error, event), event.file, event.line);
-                } else {
-                    line('error', event.message);
-                }
+                runtimeError(event);
                 break;
             case 'loop':
                 errorLine('warn', fill(strings.msg_loop, event.line), event.file, event.line);
