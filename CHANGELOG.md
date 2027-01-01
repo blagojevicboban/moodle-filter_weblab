@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 (2027010100), 2027-01-01
+
+- Graduated from beta to `MATURITY_STABLE` (1.0.0).
+- Added optional `local_labtutor` floating Socratic tutor integration (`kind: weblab`).
+
 ## 0.18.2 (2026122801), 2026-12-28
 
 - Added: `console.table()` prints a table in the console of the exercise.
