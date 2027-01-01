@@ -97,7 +97,13 @@ class text_filter extends \core_filters\text_filter {
             $work['broadcast'] = has_capability('filter/weblab:broadcast', $context);
             $work['follow'] = !$work['broadcast'];
         }
-        $PAGE->requires->js_call_amd('filter_weblab/viewer', 'init', [self::allowed_libs(), $work, self::allowed_hosts()]);
+        // The tutor character (local_labtutor, optional): null when the plugin is missing or off on this page.
+        $tutor = class_exists('\\local_labtutor\\local\\tutor') ? \local_labtutor\local\tutor::config($context) : null;
+        $PAGE->requires->js_call_amd(
+            'filter_weblab/viewer',
+            'init',
+            [self::allowed_libs(), $work, self::allowed_hosts(), $tutor]
+        );
         return $text;
     }
 }

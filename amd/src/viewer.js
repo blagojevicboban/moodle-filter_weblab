@@ -949,14 +949,99 @@ const localised = async(json, config) => {
 };
 
 /**
+ * Plain-text exercise statement before a WebLab embed.
+ *
+ * @param {HTMLElement} element
+ * @returns {string}
+ */
+const taskOf = (element) => {
+    const before = element.previousElementSibling;
+    return before && /^(P|H[1-6]|DIV)$/.test(before.tagName) && !before.querySelector('[data-weblab]')
+        ? before.textContent.trim().slice(0, 1500) : '';
+};
+
+/**
+ * Format the current HTML, CSS and JS files as a single plain-text snapshot for Lab Tutor.
+ *
+ * @param {Object} files
+ * @returns {string}
+ */
+const formatWork = (files) => Object.entries(files || {})
+    .filter(([, content]) => typeof content === 'string' && content.trim() !== '')
+    .map(([name, content]) => `/* ${name} */\n${content}`)
+    .join('\n\n')
+    .slice(0, 6000);
+
+/**
+ * Read console lines and visible notices from a mounted WebLab widget.
+ *
+ * @param {HTMLElement} root
+ * @returns {string}
+ */
+const problemOf = (root) => {
+    const parts = [];
+    const notice = root.querySelector('[data-region="notice"]');
+    if (notice && !notice.hidden) {
+        const text = notice.querySelector('[data-region="notice-text"]')?.textContent?.trim();
+        if (text) {
+            parts.push(text);
+        }
+    }
+    const lines = root.querySelector('[data-region="console-lines"]')?.textContent?.trim();
+    if (lines) {
+        parts.push(lines);
+    }
+    return parts.join('\n').slice(0, 1000);
+};
+
+/**
+ * Mount the optional Lab Tutor character (local_labtutor) beside an editable WebLab exercise.
+ *
+ * @param {HTMLElement} element Embed host element
+ * @param {Object} widget Mounted WebLab widget
+ * @param {?Object} tutor Lab Tutor config from PHP, or null when off
+ */
+const addTutor = async(element, widget, tutor) => {
+    if (!tutor || !widget || !widget.root) {
+        return;
+    }
+    const task = taskOf(element);
+    try {
+        const {mount: mountTutor} = await import('local_labtutor/avatar');
+        await mountTutor(widget.root, {
+            contextid: tutor.contextid,
+            kind: 'weblab',
+            name: tutor.name,
+            ai: tutor.ai,
+            openquiz: tutor.openquiz || '',
+            speech: Boolean(tutor.speech),
+            speechlang: tutor.speechlang || '',
+            lang: () => 'HTML/CSS/JavaScript',
+            getTask: () => task,
+            getWork: () => formatWork(widget.getFiles()),
+            getProblem: () => problemOf(widget.root),
+            getOutcome: () => {
+                const notice = widget.root.querySelector('[data-region="notice"]');
+                const hasNotice = Boolean(notice && !notice.hidden);
+                const hasError = Boolean(widget.root.querySelector('[data-region="console-lines"] .weblab-line-error'));
+                return hasError || hasNotice ? 'error' : '';
+            },
+        });
+    } catch (e) {
+        // Optional companion plugin: without local_labtutor the widget works as before.
+    }
+};
+
+/**
  * Mount an exercise and give it the class view, the student's own copy and Follow the teacher.
  *
  * @param {HTMLElement} element
  * @param {Object} config the configuration to mount
  * @param {Object} work {contextid, share, view, broadcast, follow}
+ * @param {?Object} tutor Lab Tutor config from PHP, or null when off
  * @returns {Promise<Object>} the widget
  */
-const withWork = async(element, config, work) => {
+const withWork = async(element, config, work, tutor) => {
     const listeners = [];
     let last = null;
     const widget = await mount(element, config, {onChange: () => {
@@ -966,6 +1051,7 @@ const withWork = async(element, config, work) => {
             listeners.forEach((callback) => callback());
         }
     }});
+    addTutor(element, widget, tutor);
     if (!work.contextid || !(work.share || work.view || work.broadcast || work.follow)) {
         return widget;
     }
@@ -995,8 +1081,9 @@ const withWork = async(element, config, work) => {
  * @param {string[]|null} [allowedLibs] pack ids allowed by the filter settings (null or missing: all)
  * @param {Object} [work] the class view and follow the teacher: {contextid, share, view, broadcast, follow}
  * @param {string[]|null} [allowedHosts] hosts allowed for images, media and frames in the preview (the filter setting)
+ * @param {?Object} [tutor] Lab Tutor config (local_labtutor), null when off
  */
-export const init = (allowedLibs = null, work = {}, allowedHosts = null) => {
+export const init = (allowedLibs = null, work = {}, allowedHosts = null, tutor = null) => {
     if (Array.isArray(allowedHosts)) {
         siteAllowedHosts = allowedHosts;
     }
@@ -1016,7 +1103,7 @@ export const init = (allowedLibs = null, work = {}, allowedHosts = null) => {
             }).catch(Notification.exception);
             return;
         }
-        localised(element.getAttribute('data-config'), config).then((ready) => withWork(element, ready, work))
+        localised(element.getAttribute('data-config'), config).then((ready) => withWork(element, ready, work, tutor))
             .catch(Notification.exception);
     });
 };
